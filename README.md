@@ -191,44 +191,51 @@ Literata and JetBrains Mono.
 
 ## Data
 
-The page is generated from one data file. Proposed shape, TypeScript for clarity, JSON on disk:
+The page is generated from one data file. The shape below is what `reference/blits-vocabulary.json`
+actually holds, extracted from the reference page; a generator that loads it unchanged is the
+target. TypeScript for clarity, JSON on disk.
 
 ```ts
 interface Job {
-  title: string;                  // page title, a name, two to four words
-  subject: string;                // one line: what is being named, for the header
-  status: string;                 // "Naming open · nothing built · 2026-09-15"
-  roles: Role[];                  // nouns and fixed roles, in display order
-  verbs: Verb[];                  // methods; api line is built from `signature`
-  fields: string[];               // column order for the consistent-sets table
-  sets: Record<string, Record<string, string>>;   // field -> role key -> word
-  defaults: Record<string, string>;               // role or verb key -> word
-  relations: Relation[];
-  algebra: Algebra[];             // same keys, longer bodies, may contain HTML
-  why: string;                    // the "Why <was>" section, markdown
-  notes: Note[];                  // headed prose sections after the verbs
-  recommendation: string;         // the callout
+  title: string;                    // "blits vocabulary"
+  subject: string;                  // one line for the header
+  status: string;                   // "Naming open · nothing built · 2026-09-15"
+  date: string;                     // ISO date
+  fields: string[];                 // column order of the consistent-sets table
+  roles: Role[];                    // nouns and fixed roles, display order
+  verbs: Role[];                    // host verbs then operations, display order; each has `signature`
+  sets: { role: string; words: Record<string, string | null> }[];   // per role, field -> word
+  defaults: Record<string, string>; // role key -> word picked on load
+  relations: { formula: string; gloss: string }[];
+  algebra: { key: string; body: string }[];          // body is HTML
+  prose: Record<string, { title: string; body: string } | null>;   // why, relations, algebraIntro, sets, domain, recommendation
 }
 interface Role {
-  key: string; title: string; was: string; gloss: string;
-  description: string;            // plain-English row label for the picks table
-  fixed?: true;                   // gloss and was only; no candidates
-  groups?: Group[];               // exactly 20 words across groups, none the key
+  key: string;                      // "offset"; verbs share the namespace, so a noun and a verb never share a key
+  title: string;                    // "Offset"
+  was: string;                      // the incumbent: a word, a type name, or for a verb its signature
+  kind: 'noun' | 'fixed' | 'verb' | 'operation';
+  description: string;              // plain-English row label: "emitted value"
+  gloss: { lead: string; items: string[] };   // one lead line, then bullets; HTML allowed
+  groups?: { field: string; words: { word: string; star: boolean }[] }[];   // absent on fixed; 20 words total
+  signature?: string;               // verbs and operations: "mix.add(track)", "join(a, b)"
 }
-interface Verb extends Role { signature: string; }   // "mix.add(track)"
-interface Group { field: string; words: string[]; }  // "*word" is starred
-interface Relation { formula: string; gloss: string; }
 ```
 
-Prose fields are markdown with three inline marks the generator understands:
+Prose fields are HTML with three inline marks the generator understands, and the export already
+uses them:
 
-- `\word` keeps a word as English: `forces \add and half the channels multiply`.
-- `word@v` forces the verb reading where a word is both a noun role and a verb role:
-  `calls step once a frame and sample@v per item`. Form is detected from the spelling.
-- `word@n` forces the noun reading.
+- `\word` keeps a word as English: `slam fills position and \scale`.
+- `word@v` forces the verb reading where a word is both a noun and a verb role: `samples@v to rest`.
+  The conjugated form is what appears; the generator detects the form from the spelling.
+- `word@n` forces the noun reading. Unused so far.
 
 Everything else is wrapped automatically by the same walker the page runs. Generating the page
 and running the walker share one word list, so the two cannot disagree.
+
+Two things the export does not carry, by design. The reader's picks live in the browser, not in
+the job. And the word `sample` is both a noun key and a verb key; the page keeps them apart by
+walking only the noun and marking every verb use by hand, which is what `@v` is for.
 
 ## Shape of the tool
 
@@ -335,7 +342,8 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 
 - This repo: `~/src/semanticore`, `main`, private remote `git@github.com:orochi235/semanticore.git`,
   personal identity. Add it to `~/src/PROJECTS.md` when it has code.
-- The worked example: `reference/blits-vocabulary.html` here, copied from
+- The worked example: `reference/blits-vocabulary.html` here, and its export
+  `reference/blits-vocabulary.json`, copied from
   `~/src/blits/docs/2026-09-15-vocabulary.html`. blits is the live copy and may move on; this one
   is frozen as the reference the spec describes. The schema draft it reads with stays in blits.
 - The decisions above that are in no file were made in conversation on 2026-09-15 and are
