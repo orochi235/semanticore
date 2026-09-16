@@ -6,8 +6,8 @@ the definitions are written in whichever words you pick, and the whole vocabular
 a set before any of it is typed into code.
 
 **Status: unbuilt.** This file is the spec and the handoff. Nothing in this repo runs yet. The
-worked example it generalizes is `~/src/blits/docs/2026-09-15-vocabulary.html`, a hand-built page
-from 2026-09-15 that does everything described under *The page*, verified in a headless browser
+worked example it generalizes is `reference/blits-vocabulary.html`, a frozen copy of the blits
+sheet at `~/src/blits/docs/2026-09-15-vocabulary.html`, a hand-built page from 2026-09-15 that does everything described under *The page*, verified in a headless browser
 that day. Lift from it; do not redesign it.
 
 **For:** whoever builds this, and whoever later runs it on a new design. **Answers:** what the
@@ -327,7 +327,8 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 
 - This repo: `~/src/semanticore`, `main`, private remote `git@github.com:orochi235/semanticore.git`,
   personal identity. Add it to `~/src/PROJECTS.md` when it has code.
-- The worked example: `~/src/blits/docs/2026-09-15-vocabulary.html`, committed in blits as
-  `8f363f9` with the schema draft beside it.
+- The worked example: `reference/blits-vocabulary.html` here, copied from
+  `~/src/blits/docs/2026-09-15-vocabulary.html`. blits is the live copy and may move on; this one
+  is frozen as the reference the spec describes. The schema draft it reads with stays in blits.
 - The decisions above that are in no file were made in conversation on 2026-09-15 and are
   recorded here so they have a home.
