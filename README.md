@@ -91,8 +91,8 @@ signal, handle, engine).
 ### 4. Recommendation and defaults
 
 Say which set you would take and why, in a callout. The page opens with those words picked, shown
-as defaults (outlined, dashed), so the reader sees the recommended vocabulary in use before they
-have done anything, and confirms or overrides it role by role.
+as recommended picks, filled with no border and underlined dashed in the prose, so the reader sees
+the vocabulary in use before they have done anything, and confirms or overrides it role by role.
 
 ### 5. Relations and algebra
 
@@ -302,8 +302,10 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
   five hundred words.
 - Verbs substitute page-wide with conjugation, at the cost of the irregular table. Mike chose this
   over API-line-only substitution once he saw the line alone.
-- Defaults are outlined, chosen picks are filled, and the prose mirrors that as dashed versus
-  solid boxes. The distinction is between "the page suggested this" and "I decided this".
+- A border marks a chosen word: recommended picks are filled plain, chosen picks carry a white
+  inner border, and the prose mirrors that as a dashed underline versus a solid box. The
+  distinction is between "the page suggested this" and "I decided this". A kept incumbent is
+  boxed in the text color.
 - Two accents, nouns amber and verbs lime.
 - One HTML file per naming job, committed into the consuming repo, rather than a hosted app.
 
@@ -338,7 +340,7 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 - In a headless browser, against the generated page: picking substitutes the heading, gloss,
   relations, algebra label and picks-table row; a plural and a capitalized occurrence inflect;
   each conjugation form substitutes correctly for a regular and an irregular candidate; `a` before a
-  vowel-initial pick becomes `an`; a `\word` mark is untouched; a default is outlined until clicked and filled after; reset and clear behave;
+  vowel-initial pick becomes `an`; a `\word` mark is untouched; a recommended pick has no border until clicked and a white inner border after; a kept incumbent boxes in the text color; reset and clear behave;
   a seeded stale pick is dropped on load and a seeded write-in survives; no nested anchors; no
   console errors.
 
