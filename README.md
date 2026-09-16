@@ -126,25 +126,30 @@ the blits sheet and is the contract.
 ### Layout
 
 A sticky left nav listing every section and every role, grouped: Shape, Schema, Behavior, Terms,
-Verbs, Notes. The main column runs: header with status badge; "Why *was*" (why the incumbent was
+Verbs, Operations, Notes, with a triangle beside the section in view, drawn inside the scrolling box. The main column runs: header with status badge; "Why *was*" (why the incumbent was
 what it was); relations; algebra; consistent sets; "Your set" (the picks table); Terms; Verbs;
 notes and the recommendation.
 
 ### Picking
 
-- Every candidate is a button. Click to pick; click a picked word you chose to unpick.
-- A **keep** row leads each role, holding the incumbent in a dashed button. Clicking it commits to
-  keeping the current word: the picks table shows it under "yours" rather than a dash, and nothing
-  in the prose is boxed, since nothing changed.
+Four words for the states a role can be in, and the page must use them and never the bare word
+"default", which readers hear as the incumbent: **incumbent** is the word the role has today;
+**recommended** is the word the page picks on load; **chosen** is a word the reader clicked or
+wrote; **kept** is the reader choosing the incumbent.
+
+- Every candidate is a button. Click to pick; click a word you chose to unpick it.
+- A **keep** row leads each role, holding the incumbent in a dashed button. Clicking it is a
+  choice like any other: the picks table shows the word under "yours", and it is boxed wherever
+  it appears, in the text color rather than the accent.
 - A **write-in** box ends each role. Typing sets the pick; a written word that matches a button
   lights the button instead. Enter blurs. Write-ins are remembered as write-ins (see *Persistence*).
-- **Defaults** are picked on load and shown outlined in the accent with accent text, not filled.
-  Clicking a default confirms it: the button fills. A second click unpicks. Clicking a **dashed
-  section title** also confirms that role's default.
-- **Reset to recommended** returns to the defaults, none confirmed. **Clear all** removes every
-  pick.
-- The **picks table** has a row per role: the role's plain-English description, the `was` word,
-  and "yours". Fixed roles show their word in a muted cell.
+- **Recommended** picks are on at load and render filled with no border. Clicking one makes it
+  chosen. Clicking a **dashed section title** does the same for that role.
+- A **chosen** word's button is filled with a white border inside its edge.
+- **Reset to recommended** returns to the recommended set, none chosen. **Clear all** removes
+  every pick.
+- The **picks table** leads with the reader's pick, then the role's plain-English description,
+  then the incumbent. Fixed roles show their word in a muted cell.
 
 ### Substitution
 
@@ -161,16 +166,15 @@ wraps each occurrence of a role word in an anchor that links to that role's bloc
   table: go, read, take, get, set, cut, run, forget, shed, strike, withdraw, seek, wind, sweep,
   split, quit, reset, offset, beat, slide, rewind, unbind, cue, free, and the multiword jokes.
   Regular past and past participle are the same word, so a matched `-ed` is treated as participle.
-- **Marking.** An unpicked role word has a dashed underline in the muted color. A substituted
-  word is boxed in its accent, dashed while the pick is a default and solid once confirmed. Nouns
-  are amber; verbs are lime, in every state: buttons, stars, boxes, the write-in, the section
-  rule. Hover brightens the underline in the word's color.
+- **Marking.** An unpicked role word has a dashed underline in the muted color. A recommended
+  word has a dashed underline in its accent, no box, and in the sidebar the accent color alone. A
+  chosen word is boxed solid in its accent; a kept word is boxed solid in the text color. Nouns are
+  amber; verbs and operations are lime, in every state. Hover brightens the underline.
 - **Every role word is a link** to its block. A word inside an existing link (the nav) becomes a
   span, never a nested anchor. The target block's heading underlines on arrival.
 - **Exclusions**, by selector: the candidate buttons, the `was` labels, the word cells of the
   consistent-sets table (its role column does substitute), `code`, buttons, anything already
   wrapped, and anything marked as an English use.
-- **A confirmed incumbent is not "substituted"**: when the pick equals the key, no box.
 - **Articles follow the word.** After every render, an `a` or `an` directly before a substituted
   word is rewritten to match its first sound, case preserved, with the usual exceptions
   (`a unit`, `an hour`).
@@ -179,7 +183,7 @@ wraps each occurrence of a role word in an anchor that links to that role's bloc
 
 Three keys in `localStorage`, per browser: the picks, which of them the reader chose (as opposed
 to defaults), and which came from write-ins. On load, a stored pick that is neither a current
-button nor a recorded write-in is a button that has since been removed, and is dropped. Every
+button nor a recorded write-in is a button that has since been removed, and is dropped. A stored pick that is not the recommended word counts as chosen, since only the reader could have made it. Every
 read and write is in try/catch, and the page renders correctly with storage unavailable.
 
 ### Accents
