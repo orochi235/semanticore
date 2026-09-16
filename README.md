@@ -7,7 +7,7 @@ a set before any of it is typed into code.
 
 **Status: unbuilt.** This file is the spec and the handoff. Nothing in this repo runs yet. The
 worked example it generalizes is `reference/blits-vocabulary.html`, a frozen copy of the blits
-sheet at `~/src/blits/docs/2026-09-15-vocabulary.html`, a hand-built page from 2026-09-15 that does everything described under *The page*, verified in a headless browser
+sheet at `~/src/blits/docs/2026-09-15-vocabulary.html` at blits commit `9086e07`, a hand-built page from 2026-09-15 that does everything described under *The page*, verified in a headless browser
 that day. Lift from it; do not redesign it.
 
 **For:** whoever builds this, and whoever later runs it on a new design. **Answers:** what the
@@ -57,6 +57,10 @@ A **verb** role is a method name. Verbs get the same twenty candidates, but they
 differently (see *Verbs*), and one-syllable words are starred where they carry the meaning, since
 a verb gets said as often as typed.
 
+An **operation** is a verb the schema performs rather than the host calls: on blits, `join`,
+`scale` and `lerp` on a channel and `fold` on the mix. They get their own signature line under
+the verbs and conjugate the same way. Name them; they appear in every definition.
+
 ### 2. Candidates
 
 Exactly twenty per role, grouped by the field they come from, each group a row. Rules:
@@ -72,7 +76,8 @@ Exactly twenty per role, grouped by the field they come from, each group a row. 
 - **Star the defensible ones.** Two to four per role. The star means "I would argue for this",
   not "this is the answer".
 - **No duplicates within a role**, and a word that is itself another role's key does not appear
-  as a candidate (blits had `host` under item until `host` became a role).
+  as a candidate anywhere. blits had `host` under item until `host` became a role, then found
+  eleven more of these once it checked. The generator enforces it.
 - **The incumbent is not among the twenty.** It gets its own place (see *keep*).
 
 ### 3. Consistent sets
@@ -166,6 +171,9 @@ wraps each occurrence of a role word in an anchor that links to that role's bloc
   consistent-sets table (its role column does substitute), `code`, buttons, anything already
   wrapped, and anything marked as an English use.
 - **A confirmed incumbent is not "substituted"**: when the pick equals the key, no box.
+- **Articles follow the word.** After every render, an `a` or `an` directly before a substituted
+  word is rewritten to match its first sound, case preserved, with the usual exceptions
+  (`a unit`, `an hour`).
 
 ### Persistence
 
@@ -318,8 +326,8 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
   and contains one anchor per role word occurrence outside the exclusions.
 - In a headless browser, against the generated page: picking substitutes the heading, gloss,
   relations, algebra label and picks-table row; a plural and a capitalized occurrence inflect;
-  each conjugation form substitutes correctly for a regular and an irregular candidate; a `\word`
-  mark is untouched; a default is outlined until clicked and filled after; reset and clear behave;
+  each conjugation form substitutes correctly for a regular and an irregular candidate; `a` before a
+  vowel-initial pick becomes `an`; a `\word` mark is untouched; a default is outlined until clicked and filled after; reset and clear behave;
   a seeded stale pick is dropped on load and a seeded write-in survives; no nested anchors; no
   console errors.
 
