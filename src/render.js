@@ -37,8 +37,8 @@ export function render(job, { served = false } = {}) {
   if (job.algebra?.length) navItem('algebra', esc(text(prose.algebraIntro?.title || 'The roles, as algebra')));
   if (job.sets?.length) navItem('sets', esc(text(prose.sets?.title || 'Consistent sets')));
   navItem('pick', S.yourSet);
-  nav.push(`    <li class="grp">${S.terms}</li>`);
-  for (const r of ix.roles) navItem(`t-${r.key}`, esc(r.title));
+  nav.push(`    <li class="grp"><span data-ui="concepts">${S.concepts}</span></li>`);
+  for (const r of ix.roles) navItem(`t-${r.key}`, esc(r.title.toLowerCase()));
   if (ix.host.length) {
     nav.push(`    <li class="grp">${S.verbs}</li>`);
     for (const v of ix.host) navItem(`t-v-${v.key}`, vbSpan(v));
@@ -94,7 +94,7 @@ ${rows.join('\n')}
     ...ix.verbs.map((v) => `  <tr><td class="mine" data-for="v-${v.key}"></td><td class="role">${vbSpan(v)}</td><td class="now">${esc(v.key)}</td></tr>`),
   ];
   push(`\n<h2 id="pick">${S.yourSet}</h2>
-<p class="legend">Click a word under any term to pick it, write one in, or click the dashed incumbent to keep it. A word you chose, the incumbent included, has a white border inside its edge and is boxed wherever it appears. A word the page recommended has neither: it carries a dashed underline until you click it. <span class="star">★</span> marks the ones worth defending. The page opens on the recommended set and remembers your picks in this browser. <button class="clear" id="reset" type="button">${S.reset}</button> <button class="clear" id="clear" type="button">${S.clear}</button></p>
+<p class="legend">Click a word under any term to pick it, write one in, or click the dashed incumbent to keep it. A word you chose, the incumbent included, has a white border inside its edge and is boxed wherever it appears. A word the page recommended has neither: it carries a dashed underline until you click it. <span class="star">★</span> marks the ones worth defending. <b>Enshrine</b> a role to lock its pick in: its words stop responding, and reset and clear leave it alone. Tick <i>important</i> for a role the design rests on; the page suggests the ones its prose mentions most. Tick <i>informal</i> for a word you would use without a formal definition; it shows in italic with a dashed underline. Shift-click a word to cross it off; shift-click again to restore it. The page opens on the recommended set and remembers your picks in this browser. <button class="clear" id="reset" type="button">${S.reset}</button> <button class="clear" id="clear" type="button">${S.clear}</button></p>
 <div class="tbl"><table id="mine">
   <tr><th>${S.yours}</th><th>${S.role}</th><th>${S.was}</th></tr>
 ${mineRows.join('\n')}
@@ -109,29 +109,34 @@ ${mineRows.join('\n')}
     const verb = r.kind === 'verb' || r.kind === 'operation';
     const key = pickKey(r);
     const cls = ['term', r.kind === 'fixed' && 'fixed', verb && 'verb', r.kind === 'operation' && 'op'].filter(Boolean).join(' ');
-    const title = verb ? vbSpan(r) : esc(r.title);
+    const title = verb ? vbSpan(r) : esc(r.title.toLowerCase());
     const was = verb ? r.signature : r.was;
     const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
     const ask = `<button class="sc-ask" type="button" data-for="${key}">${S.ask}</button>`;
+    const posToggle = verb ? '' : `<button class="sc-pos" type="button" title="${S.posHint}">${S.noun}</button>`;
+    const informal = `<label class="sc-flag sc-informal" title="${S.informalHint}"><input type="checkbox"><span data-ui="informal">${S.informal}</span></label><label class="sc-flag sc-important" title="${S.importantHint}"><input type="checkbox"><span data-ui="important">${S.important}</span></label>`;
     if (r.kind === 'fixed') {
       return `<section class="${cls}" id="t-${key}" data-term="${key}">
-  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span><span class="status">${S.fixed}</span>${ask}</div>
+  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span><span class="status">${S.fixed}</span>${posToggle}${informal}${ask}<span class="sc-conflict" hidden></span></div>
   ${gloss}
 </section>`;
     }
     const rows = r.groups.map((g) => `    <div class="field">${esc(g.field)}</div><div class="words">${g.words.map((w) => `<button class="w${w.star ? ' star' : ''}">${esc(w.word)}</button>`).join('')}</div>`);
     return `<section class="${cls}" id="t-${key}" data-term="${key}">
-  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span>${ask}</div>
+  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span><button class="sc-lock" type="button" aria-pressed="false">${S.enshrine}</button>${posToggle}${informal}${ask}<span class="sc-conflict" hidden></span></div>
   ${gloss}
+  <div class="bank">
   <div class="rows">
     <div class="field">${S.keep}</div><div class="words"><button class="w keep">${esc(r.key)}</button></div>
 ${rows.join('\n')}
     <div class="field">${S.writeIn}</div><div class="words"><input class="wi" type="text" id="write-${key}" data-term="${key}" placeholder="${S.writeInPlaceholder}" autocomplete="off" spellcheck="false"></div>
   </div>
+  <textarea class="sc-notes" data-term="${key}" aria-label="${S.notes}: ${esc(r.key)}" placeholder="${S.notesPlaceholder}"></textarea>
+  </div>
 </section>`;
   };
 
-  push(`\n<h2>${S.terms}</h2>\n${prose.terms ? m(prose.terms.body) : '<p>Each role, what it is, and twenty words for it from the fields that already have one.</p>'}`);
+  push(`\n<h2 id="concepts"><span data-ui="concepts">${cap(S.concepts)}</span></h2>\n${prose.terms ? m(prose.terms.body) : '<p>Each role, what it is, and twenty words for it from the fields that already have one.</p>'}`);
   for (const r of ix.roles) push('\n' + term(r));
 
   const api = (vs) => `<p class="api">${vs.map((v) => `<code>${signature(v)}</code>`).join(' · ')}</p>`;
@@ -157,10 +162,14 @@ ${rows.join('\n')}
     nouns: ix.nouns.map((r) => r.key),
     verbs: Object.fromEntries(ix.verbs.map((v) => [`v-${v.key}`, v.key])),
     defaults: job.defaults || {},
+    important: job.important || suggestImportant(job, ix),
+    // Controls named after one of the job's own roles show that role's current word.
+    ui: Object.fromEntries([['enshrine', 'v-enshrine'], ['enshrined', 'enshrined'], ['informal', 'informal'], ['important', 'important'], ['concepts', 'role']].filter(([, k]) => ix.byPickKey.has(k) && ix.byPickKey.get(k).kind !== 'fixed')),
+    pos: Object.fromEntries(ix.roles.map((r) => [r.key, r.pos || (ix.lang.looksAdjective(r.key) ? 'adjective' : 'noun')])),
     written: job.written || [],
   };
 
-  const chat = `<button id="sc-chat-toggle" type="button" aria-expanded="false">${S.ask}</button>
+  const chat = `<div class="sc-dock"><button class="sc-learn" type="button" title="${S.refreshHint}" disabled>${S.refresh}</button><button id="sc-chat-toggle" type="button" aria-expanded="false">${S.ask}</button></div>
 <div class="sc-chat" role="dialog" aria-label="${S.chat}">
   <header><b>${S.chat}</b><button class="clear sc-new" type="button">new</button><button class="clear sc-close" type="button" aria-label="close">×</button></header>
   <div class="sc-log" aria-live="polite"></div>
@@ -188,6 +197,12 @@ ${CSS}</style>
   <ol>
 ${nav.join('\n')}
   </ol>
+  <div class="sc-usage" hidden>
+    <div class="sc-usage-head">${S.usage}</div>
+    <table>
+${[['runs', S.usageRuns], ['input', S.usageInput], ['cacheWrite', S.usageCacheWrite], ['cacheRead', S.usageCacheRead], ['output', S.usageOutput], ['total', S.usageTotal]].map(([k, l]) => `      <tr${k === 'total' ? ' class="sc-usage-total"' : ''}><th>${l}</th><td data-u="${k}">0</td></tr>`).join('\n')}
+    </table>
+  </div>
 </nav>
 
 <main>
@@ -211,6 +226,25 @@ ${JS}</script>
     if (at < 0) return sig;
     return sig.slice(0, at) + vbSpan(v) + sig.slice(at + v.key.length);
   }
+}
+
+// Without a list in the job, the roles its own prose mentions most: the top quarter by count.
+export function suggestImportant(job, ix) {
+  const prose = [
+    ...(job.relations || []).map((r) => `${r.formula} ${r.gloss}`),
+    ...(job.algebra || []).map((a) => a.body),
+    ...Object.values(job.prose || {}).filter(Boolean).map((p) => p.body),
+    ...[...job.roles, ...(job.verbs || [])].flatMap((r) => [r.gloss?.lead || '', ...(r.gloss?.items || [])]),
+  ].join(' ').replace(/<[^>]+>/g, ' ').replace(/\\[A-Za-z'-]+/g, ' ').toLowerCase();
+  const tokens = prose.match(/[a-z][a-z-]*/g) || [];
+  const tally = new Map();
+  for (const t of tokens) tally.set(t, (tally.get(t) || 0) + 1);
+  const nounKeys = new Set(ix.nouns.map((r) => r.key));
+  const counts = [
+    ...ix.nouns.map((r) => [r.key, ix.lang.nounForms(r.key).reduce((n, f) => n + (tally.get(f) || 0), 0)]),
+    ...ix.verbs.filter((v) => !nounKeys.has(v.key)).map((v) => [`v-${v.key}`, [...new Set(ix.lang.forms(v.key))].reduce((n, f) => n + (tally.get(f) || 0), 0)]),
+  ].filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
+  return counts.slice(0, Math.max(1, Math.round(counts.length / 4))).map(([k]) => k);
 }
 
 function place(body, token, block) {

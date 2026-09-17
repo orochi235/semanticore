@@ -26,6 +26,7 @@ test('a regular -ed spelling reads as the participle', () => {
 
 test('plurals', () => {
   assert.deepEqual(['axis', 'index', 'batch', 'query', 'job'].map(L.plural), ['axes', 'indices', 'batches', 'queries', 'jobs']);
+  assert.equal(L.plural('jargon'), 'jargons', 'a counted use needs a real plural: four consistent jargons');
 });
 
 test('articles follow the first sound', () => {

@@ -21,6 +21,7 @@ export function makeLang(extraIrregular) {
     lay: ['lays', 'laid', 'laid', 'laying'], leave: ['leaves', 'left', 'left', 'leaving'], lose: ['loses', 'lost', 'lost', 'losing'],
     begin: ['begins', 'began', 'begun', 'beginning'], draw: ['draws', 'drew', 'drawn', 'drawing'], bring: ['brings', 'brought', 'brought', 'bringing'],
     find: ['finds', 'found', 'found', 'finding'], hang: ['hangs', 'hung', 'hung', 'hanging'], spin: ['spins', 'spun', 'spun', 'spinning'],
+    cast: ['casts', 'cast', 'cast', 'casting'], commit: ['commits', 'committed', 'committed', 'committing'],
     blackout: ['blacks out', 'blacked out', 'blacked out', 'blacking out'], stopall: ['stops all', 'stopped all', 'stopped all', 'stopping all'],
     goto: ['goes to', 'went to', 'gone to', 'going to'], at: ['ats', 'at', 'at', 'at-ing'], out: ['outs', 'outed', 'outed', 'outing'],
     dark: ['darks', 'darked', 'darked', 'darking']
@@ -67,15 +68,25 @@ export function makeLang(extraIrregular) {
   }
   var ARTICLE_BEFORE = /(^|\s)(a|an|A|An)(\s+)$/;
 
+  // Whether a word reads as a past participle, and so most likely names a state: kept, chosen, enshrined.
+  function looksAdjective(w) {
+    if (w.length >= 6 && /[^e]ed$/.test(w)) return true;
+    if (['frozen', 'broken', 'hidden', 'spoken', 'stolen', 'fallen', 'driven', 'eaten', 'proven', 'woven', 'shaken', 'sworn', 'torn', 'worn', 'born', 'drawn', 'grown', 'known', 'shown', 'thrown', 'risen', 'chosen', 'forsaken', 'mistaken', 'undone'].indexOf(w) >= 0) return true;
+    for (var k in IRREG) if (IRREG[k][2] === w && IRREG[k][2] !== k) return true;
+    return false;
+  }
+
   function capitalize(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
 
   var strings = {
     keep: 'keep', writeIn: 'write-in', writeInPlaceholder: 'your own word', was: 'was', fixed: 'fixed',
-    yours: 'yours', role: 'role', terms: 'Terms', verbs: 'Verbs', operations: 'Operations', notes: 'Notes', yourSet: 'Your set',
+    yours: 'yours', role: 'role', terms: 'Terms', concepts: 'concepts', verbs: 'Verbs', operations: 'Operations', notes: 'Notes', yourSet: 'Your set',
     reset: 'Reset to recommended', clear: 'Clear all', undo: 'Undo', redo: 'Redo',
     snapshots: 'Snapshots', saveSnapshot: 'Save snapshot', snapshotName: 'name this set', restore: 'restore', remove: 'delete', noSnapshots: 'None saved yet.',
-    ask: 'ask', chat: 'Ask about this job', send: 'Send', thinking: 'thinking…', offline: 'Chat needs the page served by semanticore serve.'
+    enshrine: 'enshrine', enshrined: 'enshrined', informal: 'informal', important: 'important', notes: 'notes', notesPlaceholder: 'notes', noun: 'noun', adjective: 'adjective', posHint: 'part of speech: click to switch', conflict: 'same word as {with}: {word}', conflictNote: 'same word as {with}', importantHint: 'one of the words the design rests on', informalHint: 'what I would call it, without a formal definition',
+    refresh: 'refresh', refreshCount: 'refresh {n}', refreshHint: 'replace every crossed-off word with a new one, learning from what you rejected', learnMessage: 'Refresh: replace every crossed-off word still on a list with a new candidate, following what the rejections have in common.',
+    ask: 'ask', chat: 'Ask about this job', send: 'Send', thinking: 'thinking…', offline: 'Chat needs the page served by semanticore serve.', usage: 'Chat tokens this session', usageRuns: 'runs', usageInput: 'input', usageCacheWrite: 'cache write', usageCacheRead: 'cache read', usageOutput: 'output', usageTotal: 'total', lost: 'Lost the connection to semanticore serve; if it restarted, send again.'
   };
 
-  return { code: 'en', conjugate: conjugate, forms: forms, formOf: formOf, plural: plural, nounForms: nounForms, article: article, ARTICLE_BEFORE: ARTICLE_BEFORE, capitalize: capitalize, strings: strings };
+  return { code: 'en', conjugate: conjugate, forms: forms, formOf: formOf, plural: plural, nounForms: nounForms, article: article, ARTICLE_BEFORE: ARTICLE_BEFORE, capitalize: capitalize, looksAdjective: looksAdjective, strings: strings };
 }

@@ -14,6 +14,7 @@
   --verb-ink: #3f6200;
   --verb-pick-ink: #ffffff;
   --paper: #ffffff;
+  --warn: #b3261e;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -32,6 +33,7 @@
     --verb-ink: #c5f26b;
     --verb-pick-ink: #15130f;
     --paper: #0b0a08;
+    --warn: #f2786d;
   }
 }
 :root[data-theme="dark"] {
@@ -50,6 +52,7 @@
   --verb-ink: #c5f26b;
   --verb-pick-ink: #15130f;
   --paper: #0b0a08;
+  --warn: #f2786d;
 }
 
 body {
@@ -215,10 +218,14 @@ td.fixedcell { font-weight: 500; color: var(--muted); }
 .stamp { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; margin-top: 48px; }
 
 /* chat, present only when served */
-.sc-ask, #sc-chat-toggle, .sc-chat { display: none; }
+.sc-ask, .sc-dock, .sc-chat { display: none; }
 .sc-served .sc-ask { display: inline; font-family: 'Instrument Sans', sans-serif; font-size: 0.78rem; color: var(--muted); background: none; border: none; padding: 0; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 0.2em; }
 .sc-served .sc-ask:hover { color: var(--accent); }
-.sc-served #sc-chat-toggle { display: block; position: fixed; right: 16px; bottom: 16px; z-index: 20; font-family: 'Instrument Sans', sans-serif; font-size: 0.9rem; font-weight: 500; background: var(--pick); color: var(--pick-ink); border: none; border-radius: 20px; padding: 9px 16px; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+.sc-served .sc-dock { display: flex; gap: 8px; align-items: baseline; position: fixed; right: 16px; bottom: 16px; z-index: 20; }
+.sc-served .sc-learn { font-family: 'Instrument Sans', sans-serif; font-size: 0.9rem; font-weight: 500; background: var(--ground); color: var(--ink); border: 1px solid var(--rule); border-radius: 20px; padding: 8px 14px; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); font-variant-numeric: tabular-nums; }
+.sc-served .sc-learn:hover:not(:disabled) { border-color: var(--accent); }
+.sc-served .sc-learn:disabled { opacity: 0.45; cursor: default; }
+.sc-served #sc-chat-toggle { font-family: 'Instrument Sans', sans-serif; font-size: 0.9rem; font-weight: 500; background: var(--pick); color: var(--pick-ink); border: none; border-radius: 20px; padding: 9px 16px; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
 .sc-served .sc-chat.open { display: flex; }
 .sc-chat { position: fixed; right: 16px; bottom: 64px; z-index: 20; width: min(420px, calc(100vw - 32px)); height: min(560px, calc(100vh - 96px)); flex-direction: column; background: var(--ground); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 6px 30px rgba(0, 0, 0, 0.22); font-family: 'Instrument Sans', sans-serif; font-size: 0.9rem; }
 .sc-chat header { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
@@ -233,3 +240,66 @@ td.fixedcell { font-weight: 500; color: var(--muted); }
 .sc-chat textarea { flex: 1; resize: none; height: 3.2em; font: inherit; color: var(--ink); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; }
 .sc-chat textarea:focus { outline: none; border-color: var(--accent); }
 .sc-chat.busy form button { opacity: 0.5; }
+
+/* enshrined: a pick locked in */
+.sc-lock { font-family: 'Instrument Sans', sans-serif; font-size: 0.74rem; font-weight: 500; background: none; color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 2px 7px; cursor: pointer; }
+.sc-lock:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+.sc-lock:disabled { opacity: 0.4; cursor: default; }
+.sc-lock[aria-pressed="true"], .sc-lock[aria-pressed="true"]:hover { background: var(--code-bg); color: var(--ink); border-color: var(--muted); }
+.term.locked .rows .w { cursor: default; }
+.term.locked .rows .w:not(.picked) { opacity: 0.4; }
+.term.locked .rows .w:hover { border-color: var(--rule); }
+.term.locked .wi:disabled { opacity: 0.4; }
+.r.sub.locked, .vb.sub.locked, h1 .r.sub.locked, h2 .r.sub.locked, h3 .r.sub.locked, .alg .k .r.sub.locked, .rel .f .r.sub.locked { border: none; padding: 0; margin: 0; }
+.term.locked .w.picked.chosen, .vocab tr td.picked.chosen.locked { box-shadow: none; }
+td.mine.locked::after { content: ' ◆'; color: var(--muted); font-size: 0.8em; }
+
+/* informal: named, not defined */
+.sc-flag { font-family: 'Instrument Sans', sans-serif; font-size: 0.74rem; color: var(--muted); display: inline-flex; align-items: baseline; gap: 4px; cursor: pointer; }
+.sc-flag input { margin: 0; align-self: center; accent-color: var(--ink); }
+.term.informal .term-head h3, td.mine.informal { font-style: italic; }
+.r.informal, .vb.informal, a.r.sub.informal, a.vb.sub.informal, .r.sub.informal, .vb.sub.informal {
+  font-style: italic; border: none; padding: 0; margin: 0;
+  text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 0.18em;
+}
+.r.informal { text-decoration-color: var(--accent); }
+.vb.informal { text-decoration-color: var(--verb); }
+.r.informal:not(.sub), .vb.informal:not(.sub) { text-decoration-color: var(--muted); }
+nav.toc .r.informal, nav.toc .vb.informal { text-decoration: none; }
+
+/* crossed off */
+.w.struck, .vocab td.struck { opacity: 0.4; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.w.struck { cursor: default; }
+.w.struck.star::after { text-decoration: none; }
+
+/* important: a role the design rests on */
+.term.important .term-head h3, #mine tr.important td.role { font-weight: 600; }
+.r.important, .vb.important { font-weight: 600; }
+
+/* conflicts: two roles of one kind with the same word */
+nav.toc li.conflict > a::after { content: ' ⚠'; color: var(--warn); font-size: 0.85em; }
+.sc-conflict { font-family: 'Instrument Sans', sans-serif; font-size: 0.74rem; font-weight: 500; color: var(--warn); }
+.sc-conflict::before { content: '⚠ '; }
+.sc-error { color: var(--warn); }
+
+/* chat token usage, under the nav when served */
+.sc-usage { margin: 28px 0 24px 1.2em; font-family: 'Instrument Sans', sans-serif; font-size: 0.78rem; color: var(--muted); }
+.sc-usage[hidden] { display: none; }
+.sc-usage-head { color: var(--ink); font-weight: 600; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+.sc-usage table { width: auto; font-size: inherit; }
+.sc-usage th, .sc-usage td { padding: 1px 0; border: none; font-size: inherit; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.sc-usage th { padding-right: 14px; color: var(--muted); }
+.sc-usage td { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.sc-usage .sc-usage-total th, .sc-usage .sc-usage-total td { border-top: 1px solid var(--rule); padding-top: 3px; font-weight: 500; }
+
+/* part of speech */
+.sc-pos { font-family: 'Instrument Sans', sans-serif; font-size: 0.74rem; color: var(--muted); background: none; border: 1px dashed var(--rule); border-radius: 3px; padding: 2px 7px; cursor: pointer; }
+.sc-pos:hover { border-color: var(--ink); color: var(--ink); }
+.sc-pos[aria-pressed="true"] { font-style: italic; }
+
+/* notes beside the word bank */
+.bank { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 18px; }
+@media (min-width: 720px) { .bank { grid-template-columns: minmax(0, 1fr) 13rem; } }
+.sc-notes { font-family: Literata, Georgia, serif; font-size: 0.86rem; line-height: 1.45; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; resize: vertical; min-height: 5.5em; width: 100%; box-sizing: border-box; }
+.sc-notes:focus { outline: none; border-color: var(--accent); }
+.term.verb .sc-notes:focus { border-color: var(--verb); }

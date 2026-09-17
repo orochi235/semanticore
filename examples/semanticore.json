@@ -14,7 +14,6 @@
     "math",
     "linguistics",
     "elections",
-    "theater casting",
     "lexicography"
   ],
   "roles": [
@@ -23,9 +22,9 @@
       "title": "Role",
       "was": "role",
       "kind": "noun",
-      "description": "thing that needs a name",
+      "description": "a slot that needs a name",
       "gloss": {
-        "lead": "One thing in a design that needs a name.",
+        "lead": "A concept: one slot in a design that needs a name. A term is the word chosen for that slot.",
         "items": [
           "A job lists its roles; each has a key that never changes, a gloss, an incumbent and a kind.",
           "The key is data. What the reader sees is the pick.",
@@ -33,6 +32,27 @@
         ]
       },
       "groups": [
+        {
+          "field": "linguistics",
+          "words": [
+            {
+              "word": "concept",
+              "star": true
+            },
+            {
+              "word": "referent",
+              "star": true
+            },
+            {
+              "word": "sense",
+              "star": false
+            },
+            {
+              "word": "signified",
+              "star": false
+            }
+          ]
+        },
         {
           "field": "math",
           "words": [
@@ -59,27 +79,6 @@
           ]
         },
         {
-          "field": "linguistics",
-          "words": [
-            {
-              "word": "referent",
-              "star": true
-            },
-            {
-              "word": "sense",
-              "star": false
-            },
-            {
-              "word": "signified",
-              "star": false
-            },
-            {
-              "word": "concept",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "elections",
           "words": [
             {
@@ -101,25 +100,12 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "part",
-              "star": true
-            },
-            {
-              "word": "character",
-              "star": false
-            },
-            {
-              "word": "persona",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "lexicography",
           "words": [
+            {
+              "word": "notion",
+              "star": false
+            },
             {
               "word": "definiendum",
               "star": false
@@ -138,7 +124,136 @@
           "field": "plain",
           "words": [
             {
-              "word": "thing",
+              "word": "slot",
+              "star": false
+            },
+            {
+              "word": "spot",
+              "star": false
+            },
+            {
+              "word": "opening",
+              "star": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "gloss",
+      "title": "Gloss",
+      "was": "gloss",
+      "kind": "noun",
+      "description": "what a role is, briefly",
+      "gloss": {
+        "lead": "The short definition under a role’s heading: what the thing is, from the reader’s side.",
+        "items": [
+          "One lead sentence a person could say aloud, then a short list: what it covers, where its edges are, and an example that names real pieces.",
+          "It rewrites itself in the words picked, like every other sentence on the page, so a bad pick shows up here first."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "definition",
+              "star": true
+            },
+            {
+              "word": "specification",
+              "star": false
+            },
+            {
+              "word": "predicate",
+              "star": false
+            },
+            {
+              "word": "characterization",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "linguistics",
+          "words": [
+            {
+              "word": "sense",
+              "star": true
+            },
+            {
+              "word": "paraphrase",
+              "star": false
+            },
+            {
+              "word": "annotation",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "lexicography",
+          "words": [
+            {
+              "word": "entry",
+              "star": false
+            },
+            {
+              "word": "explanation",
+              "star": false
+            },
+            {
+              "word": "headnote",
+              "star": false
+            },
+            {
+              "word": "definiens",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "docstring",
+              "star": true
+            },
+            {
+              "word": "description",
+              "star": false
+            },
+            {
+              "word": "tooltip",
+              "star": false
+            },
+            {
+              "word": "comment",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "meaning",
+              "star": false
+            },
+            {
+              "word": "blurb",
+              "star": false
+            },
+            {
+              "word": "note",
+              "star": false
+            },
+            {
+              "word": "gist",
+              "star": false
+            },
+            {
+              "word": "rundown",
               "star": false
             }
           ]
@@ -233,23 +348,6 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "fach",
-              "star": false
-            },
-            {
-              "word": "line",
-              "star": false
-            },
-            {
-              "word": "stock",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "plain",
           "words": [
             {
@@ -266,6 +364,23 @@
             },
             {
               "word": "species",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "biology",
+          "words": [
+            {
+              "word": "taxon",
+              "star": false
+            },
+            {
+              "word": "genus",
+              "star": false
+            },
+            {
+              "word": "clade",
               "star": false
             }
           ]
@@ -348,27 +463,6 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "callback",
-              "star": false
-            },
-            {
-              "word": "auditionee",
-              "star": false
-            },
-            {
-              "word": "headshot",
-              "star": false
-            },
-            {
-              "word": "reader",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "lexicography",
           "words": [
             {
@@ -377,6 +471,14 @@
             },
             {
               "word": "sense",
+              "star": false
+            },
+            {
+              "word": "variant",
+              "star": false
+            },
+            {
+              "word": "reading",
               "star": false
             }
           ]
@@ -400,6 +502,14 @@
             {
               "word": "option",
               "star": true
+            },
+            {
+              "word": "possibility",
+              "star": false
+            },
+            {
+              "word": "prospect",
+              "star": false
             }
           ]
         }
@@ -412,7 +522,7 @@
       "kind": "noun",
       "description": "discipline a word comes from",
       "gloss": {
-        "lead": "The discipline a group of candidates comes from: math, elections, theater casting.",
+        "lead": "The discipline a group of candidates comes from: math, elections, lexicography.",
         "items": [
           "A field is a row in a role’s block and a column in the sets table.",
           "Every role has a math field, the register that says what a thing is rather than what it resembles.",
@@ -472,6 +582,14 @@
             {
               "word": "specialty",
               "star": false
+            },
+            {
+              "word": "subfield",
+              "star": false
+            },
+            {
+              "word": "specialization",
+              "star": false
             }
           ]
         },
@@ -489,22 +607,9 @@
             {
               "word": "ward",
               "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "company",
-              "star": false
             },
             {
-              "word": "house",
-              "star": false
-            },
-            {
-              "word": "tradition",
+              "word": "precinct",
               "star": false
             }
           ]
@@ -578,6 +683,14 @@
             {
               "word": "attested",
               "star": false
+            },
+            {
+              "word": "citation form",
+              "star": false
+            },
+            {
+              "word": "base form",
+              "star": false
             }
           ]
         },
@@ -598,23 +711,6 @@
             },
             {
               "word": "veteran",
-              "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "original",
-              "star": true
-            },
-            {
-              "word": "originator",
-              "star": false
-            },
-            {
-              "word": "lead",
               "star": false
             }
           ]
@@ -659,6 +755,10 @@
             {
               "word": "old",
               "star": false
+            },
+            {
+              "word": "existing",
+              "star": false
             }
           ]
         }
@@ -693,6 +793,14 @@
             {
               "word": "guess",
               "star": false
+            },
+            {
+              "word": "conjecture",
+              "star": false
+            },
+            {
+              "word": "hypothesis",
+              "star": false
             }
           ]
         },
@@ -713,27 +821,6 @@
             },
             {
               "word": "slated",
-              "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "offer",
-              "star": false
-            },
-            {
-              "word": "penciled",
-              "star": false
-            },
-            {
-              "word": "precast",
-              "star": false
-            },
-            {
-              "word": "first choice",
               "star": false
             }
           ]
@@ -785,6 +872,14 @@
             },
             {
               "word": "tipped",
+              "star": false
+            },
+            {
+              "word": "urged",
+              "star": false
+            },
+            {
+              "word": "nudged",
               "star": false
             }
           ]
@@ -849,23 +944,6 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "cast",
-              "star": true
-            },
-            {
-              "word": "booked",
-              "star": false
-            },
-            {
-              "word": "signed",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "lexicography",
           "words": [
             {
@@ -875,6 +953,14 @@
             {
               "word": "adopted",
               "star": true
+            },
+            {
+              "word": "affirmed",
+              "star": false
+            },
+            {
+              "word": "finalized",
+              "star": false
             }
           ]
         },
@@ -912,6 +998,10 @@
             },
             {
               "word": "settled",
+              "star": false
+            },
+            {
+              "word": "picked",
               "star": false
             }
           ]
@@ -967,22 +1057,9 @@
             {
               "word": "returned",
               "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "held over",
-              "star": false
             },
             {
-              "word": "renewed",
-              "star": false
-            },
-            {
-              "word": "extended",
+              "word": "unopposed",
               "star": false
             }
           ]
@@ -996,6 +1073,14 @@
             },
             {
               "word": "preserved",
+              "star": false
+            },
+            {
+              "word": "conserved",
+              "star": false
+            },
+            {
+              "word": "maintained",
               "star": false
             }
           ]
@@ -1038,6 +1123,387 @@
             },
             {
               "word": "same",
+              "star": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "enshrined",
+      "title": "Enshrined",
+      "was": "enshrined",
+      "kind": "noun",
+      "description": "locked in",
+      "gloss": {
+        "lead": "A pick the reader has locked in: decided, and no longer open.",
+        "items": [
+          "Its other words dim and stop responding, and its write-in box is disabled. Press the button again to release it.",
+          "Reset and clear leave it as it is, and the chat agent is told not to reopen it.",
+          "Boxed with a double border wherever it appears."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "constant",
+              "star": true
+            },
+            {
+              "word": "axiom",
+              "star": false
+            },
+            {
+              "word": "invariant",
+              "star": false
+            },
+            {
+              "word": "fixed",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "linguistics",
+          "words": [
+            {
+              "word": "lexicalized",
+              "star": false
+            },
+            {
+              "word": "grammaticalized",
+              "star": false
+            },
+            {
+              "word": "conventionalized",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "elections",
+          "words": [
+            {
+              "word": "ratified",
+              "star": true
+            },
+            {
+              "word": "certified",
+              "star": false
+            },
+            {
+              "word": "enacted",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "lexicography",
+          "words": [
+            {
+              "word": "canonical",
+              "star": true
+            },
+            {
+              "word": "attested",
+              "star": false
+            },
+            {
+              "word": "entered",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "frozen",
+              "star": true
+            },
+            {
+              "word": "sealed",
+              "star": false
+            },
+            {
+              "word": "committed",
+              "star": false
+            },
+            {
+              "word": "released",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "law",
+          "words": [
+            {
+              "word": "codified",
+              "star": false
+            },
+            {
+              "word": "entrenched",
+              "star": false
+            },
+            {
+              "word": "vested",
+              "star": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "informal",
+      "title": "informal",
+      "was": "informal",
+      "kind": "noun",
+      "pos": "adjective",
+      "description": "named, not defined",
+      "gloss": {
+        "lead": "A term the reader would use without giving it a formal definition.",
+        "items": [
+          "Ticked beside the concept’s heading.",
+          "The word shows in italic with a dashed underline and no box, whatever else is true of it."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "undefined",
+              "star": true
+            },
+            {
+              "word": "primitive",
+              "star": true
+            },
+            {
+              "word": "unformalized",
+              "star": false
+            },
+            {
+              "word": "axiomatic",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "linguistics",
+          "words": [
+            {
+              "word": "colloquial",
+              "star": true
+            },
+            {
+              "word": "vernacular",
+              "star": false
+            },
+            {
+              "word": "idiomatic",
+              "star": false
+            },
+            {
+              "word": "conversational",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "elections",
+          "words": [
+            {
+              "word": "unofficial",
+              "star": false
+            },
+            {
+              "word": "provisional",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "lexicography",
+          "words": [
+            {
+              "word": "nonstandard",
+              "star": false
+            },
+            {
+              "word": "unlisted",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "ad hoc",
+              "star": false
+            },
+            {
+              "word": "internal",
+              "star": false
+            },
+            {
+              "word": "private",
+              "star": false
+            },
+            {
+              "word": "untyped",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "loose",
+              "star": true
+            },
+            {
+              "word": "everyday",
+              "star": false
+            },
+            {
+              "word": "working",
+              "star": false
+            },
+            {
+              "word": "offhand",
+              "star": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "important",
+      "title": "important",
+      "was": "important",
+      "kind": "noun",
+      "pos": "adjective",
+      "description": "carries the design",
+      "gloss": {
+        "lead": "A concept the design rests on.",
+        "items": [
+          "Ticked beside the heading; the page suggests the ones its own prose mentions most.",
+          "Bold wherever it appears, and the chat agent spends its effort there first."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "fundamental",
+              "star": true
+            },
+            {
+              "word": "principal",
+              "star": false
+            },
+            {
+              "word": "essential",
+              "star": false
+            },
+            {
+              "word": "primary",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "linguistics",
+          "words": [
+            {
+              "word": "core",
+              "star": true
+            },
+            {
+              "word": "salient",
+              "star": false
+            },
+            {
+              "word": "focal",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "elections",
+          "words": [
+            {
+              "word": "leading",
+              "star": false
+            },
+            {
+              "word": "senior",
+              "star": false
+            },
+            {
+              "word": "ranking",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "lexicography",
+          "words": [
+            {
+              "word": "cardinal",
+              "star": true
+            },
+            {
+              "word": "main",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "critical",
+              "star": false
+            },
+            {
+              "word": "public",
+              "star": false
+            },
+            {
+              "word": "exported",
+              "star": false
+            },
+            {
+              "word": "required",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "key",
+              "star": true
+            },
+            {
+              "word": "central",
+              "star": false
+            },
+            {
+              "word": "major",
+              "star": false
+            },
+            {
+              "word": "big",
               "star": false
             }
           ]
@@ -1094,26 +1560,13 @@
             {
               "word": "independent",
               "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "walk-in",
-              "star": true
             },
             {
-              "word": "open call",
+              "word": "protest vote",
               "star": false
             },
             {
-              "word": "ad lib",
-              "star": false
-            },
-            {
-              "word": "improv",
+              "word": "spoiler",
               "star": false
             }
           ]
@@ -1165,6 +1618,14 @@
             },
             {
               "word": "typed",
+              "star": false
+            },
+            {
+              "word": "ad hoc",
+              "star": false
+            },
+            {
+              "word": "impromptu",
               "star": false
             }
           ]
@@ -1259,23 +1720,6 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "ensemble",
-              "star": false
-            },
-            {
-              "word": "lineup",
-              "star": false
-            },
-            {
-              "word": "cast list",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "lexicography",
           "words": [
             {
@@ -1288,6 +1732,14 @@
             },
             {
               "word": "nomenclature",
+              "star": false
+            },
+            {
+              "word": "terminology",
+              "star": false
+            },
+            {
+              "word": "lexis",
               "star": false
             }
           ]
@@ -1305,6 +1757,10 @@
             },
             {
               "word": "kit",
+              "star": false
+            },
+            {
+              "word": "bundle",
               "star": false
             }
           ]
@@ -1327,27 +1783,6 @@
       },
       "groups": [
         {
-          "field": "math",
-          "words": [
-            {
-              "word": "value",
-              "star": true
-            },
-            {
-              "word": "binding",
-              "star": false
-            },
-            {
-              "word": "image",
-              "star": false
-            },
-            {
-              "word": "evaluation",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "linguistics",
           "words": [
             {
@@ -1364,6 +1799,27 @@
             },
             {
               "word": "lexeme",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "value",
+              "star": true
+            },
+            {
+              "word": "binding",
+              "star": false
+            },
+            {
+              "word": "image",
+              "star": false
+            },
+            {
+              "word": "evaluation",
               "star": false
             }
           ]
@@ -1390,23 +1846,6 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "casting",
-              "star": false
-            },
-            {
-              "word": "player",
-              "star": false
-            },
-            {
-              "word": "actor",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "lexicography",
           "words": [
             {
@@ -1415,6 +1854,14 @@
             },
             {
               "word": "catchword",
+              "star": false
+            },
+            {
+              "word": "lemma",
+              "star": false
+            },
+            {
+              "word": "lection",
               "star": false
             }
           ]
@@ -1432,6 +1879,10 @@
             },
             {
               "word": "answer",
+              "star": false
+            },
+            {
+              "word": "call",
               "star": false
             }
           ]
@@ -1517,22 +1968,13 @@
             {
               "word": "issue",
               "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
+            },
             {
-              "word": "stage",
+              "word": "typeset",
               "star": false
             },
             {
-              "word": "mount",
-              "star": false
-            },
-            {
-              "word": "open",
+              "word": "imprint",
               "star": false
             }
           ]
@@ -1546,6 +1988,10 @@
             },
             {
               "word": "certify",
+              "star": false
+            },
+            {
+              "word": "return",
               "star": false
             }
           ]
@@ -1623,19 +2069,6 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "cast",
-              "star": true
-            },
-            {
-              "word": "tap",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "lexicography",
           "words": [
             {
@@ -1670,6 +2103,10 @@
             {
               "word": "click",
               "star": false
+            },
+            {
+              "word": "flip",
+              "star": false
             }
           ]
         },
@@ -1686,6 +2123,10 @@
             },
             {
               "word": "opt",
+              "star": false
+            },
+            {
+              "word": "choose",
               "star": false
             }
           ]
@@ -1741,22 +2182,9 @@
             {
               "word": "confirm",
               "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "hold over",
-              "star": false
             },
             {
-              "word": "renew",
-              "star": false
-            },
-            {
-              "word": "extend",
+              "word": "reaffirm",
               "star": false
             }
           ]
@@ -1767,6 +2195,14 @@
             {
               "word": "stet",
               "star": true
+            },
+            {
+              "word": "uphold",
+              "star": false
+            },
+            {
+              "word": "conserve",
+              "star": false
             }
           ]
         },
@@ -1820,6 +2256,133 @@
       "signature": "page.keep(role)"
     },
     {
+      "key": "enshrine",
+      "title": "enshrine",
+      "was": "page.enshrine(role)",
+      "kind": "verb",
+      "description": "lock a pick in",
+      "signature": "page.enshrine(role)",
+      "gloss": {
+        "lead": "Lock a role’s pick in, so nothing on the page changes it by accident.",
+        "items": [
+          "The button beside the role’s heading; pressing it again releases the role.",
+          "Enshrining a recommended word makes it chosen first."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "fix",
+              "star": true
+            },
+            {
+              "word": "bind",
+              "star": false
+            },
+            {
+              "word": "constrain",
+              "star": false
+            },
+            {
+              "word": "assert",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "elections",
+          "words": [
+            {
+              "word": "ratify",
+              "star": true
+            },
+            {
+              "word": "certify",
+              "star": false
+            },
+            {
+              "word": "enact",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "lexicography",
+          "words": [
+            {
+              "word": "canonize",
+              "star": false
+            },
+            {
+              "word": "enter",
+              "star": false
+            },
+            {
+              "word": "formalize",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "freeze",
+              "star": true
+            },
+            {
+              "word": "seal",
+              "star": false
+            },
+            {
+              "word": "commit",
+              "star": false
+            },
+            {
+              "word": "tag",
+              "star": false
+            },
+            {
+              "word": "lock",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "law",
+          "words": [
+            {
+              "word": "codify",
+              "star": false
+            },
+            {
+              "word": "vest",
+              "star": false
+            },
+            {
+              "word": "entrench",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "settle",
+              "star": false
+            },
+            {
+              "word": "cement",
+              "star": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "star",
       "title": "star",
       "was": "role.star(candidate)",
@@ -1850,6 +2413,10 @@
             {
               "word": "score",
               "star": false
+            },
+            {
+              "word": "prioritize",
+              "star": false
             }
           ]
         },
@@ -1870,23 +2437,6 @@
             },
             {
               "word": "favor",
-              "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "feature",
-              "star": false
-            },
-            {
-              "word": "bill",
-              "star": false
-            },
-            {
-              "word": "headline",
               "star": false
             }
           ]
@@ -1921,6 +2471,14 @@
             },
             {
               "word": "underline",
+              "star": false
+            },
+            {
+              "word": "asterisk",
+              "star": false
+            },
+            {
+              "word": "emphasize",
               "star": false
             }
           ]
@@ -1993,19 +2551,6 @@
           ]
         },
         {
-          "field": "theater casting",
-          "words": [
-            {
-              "word": "restage",
-              "star": false
-            },
-            {
-              "word": "reblock",
-              "star": false
-            }
-          ]
-        },
-        {
           "field": "lexicography",
           "words": [
             {
@@ -2014,6 +2559,14 @@
             },
             {
               "word": "reprint",
+              "star": false
+            },
+            {
+              "word": "reissue",
+              "star": false
+            },
+            {
+              "word": "republish",
               "star": false
             }
           ]
@@ -2122,7 +2675,7 @@
               "star": false
             },
             {
-              "word": "gloss",
+              "word": "translate",
               "star": false
             }
           ]
@@ -2137,22 +2690,13 @@
             {
               "word": "reword",
               "star": false
-            }
-          ]
-        },
-        {
-          "field": "theater casting",
-          "words": [
+            },
             {
-              "word": "recast",
+              "word": "rephrase",
               "star": false
             },
             {
-              "word": "understudy",
-              "star": false
-            },
-            {
-              "word": "stand in",
+              "word": "restate",
               "star": false
             }
           ]
@@ -2192,6 +2736,10 @@
             {
               "word": "replace",
               "star": false
+            },
+            {
+              "word": "sub",
+              "star": false
             }
           ]
         }
@@ -2204,10 +2752,18 @@
       "role": "role",
       "words": {
         "math": "variable",
-        "linguistics": "referent",
+        "linguistics": "concept",
         "elections": "seat",
-        "theater casting": "part",
         "lexicography": "definiendum"
+      }
+    },
+    {
+      "role": "gloss",
+      "words": {
+        "math": "definition",
+        "linguistics": "sense",
+        "elections": null,
+        "lexicography": "entry"
       }
     },
     {
@@ -2216,7 +2772,6 @@
         "math": "type",
         "linguistics": "word class",
         "elections": null,
-        "theater casting": "fach",
         "lexicography": "part of speech"
       }
     },
@@ -2226,7 +2781,6 @@
         "math": "element",
         "linguistics": "alternant",
         "elections": "nominee",
-        "theater casting": "callback",
         "lexicography": "citation"
       }
     },
@@ -2236,7 +2790,6 @@
         "math": "domain",
         "linguistics": "register",
         "elections": "district",
-        "theater casting": "company",
         "lexicography": "subject label"
       }
     },
@@ -2246,7 +2799,6 @@
         "math": "prior",
         "linguistics": "unmarked",
         "elections": "officeholder",
-        "theater casting": "original",
         "lexicography": "established"
       }
     },
@@ -2256,7 +2808,6 @@
         "math": "initial",
         "linguistics": null,
         "elections": "endorsed",
-        "theater casting": "penciled",
         "lexicography": "preferred"
       }
     },
@@ -2266,7 +2817,6 @@
         "math": "bound",
         "linguistics": null,
         "elections": "elected",
-        "theater casting": "cast",
         "lexicography": "adopted"
       }
     },
@@ -2276,8 +2826,34 @@
         "math": "fixed point",
         "linguistics": null,
         "elections": "reelected",
-        "theater casting": "held over",
         "lexicography": "stet"
+      }
+    },
+    {
+      "role": "enshrined",
+      "words": {
+        "math": "constant",
+        "linguistics": "lexicalized",
+        "elections": "ratified",
+        "lexicography": "canonical"
+      }
+    },
+    {
+      "role": "informal",
+      "words": {
+        "math": "undefined",
+        "linguistics": "colloquial",
+        "elections": "unofficial",
+        "lexicography": "nonstandard"
+      }
+    },
+    {
+      "role": "important",
+      "words": {
+        "math": "fundamental",
+        "linguistics": "core",
+        "elections": "leading",
+        "lexicography": "cardinal"
       }
     },
     {
@@ -2286,7 +2862,6 @@
         "math": "free variable",
         "linguistics": null,
         "elections": "scattering",
-        "theater casting": "walk-in",
         "lexicography": "nonce word"
       }
     },
@@ -2296,7 +2871,6 @@
         "math": "basis",
         "linguistics": "lexicon",
         "elections": "slate",
-        "theater casting": "ensemble",
         "lexicography": "glossary"
       }
     },
@@ -2306,12 +2880,12 @@
         "math": "value",
         "linguistics": "term",
         "elections": "vote",
-        "theater casting": "casting",
         "lexicography": "headword"
       }
     }
   ],
   "defaults": {
+    "role": "concept",
     "set": "slate",
     "field": "register",
     "pick": "headword",
@@ -2335,6 +2909,10 @@
       "gloss": "the ways a role comes to have a word"
     },
     {
+      "formula": "enshrined = pick + lock",
+      "gloss": "a pick the reader has closed; only they can reopen it"
+    },
+    {
       "formula": "incumbent ∉ candidates",
       "gloss": "today’s word stands apart, on its own row"
     },
@@ -2350,7 +2928,7 @@
   "algebra": [
     {
       "key": "pick",
-      "body": "<p>For a role <var>r</var> with incumbent <var>i<sub>r</sub></var>, candidates <var>C<sub>r</sub></var> (|<var>C<sub>r</sub></var>| = 20, <var>i<sub>r</sub></var> ∉ <var>C<sub>r</sub></var>) and an optional recommended word <var>d<sub>r</sub></var> ∈ <var>C<sub>r</sub></var>, the pick is in one of five states:</p>\n    <p class=\"m\">unpicked<br>\n    recommended(<var>d<sub>r</sub></var>)<br>\n    chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    kept@n(<var>i<sub>r</sub></var>)<br>\n    writein(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∉ <var>C<sub>r</sub></var> ∪ {<var>i<sub>r</sub></var>}</span></p>\n    <p>Moves, each on one role except the last two:</p>\n    <p class=\"m\">load : → recommended(<var>d<sub>r</sub></var>) if <var>d<sub>r</sub></var> exists, else unpicked<br>\n    pick@v(<var>w</var>) : any → chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    pick@v(<var>w</var>) : chosen(<var>w</var>) → unpicked<br>\n    keep(<var>r</var>) : any → kept@n(<var>i<sub>r</sub></var>)<br>\n    type(<var>w</var>) : any → writein(<var>w</var>), or chosen(<var>w</var>) if <var>w</var> ∈ <var>C<sub>r</sub></var><br>\n    reset() : any → recommended(<var>d<sub>r</sub></var>) or unpicked, for every <var>r</var><br>\n    clear : any → unpicked, for every <var>r</var></p>\n    <p>On load, a stored pick replays as writein if it was recorded as one, as chosen if it differs from <var>d<sub>r</sub></var>, and is dropped if it is neither a button nor a recorded writein. No move leads from chosen to recommended except reset.</p>"
+      "body": "<p>For a role <var>r</var> with incumbent <var>i<sub>r</sub></var>, candidates <var>C<sub>r</sub></var> (|<var>C<sub>r</sub></var>| = 20, <var>i<sub>r</sub></var> ∉ <var>C<sub>r</sub></var>) and an optional recommended word <var>d<sub>r</sub></var> ∈ <var>C<sub>r</sub></var>, the pick is in one of six states:</p>\n    <p class=\"m\">unpicked<br>\n    recommended(<var>d<sub>r</sub></var>)<br>\n    chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    kept@n(<var>i<sub>r</sub></var>)<br>\n    writein(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∉ <var>C<sub>r</sub></var> ∪ {<var>i<sub>r</sub></var>}</span><br>\n    enshrined(<var>w</var>) &nbsp;<span class=\"note\">any picked state, locked</span></p>\n    <p>Moves, each on one role except the last two:</p>\n    <p class=\"m\">load : → recommended(<var>d<sub>r</sub></var>) if <var>d<sub>r</sub></var> exists, else unpicked<br>\n    pick@v(<var>w</var>) : any → chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    pick@v(<var>w</var>) : chosen(<var>w</var>) → unpicked<br>\n    keep(<var>r</var>) : any → kept@n(<var>i<sub>r</sub></var>)<br>\n    type(<var>w</var>) : any → writein(<var>w</var>), or chosen(<var>w</var>) if <var>w</var> ∈ <var>C<sub>r</sub></var><br>\n    enshrine(<var>r</var>) : picked(<var>w</var>) → enshrined(<var>w</var>), and back &nbsp;<span class=\"note\">no other move leaves enshrined</span><br>\n    reset() : any → recommended(<var>d<sub>r</sub></var>) or unpicked, for every <var>r</var> not enshrined<br>\n    clear : any → unpicked, for every <var>r</var> not enshrined</p>\n    <p>On load, a stored pick replays as writein if it was recorded as one, as chosen if it differs from <var>d<sub>r</sub></var>, and is dropped if it is neither a button nor a recorded writein. No move leads from chosen to recommended except reset.</p>"
     }
   ],
   "prose": {
@@ -2367,8 +2945,8 @@
       "body": "<p>One pick as a state machine, with the moves that change it. Nothing here goes past a finite \\set of states and a transition table; the point is that recommended and chosen are different states, never two readings of one.</p>\n\n<?algebra?>"
     },
     "sets": {
-      "title": "Five consistent sets",
-      "body": "<p>Five fields, each with a word for most roles. The elections column is already half in use: the words \\incumbent and write-in came from it before anyone noticed, and it finishes with nominee, endorsed, elected, reelected and slate. Its cost is that it frames naming as a contest, which it is. The lexicography column is the exact one: a headword is what an entry is filed under, a definiendum is the thing being defined, and stet is the proofreader’s mark for “leave it as it was”. Linguistics has nothing for the four states; it describes words, and does not pick@v them.</p>"
+      "title": "Four consistent sets",
+      "body": "<p>Four fields, each with a word for most roles. The elections column is already half in use: the words \\incumbent and write-in came from it before anyone noticed, and it finishes with nominee, endorsed, elected, reelected and slate. Its cost is that it frames naming as a contest, which it is. The lexicography column is the exact one: a headword is what an entry is filed under, a definiendum is the thing being defined, and stet is the proofreader’s mark for “leave it as it was”. Linguistics has nothing for the four states; it describes words, and does not pick@v them.</p>"
     },
     "terms": {
       "title": "Terms",

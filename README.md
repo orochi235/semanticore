@@ -225,6 +225,7 @@ interface Job {
   // why, relations, algebraIntro, sets, terms, verbs, operations, recommendation; any other key is a note
   header?: { eyebrow?: string; heading?: string; lede?: string; meta?: string };   // HTML
   written?: string[];               // default keys whose word is a write-in rather than a button
+  important?: string[];             // pick keys the page ticks as important on load; inferred when absent
   irregular?: Record<string, [string, string, string, string]>;   // job-specific verb forms: 3sg, past, participle, -ing
   lang?: 'en';                      // morphology and UI strings; see Language
 }
@@ -233,6 +234,7 @@ interface Role {
   title: string;                    // "Offset"
   was: string;                      // the incumbent: a word, a type name, or for a verb its signature
   kind: 'noun' | 'fixed' | 'verb' | 'operation';
+  pos?: 'noun' | 'adjective';        // noun roles only; guessed from the key when absent
   description: string;              // plain-English row label: "emitted value"
   gloss: { lead: string; items: string[] };   // one lead line, then bullets; HTML allowed
   groups?: { field: string; words: { word: string; star: boolean }[] }[];   // absent on fixed; 20 words total
@@ -285,6 +287,36 @@ CSS and script inside, so it can be committed into the consuming repo and opened
   text fields. Every pick, keep, write-in (coalesced per focus), reset, clear and snapshot restore
   is one step. Undoing scrolls to what changed and flashes it: the role's block when one role
   changed, the picks table with each changed row flashed when several did.
+- **Enshrined.** A fifth state after chosen, kept and written in: the **enshrine** button beside a
+  role's heading locks its pick in. The role's other words dim and ignore clicks, its write-in is
+  disabled, and reset and clear leave it alone. Pressing
+  the button again releases it. Enshrining a recommended word makes it chosen. Locking is an undo
+  step and is saved in snapshots; the chat agent sees enshrined picks and is told not to reopen
+  them. "Enshrine" is the incumbent; `examples/semanticore.json` has it up for naming.
+- **Informal.** A checkbox beside each role's heading: "this is what I would call it, but it does not
+  need a formal definition". The word shows in italic with a dashed underline and no box, in every
+  state. Independent of the pick; reset and clear leave it alone.
+- **Important.** A checkbox beside informal for the roles the design rests on: bold in the nav, the
+  heading, the picks table and the prose. The job can list them (`important: string[]`, pick keys);
+  otherwise the generator suggests the top quarter of roles by how often the job's own prose
+  mentions them. The reader's ticks replace the suggestion once stored.
+- **Crossed off.** Shift-click a candidate to cross it off (dimmed, struck through, ignores plain
+  clicks; crossing off the current pick unpicks it); shift-click again to restore. Rejections are
+  kept after the word leaves the list. When served, every chat turn carries them: the agent names
+  what they have in common, replaces the ones still listed with candidates that follow the
+  lesson, and never adds a rejected word back. A **refresh N** button beside **ask** runs that replacement for every crossed-off word at once.
+- **Conflicts.** Two roles of one kind (noun and noun, verb and verb) reading as the same word, by
+  pick or incumbent, get a ⚠ in the sidebar with a tooltip naming the other role, and a "same word
+  as …" note in the heading row. A noun and a verb may share a word. The chat agent sees them.
+- **Noun or adjective.** A toggle in each noun role's heading row. An adjective role (a state such
+  as kept or chosen) is never pluralized. A role starts as an adjective when its key reads as a
+  past participle, unless the job sets `pos`. The chat agent keeps candidates to the role's part of
+  speech.
+- **Notes.** A text box to the right of each word bank, saved like picks, one undo step per visit.
+  The chat agent reads them as instructions for that role.
+- **Find.** `/` outside a text field, then the start of a role's current word, scrolls to that role
+  and flashes it. Escape, Enter or a two-second pause ends it.
+- **Enshrined roles lose their border** everywhere but keep their color.
 - **Snapshots.** Under *Your set*: name the current set and save it; restore is itself undoable.
   Kept in `localStorage` beside the picks.
 - **Build stamp.** The page ends with `semanticore build <hash>`, a hash of the job and the page
@@ -306,8 +338,10 @@ runs `claude -p` in the job's directory:
   loads no MCP servers, the tools are Read, Grep and Edit, and Edit is allowed only on the job
   file. The first call costs about 15k tokens of context, cached after. `--model` picks the model
   (`sonnet` by default; `haiku` is enough for "what about X?").
-- The session resumes across messages until **new** is pressed; the transcript lives in the server
-  process.
+- The session resumes across messages until **new** is pressed.
+- The transcript, session id and token counts persist in `<job>.chat.json` beside the job; **new**
+  clears all three. Token counts (runs, fresh input, cache write, cache read, output) come from
+  each run's result event and show under the sidebar while served.
 - If the agent's edit leaves the job invalid, the server sends it the errors and asks for a fix, up
   to twice, and rebuilds once the turn ends.
 

@@ -8,7 +8,7 @@ const fixture = () => load('../examples/queue.json');
 const errorsOf = (job) => validate(job).errors;
 const pickable = (job) => job.roles.find((r) => r.kind === 'noun');
 
-for (const f of [...readdirSync(new URL('../examples/', import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => `../examples/${f}`), '../reference/2026-09-15-vocabulary.json']) {
+for (const f of [...readdirSync(new URL('../examples/', import.meta.url)).filter((f) => f.endsWith('.json') && !f.endsWith('.picks.json') && !f.endsWith('.chat.json')).map((f) => `../examples/${f}`), '../reference/2026-09-15-vocabulary.json']) {
   test(`${f} validates`, () => assert.deepEqual(errorsOf(load(f)), []));
 }
 

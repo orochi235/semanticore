@@ -17,7 +17,21 @@ export function serve(jobPath, { port, model, configDir }) {
   let page = '';
   let lastErrors = [];
   const clients = new Set();
-  const chat = { sessionId: null, messages: [], busy: false };
+  const chatPath = join(dir, `${stem}.chat.json`);
+  const emptyUsage = () => ({ runs: 0, input: 0, cacheWrite: 0, cacheRead: 0, output: 0 });
+  const chat = { sessionId: null, messages: [], busy: false, usage: emptyUsage() };
+  try { Object.assign(chat, JSON.parse(readFileSync(chatPath, 'utf8')), { busy: false }); } catch {}
+  chat.usage = { ...emptyUsage(), ...chat.usage };
+  const saveChat = () => writeFileSync(chatPath, JSON.stringify({ sessionId: chat.sessionId, messages: chat.messages, usage: chat.usage }, null, 2) + '\n');
+  // A turn outlives its request, so the server must take its claude processes down with it, or an
+  // orphan keeps editing the job under the next server.
+  const children = new Set();
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+    process.on(sig, () => {
+      for (const c of children) c.kill('SIGTERM');
+      process.exit(130);
+    });
+  }
 
   function rebuild() {
     let job;
@@ -73,7 +87,9 @@ Rules the job must keep, or the page will not build:
 - Recommended picks live in "defaults" (verbs keyed v-<key>) and must be among the role's words.
 - In prose, \\word keeps an English use of a role word; word@v forces the verb reading.
 
-The reader's current picks come with each message. "incumbent" is the word a role has today, "recommended" the page's pick on load, "chosen" a word the reader clicked, "kept" the incumbent chosen deliberately. Never say "default" bare.
+The reader's current picks come with each message. "incumbent" is the word a role has today, "recommended" the page's pick on load, "chosen" a word the reader clicked, "kept" the incumbent chosen deliberately. Never say "default" bare. An "enshrined" pick is locked in: the reader has decided. Do not propose replacing it or edit that role's candidates unless the reader reopens it. Each noun role is a noun or an adjective (a state such as kept or chosen). Its candidates must be the same part of speech; when you touch a role, replace any candidate that is the wrong one, and say so. A conflict is two roles of one kind reading as the same word; point it out when it bears on the question. Roles marked "important" carry the design; spend your effort there first. Words the reader crossed off are rejections. On every turn, before anything else: if any crossed-off word is still listed, say in one sentence what the rejections have in common (field, register, length, connotation), then replace each still-listed one in the job with a new candidate in the same role that follows that lesson, keeping twenty. Apply the lesson to your other suggestions too. Never add a crossed-off word back, to any role. An "informal" role is one the reader would name this way without giving it a formal definition; do not push for one.
+
+The page rebuilds and reloads by itself after your turn; never tell the reader to save or reload.
 
 Be brief: a few sentences, US English, no headings.`;
   }
@@ -82,8 +98,36 @@ Be brief: a few sentences, US English, no headings.`;
     if (!state?.picks) return 'No picks yet.';
     const lines = Object.entries(state.picks).map(([k, w]) => {
       const how = state.written?.[k] ? 'written in' : state.chosen?.[k] ? 'chosen' : 'recommended';
-      return `${k}: ${w} (${how})`;
+      return `${k}: ${w} (${how}${state.locked?.[k] ? ', enshrined' : ''}${state.informal?.[k] ? ', informal' : ''}${state.important?.[k] ? ', important' : ''})`;
     });
+    for (const k of Object.keys(state.informal || {})) if (!state.picks[k]) lines.push(`${k}: no pick (informal)`);
+    const struck = Object.entries(state.struck || {}).filter(([, ws]) => Object.keys(ws).length);
+    if (struck.length) {
+      lines.push('', 'Crossed off (rejected by the reader):');
+      for (const [k, ws] of struck) {
+        const role = job && (k.startsWith('v-') ? (job.verbs || []).find((v) => `v-${v.key}` === k) : job.roles.find((r) => r.key === k));
+        const current = new Set(role ? words(role) : []);
+        const still = Object.keys(ws).filter((w) => current.has(w));
+        const gone = Object.keys(ws).filter((w) => !current.has(w));
+        lines.push(`${k}: ${[still.length && `still listed: ${still.join(', ')}`, gone.length && `already removed: ${gone.join(', ')}`].filter(Boolean).join('; ')}`);
+      }
+    }
+    const noted = Object.entries(state.notes || {}).filter(([, t]) => t.trim());
+    if (noted.length) lines.push('', "Reader's notes (take them as instructions and context for that role):", ...noted.map(([k, t]) => `${k}: ${t.trim()}`));
+    if (job) {
+      const adjectives = job.roles.filter((r) => (state.pos?.[r.key] || r.pos) === 'adjective').map((r) => r.key);
+      if (adjectives.length) lines.push('', `Adjective roles (the rest are nouns): ${adjectives.join(', ')}`);
+      const seen = new Map();
+      for (const [prefix, list] of [['', job.roles], ['v-', job.verbs || []]]) {
+        for (const r of list) {
+          const k = prefix + r.key;
+          const w = `${prefix}${(state.picks[k] || r.key).toLowerCase()}`;
+          seen.set(w, [...(seen.get(w) || []), k]);
+        }
+      }
+      const clashes = [...seen].filter(([, ks]) => ks.length > 1);
+      if (clashes.length) lines.push('', 'Conflicts (two roles of one kind with the same word):', ...clashes.map(([w, ks]) => `${w.replace(/^v-/, '')}: ${ks.join(', ')}`));
+    }
     return lines.length ? lines.join('\n') : 'No picks.';
   }
 
@@ -97,6 +141,8 @@ Be brief: a few sentences, US English, no headings.`;
       const env = { ...process.env };
       if (configDir) env.CLAUDE_CONFIG_DIR = configDir;
       const child = spawn('claude', args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+      children.add(child);
+      child.on('exit', () => children.delete(child));
       let buf = '';
       let text = '';
       let stderr = '';
@@ -119,8 +165,16 @@ Be brief: a few sentences, US English, no headings.`;
             for (const block of ev.message?.content || []) {
               if (block.type === 'tool_use') onEvent({ type: 'tool', text: `${block.name} ${block.input?.file_path ? basename(block.input.file_path) : block.input?.pattern || ''}`.trim() });
             }
-          } else if (ev.type === 'result' && ev.is_error) {
-            onEvent({ type: 'error', text: ev.result || 'claude reported an error' });
+          } else if (ev.type === 'result') {
+            if (ev.is_error) onEvent({ type: 'error', text: ev.result || 'claude reported an error' });
+            const u = ev.usage || {};
+            chat.usage.runs += 1;
+            chat.usage.input += u.input_tokens || 0;
+            chat.usage.cacheWrite += u.cache_creation_input_tokens || 0;
+            chat.usage.cacheRead += u.cache_read_input_tokens || 0;
+            chat.usage.output += u.output_tokens || 0;
+            saveChat();
+            onEvent({ type: 'usage', usage: chat.usage });
           }
         }
       });
@@ -136,6 +190,7 @@ Be brief: a few sentences, US English, no headings.`;
   async function converse(message, state, send) {
     chat.busy = true;
     chat.messages.push({ who: 'you', text: message });
+    saveChat();
     const before = readFileSync(jobPath, 'utf8');
     let job = null;
     try { job = JSON.parse(before); } catch {}
@@ -154,6 +209,7 @@ Be brief: a few sentences, US English, no headings.`;
       after = readFileSync(jobPath, 'utf8');
     }
     chat.messages.push({ who: 'agent', text: reply });
+    saveChat();
     chat.busy = false;
     lastText = after;
     return after !== before;
@@ -189,10 +245,12 @@ Be brief: a few sentences, US English, no headings.`;
       if (s && s.picks) writeFileSync(statePath, JSON.stringify(s, null, 2) + '\n');
       return json(200, { ok: true });
     }
-    if (url.pathname === '/api/chat' && req.method === 'GET') return json(200, { messages: chat.messages, busy: chat.busy });
+    if (url.pathname === '/api/chat' && req.method === 'GET') return json(200, { messages: chat.messages, busy: chat.busy, usage: chat.usage });
     if (url.pathname === '/api/chat/reset' && req.method === 'POST') {
       chat.sessionId = null;
       chat.messages = [];
+      chat.usage = emptyUsage();
+      saveChat();
       return json(200, { ok: true });
     }
     if (url.pathname === '/api/chat' && req.method === 'POST') {
@@ -200,6 +258,7 @@ Be brief: a few sentences, US English, no headings.`;
       if (!message) return json(400, { error: 'no message' });
       if (chat.busy) return json(409, { error: 'busy' });
       res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' });
+      res.flushHeaders();
       const changed = await converse(message, state, (ev) => res.write(JSON.stringify(ev) + '\n'));
       res.end(JSON.stringify({ type: 'done' }) + '\n');
       if (changed) rebuild();
@@ -208,6 +267,9 @@ Be brief: a few sentences, US English, no headings.`;
     res.writeHead(404);
     res.end();
   });
+  // A chat turn can run for minutes; Node's default request timeout would cut it off.
+  server.requestTimeout = 0;
+  server.headersTimeout = 0;
   server.listen(port, '::', () => {
     console.log(`semanticore: http://localhost:${port}/  (${basename(jobPath)}, chat model ${model}${existsSync(statePath) ? `, picks from ${basename(statePath)}` : ''})`);
   });

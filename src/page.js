@@ -20,20 +20,46 @@
   // Words that came from a write-in box. A stored pick that is neither a button nor one of these
   // is a button that has since been removed from the list, and is dropped on load.
   var written = Object.assign({}, DEFAULT_WRITTEN);
+  // Roles the reader has enshrined: the pick is locked in until released.
+  var locked = {};
+  // Roles the reader names without wanting a formal definition: shown italic, never boxed.
+  var informal = {};
+  // Candidates the reader crossed off, per role. Kept after the word leaves the list, so chat can
+  // learn from every rejection and never suggest one again.
+  var struck = {};
+  // Roles that carry the design. The job (or the generator's count of mentions) suggests them; the
+  // reader's ticks replace the suggestion once stored.
+  var important = {};
+  CFG.important.forEach(function (k) { important[k] = true; });
+  // Part of speech per noun role: 'noun' or 'adjective'. An adjective never takes a plural.
+  var pos = Object.assign({}, CFG.pos);
+  // The reader's notes on a role, beside its word bank.
+  var notes = {};
   function readJSON(k, fallback) {
     try { var v = localStorage.getItem(k); return v === null ? fallback : (JSON.parse(v) || fallback); } catch (e) { return fallback; }
   }
   function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   (function load() {
     var stored = readJSON(KEY, null);
-    if (stored) { picks = stored; chosen = readJSON(KEY + '-chosen', {}); written = readJSON(KEY + '-written', {}); }
+    if (stored) { picks = stored; chosen = readJSON(KEY + '-chosen', {}); written = readJSON(KEY + '-written', {}); locked = readJSON(KEY + '-locked', {}); }
+    informal = readJSON(KEY + '-informal', {});
+    struck = readJSON(KEY + '-struck', {});
+    important = readJSON(KEY + '-important', important);
+    pos = Object.assign({}, CFG.pos, readJSON(KEY + '-pos', {}));
+    notes = readJSON(KEY + '-notes', {});
   })();
   var served = /^https?:$/.test(location.protocol) && CFG.served;
-  function state() { return { picks: picks, chosen: chosen, written: written }; }
+  function state() { return { picks: picks, chosen: chosen, written: written, locked: locked, informal: informal, struck: struck, important: important, pos: pos, notes: notes }; }
   function save() {
     writeJSON(KEY, picks);
     writeJSON(KEY + '-chosen', chosen);
     writeJSON(KEY + '-written', written);
+    writeJSON(KEY + '-locked', locked);
+    writeJSON(KEY + '-informal', informal);
+    writeJSON(KEY + '-struck', struck);
+    writeJSON(KEY + '-important', important);
+    writeJSON(KEY + '-pos', pos);
+    writeJSON(KEY + '-notes', notes);
     if (served) {
       try { fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state()) }).catch(function () {}); } catch (e) {}
     }
@@ -43,15 +69,17 @@
       // A pick that is not the recommendation can only have come from the reader.
       if (picks[term] !== DEFAULTS[term]) chosen[term] = true;
       var sec = document.querySelector('.term[data-term="' + term + '"]');
-      if (!sec) { delete picks[term]; delete chosen[term]; delete written[term]; return; }
+      if (!sec) { delete picks[term]; delete chosen[term]; delete written[term]; delete locked[term]; return; }
       var onButton = [].some.call(sec.querySelectorAll('.w'), function (b) { return b.textContent.trim() === picks[term]; });
       if (!onButton && written[term] !== picks[term]) { delete picks[term]; delete chosen[term]; delete written[term]; }
     });
+    Object.keys(locked).forEach(function (term) { if (!picks[term]) delete locked[term]; });
+    Object.keys(informal).forEach(function (term) { if (!document.querySelector('.term[data-term="' + term + '"]')) delete informal[term]; });
   }
 
   // Wrap every role word in the page text once, remembering its inflection, so a pick can be
   // written back in the same case and number.
-  var SKIP = '.words, .now, .mine, .fixedcell, .vocab td:not(.role), code, button, .keep, .r, .vb, script, style, .sc-chat, .snaps, .hist';
+  var SKIP = '[data-ui], .words, .field, .legend button, .sc-pos, .sc-flag, .sc-lock, .sc-usage, .sc-dock, .now, .mine, .fixedcell, .vocab td:not(.role), code, button, .keep, .r, .vb, script, style, .sc-chat, .snaps, .hist';
   var NOUN_FORMS = {};
   var alts = [];
   NOUNS.forEach(function (r) { NOUN_FORMS[r] = L.nounForms(r); alts = alts.concat(NOUN_FORMS[r]); });
@@ -119,7 +147,7 @@
   }
 
   function inflect(word, el) {
-    if (el.getAttribute('data-plural')) word = L.plural(word);
+    if (el.getAttribute('data-plural') && pos[el.getAttribute('data-r')] !== 'adjective') word = L.plural(word);
     if (el.getAttribute('data-cap')) word = L.capitalize(word);
     return word;
   }
@@ -143,6 +171,7 @@
       var pick = picks[term];
       var onButton = false;
       sec.querySelectorAll('.w').forEach(function (b) {
+        b.classList.toggle('struck', isStruck(term, b.textContent.trim()));
         var on = pick === b.textContent.trim();
         onButton = onButton || on;
         b.classList.toggle('picked', on);
@@ -150,8 +179,30 @@
         b.classList.toggle('chosen', on && !!chosen[term]);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      sec.classList.toggle('locked', !!locked[term]);
+      sec.classList.toggle('informal', !!informal[term]);
+      var box = sec.querySelector('.sc-informal input');
+      if (box) box.checked = !!informal[term];
+      sec.classList.toggle('important', !!important[term]);
+      var imp = sec.querySelector('.sc-important input');
+      if (imp) imp.checked = !!important[term];
+      var posButton = sec.querySelector('.sc-pos');
+      if (posButton) {
+        var adj = pos[term] === 'adjective';
+        posButton.textContent = adj ? S.adjective : S.noun;
+        posButton.setAttribute('aria-pressed', adj ? 'true' : 'false');
+      }
+      var lock = sec.querySelector('.sc-lock');
+      if (lock) {
+        lock.textContent = locked[term] ? uiWord('enshrined') : uiWord('enshrine');
+        lock.setAttribute('aria-pressed', locked[term] ? 'true' : 'false');
+        lock.disabled = !pick;
+      }
+      var noteBox = sec.querySelector('.sc-notes');
+      if (noteBox && document.activeElement !== noteBox) noteBox.value = notes[term] || '';
       var wi = sec.querySelector('.wi');
       if (wi) {
+        wi.disabled = !!locked[term];
         var w = pick && !onButton ? pick : '';
         if (document.activeElement !== wi) wi.value = w;
         wi.classList.toggle('picked', !!w);
@@ -160,14 +211,19 @@
     document.querySelectorAll('.vocab tr[data-role]').forEach(function (tr) {
       var role = tr.getAttribute('data-role'), pick = picks[role];
       tr.querySelectorAll('td:not(.role):not(.mine)').forEach(function (td) {
+        td.classList.toggle('struck', isStruck(role, td.textContent.trim()));
         var hit = !!pick && td.textContent.trim() === pick;
         td.classList.toggle('picked', hit);
         td.classList.toggle('default', hit && !chosen[role]);
         td.classList.toggle('chosen', hit && !!chosen[role]);
+        td.classList.toggle('locked', hit && !!locked[role]);
       });
     });
     document.querySelectorAll('.mine').forEach(function (td) {
       td.textContent = picks[td.getAttribute('data-for')] || '';
+      td.classList.toggle('locked', !!locked[td.getAttribute('data-for')]);
+      td.classList.toggle('informal', !!informal[td.getAttribute('data-for')]);
+      td.parentElement.classList.toggle('important', !!important[td.getAttribute('data-for')]);
     });
     document.querySelectorAll('.vb').forEach(function (el) {
       var key = el.getAttribute('data-v');
@@ -180,6 +236,9 @@
       el.classList.toggle('sub', !!picks[key]);
       el.classList.toggle('default', !!picks[key] && !chosen[key]);
       el.classList.toggle('kept', picks[key] === base);
+      el.classList.toggle('locked', !!locked[key]);
+      el.classList.toggle('informal', !!informal[key]);
+      el.classList.toggle('important', !!important[key]);
     });
     document.querySelectorAll('.r').forEach(function (el) {
       var role = el.getAttribute('data-r');
@@ -188,9 +247,18 @@
       el.classList.toggle('sub', !!word);
       el.classList.toggle('default', !!word && !chosen[role]);
       el.classList.toggle('kept', word === role);
+      el.classList.toggle('locked', !!locked[role]);
+      el.classList.toggle('informal', !!informal[role]);
+      el.classList.toggle('important', !!important[role]);
+    });
+    document.querySelectorAll('[data-ui]').forEach(function (el) {
+      var w = uiWord(el.getAttribute('data-ui'));
+      el.textContent = el.closest('h2') ? L.capitalize(w) : w;
     });
     fixArticles();
     renderHistory();
+    renderLearn();
+    renderConflicts();
   }
 
   // Undo and redo. Every change is one entry holding the state before it and the roles it
@@ -198,11 +266,62 @@
   var past = [], future = [];
   var typing = null;
   function copy(s) { return JSON.parse(JSON.stringify(s)); }
-  function restore(s) { picks = s.picks; chosen = s.chosen; written = s.written; }
+  // Roles of the same kind that currently read as the same word. Nouns and verbs may share one.
+  function conflicts() {
+    var byWord = {}, out = {};
+    document.querySelectorAll('.term').forEach(function (sec) {
+      var term = sec.getAttribute('data-term');
+      var verb = term.indexOf('v-') === 0;
+      var word = (picks[term] || (verb ? VERBS[term] : term)).toLowerCase();
+      var slot = (verb ? 'v:' : 'n:') + word;
+      (byWord[slot] = byWord[slot] || []).push(term);
+    });
+    Object.keys(byWord).forEach(function (slot) {
+      var terms = byWord[slot];
+      if (terms.length < 2) return;
+      terms.forEach(function (t) { out[t] = { word: slot.slice(2), with: terms.filter(function (o) { return o !== t; }) }; });
+    });
+    return out;
+  }
+  function label(term) { return term.indexOf('v-') === 0 ? term.slice(2) : term; }
+  function renderConflicts() {
+    var c = conflicts();
+    document.querySelectorAll('nav.toc a[href^="#t-"]').forEach(function (a) {
+      var term = a.getAttribute('href').slice(3);
+      var hit = c[term];
+      a.parentElement.classList.toggle('conflict', !!hit);
+      if (hit) a.title = S.conflict.replace('{word}', hit.word).replace('{with}', hit.with.map(label).join(', '));
+      else a.removeAttribute('title');
+    });
+    document.querySelectorAll('.term').forEach(function (sec) {
+      var note = sec.querySelector('.sc-conflict');
+      if (!note) return;
+      var hit = c[sec.getAttribute('data-term')];
+      note.hidden = !hit;
+      note.textContent = hit ? S.conflictNote.replace('{with}', hit.with.map(label).join(', ')) : '';
+    });
+    return c;
+  }
+  function uiWord(name) {
+    var key = CFG.ui[name];
+    if (!key && name === 'enshrined' && CFG.ui.enshrine) return L.conjugate(uiWord('enshrine'), 3);
+    if (!key) return S[name];
+    var word = picks[key] || (key.indexOf('v-') === 0 ? VERBS[key] : key);
+    return name === 'concepts' ? L.plural(word) : word;
+  }
+  function isStruck(term, word) { return !!(struck[term] && struck[term][word]); }
+  function renderLearn() {
+    var b = document.querySelector('.sc-learn');
+    if (!b) return;
+    var n = document.querySelectorAll('.term .w.struck').length;
+    b.disabled = !n;
+    b.textContent = n ? S.refreshCount.replace('{n}', n) : S.refresh;
+  }
+  function restore(s) { picks = s.picks || {}; chosen = s.chosen || {}; written = s.written || {}; locked = s.locked || {}; informal = s.informal || {}; struck = s.struck || {}; important = s.important || important; pos = s.pos || pos; notes = s.notes || {}; }
   function changedTerms(a, b) {
     var keys = {};
-    [a.picks, b.picks, a.chosen, b.chosen].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
-    return Object.keys(keys).filter(function (k) { return a.picks[k] !== b.picks[k] || !!a.chosen[k] !== !!b.chosen[k]; });
+    [a.picks, b.picks, a.chosen, b.chosen, a.locked || {}, b.locked || {}, a.informal || {}, b.informal || {}, a.struck || {}, b.struck || {}, a.important || {}, b.important || {}, a.pos || {}, b.pos || {}, a.notes || {}, b.notes || {}, a.written || {}, b.written || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    return Object.keys(keys).filter(function (k) { return a.picks[k] !== b.picks[k] || (a.written || {})[k] !== (b.written || {})[k] || JSON.stringify((a.struck || {})[k] || {}) !== JSON.stringify((b.struck || {})[k] || {}) || !!a.chosen[k] !== !!b.chosen[k] || !!(a.locked || {})[k] !== !!(b.locked || {})[k] || !!(a.informal || {})[k] !== !!(b.informal || {})[k] || !!(a.important || {})[k] !== !!(b.important || {})[k] || (a.pos || {})[k] !== (b.pos || {})[k] || ((a.notes || {})[k] || '') !== ((b.notes || {})[k] || ''); });
   }
   function change(mutate, coalesceKey) {
     var before = copy(state());
@@ -254,6 +373,26 @@
     var term = sec.getAttribute('data-term');
     sec.addEventListener('click', function (e) {
       if (e.target.closest('.sc-ask')) return;
+      if (e.target.closest('.sc-informal')) {
+        if (e.target.matches('input')) change(function () { if (e.target.checked) informal[term] = true; else delete informal[term]; });
+        return;
+      }
+      if (e.target.closest('.sc-pos')) {
+        change(function () { pos = Object.assign({}, pos); pos[term] = pos[term] === 'adjective' ? 'noun' : 'adjective'; });
+        return;
+      }
+      if (e.target.closest('.sc-important')) {
+        if (e.target.matches('input')) change(function () { important = Object.assign({}, important); if (e.target.checked) important[term] = true; else delete important[term]; });
+        return;
+      }
+      if (e.target.closest('.sc-lock')) {
+        change(function () {
+          if (locked[term]) { delete locked[term]; }
+          else if (picks[term]) { locked[term] = true; chosen[term] = true; }
+        });
+        return;
+      }
+      if (locked[term]) return;
       // A dashed section title is a recommendation not yet confirmed; clicking it confirms it.
       if (e.target.closest('.term-head h3')) {
         e.preventDefault();
@@ -263,12 +402,35 @@
       var b = e.target.closest('.w');
       if (!b) return;
       var word = b.textContent.trim();
+      if (e.shiftKey) {
+        change(function () {
+          if (isStruck(term, word)) {
+            delete struck[term][word];
+            if (!Object.keys(struck[term]).length) delete struck[term];
+          } else {
+            (struck[term] = struck[term] || {})[word] = true;
+            if (picks[term] === word) { delete picks[term]; delete chosen[term]; delete written[term]; }
+          }
+        });
+        return;
+      }
+      if (isStruck(term, word)) return;
       change(function () {
         if (picks[term] === word && chosen[term]) { delete picks[term]; delete chosen[term]; }
         else { picks[term] = word; chosen[term] = true; }
         delete written[term];
       });
     });
+    var noteBox = sec.querySelector('.sc-notes');
+    if (noteBox) {
+      noteBox.addEventListener('focus', function () { typing = null; });
+      noteBox.addEventListener('input', function () {
+        var v = noteBox.value;
+        change(function () { notes = Object.assign({}, notes); if (v.trim()) notes[term] = v; else delete notes[term]; }, 'note-' + term);
+        typing = 'note-' + term;
+      });
+      noteBox.addEventListener('blur', function () { typing = null; });
+    }
     var wi = sec.querySelector('.wi');
     if (wi) {
       wi.addEventListener('focus', function () { typing = null; });
@@ -279,14 +441,33 @@
         }, 'wi-' + term);
         typing = 'wi-' + term;
       });
-      wi.addEventListener('blur', function () { typing = null; });
+      // A written word that turns out to be on the list becomes that button's pick when the box is left.
+      wi.addEventListener('blur', function () {
+        var v = wi.value.trim().toLowerCase();
+        var match = v && [].filter.call(sec.querySelectorAll('.w'), function (b) { return b.textContent.trim() === v && !b.classList.contains('struck'); })[0];
+        if (match) {
+          change(function () { picks[term] = v; chosen[term] = true; delete written[term]; }, 'wi-' + term);
+          wi.value = '';
+          render();
+          flash(match);
+        }
+        typing = null;
+      });
       wi.addEventListener('keydown', function (e) { if (e.key === 'Enter') wi.blur(); });
     }
   });
 
   function on(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
-  on('reset', 'click', function () { change(function () { picks = Object.assign({}, DEFAULTS); chosen = {}; written = Object.assign({}, DEFAULT_WRITTEN); }); });
-  on('clear', 'click', function () { change(function () { picks = {}; chosen = {}; written = {}; }); });
+  // Reset and clear leave enshrined roles as they are.
+  function keepLocked(next) {
+    Object.keys(locked).forEach(function (t) {
+      next.picks[t] = picks[t]; next.chosen[t] = true;
+      if (written[t]) next.written[t] = written[t]; else delete next.written[t];
+    });
+    picks = next.picks; chosen = next.chosen; written = next.written;
+  }
+  on('reset', 'click', function () { change(function () { keepLocked({ picks: Object.assign({}, DEFAULTS), chosen: {}, written: Object.assign({}, DEFAULT_WRITTEN) }); }); });
+  on('clear', 'click', function () { change(function () { keepLocked({ picks: {}, chosen: {}, written: {} }); }); });
   on('undo', 'click', undo);
   on('redo', 'click', redo);
   document.addEventListener('keydown', function (e) {
@@ -295,6 +476,44 @@
     var k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
     else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
+  });
+
+  // Type-to-find: "/" outside a text field, then the start of a role's current word (its pick, or
+  // its incumbent), scrolls to that role. Escape, Enter or a two-second pause ends it.
+  var search = null, searchTimer = null;
+  function currentWord(term) {
+    return (picks[term] || (term.indexOf('v-') === 0 ? VERBS[term] : term)).toLowerCase();
+  }
+  function findTerm(q) {
+    var terms = [].map.call(document.querySelectorAll('.term'), function (sec) { return sec.getAttribute('data-term'); });
+    var tests = [
+      function (t) { return currentWord(t) === q; },
+      function (t) { return currentWord(t).indexOf(q) === 0; },
+      function (t) { return label(t).indexOf(q) === 0; },
+      function (t) { return currentWord(t).indexOf(q) >= 0 || label(t).indexOf(q) >= 0; }
+    ];
+    for (var i = 0; i < tests.length; i++) {
+      var hit = terms.filter(tests[i])[0];
+      if (hit) return hit;
+    }
+    return null;
+  }
+  function endSearch() { search = null; clearTimeout(searchTimer); }
+  document.addEventListener('keydown', function (e) {
+    var inField = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
+    if (search === null) {
+      if (e.key === '/' && !inField && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); search = ''; searchTimer = setTimeout(endSearch, 2000); }
+      return;
+    }
+    if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); endSearch(); return; }
+    if (e.key === 'Backspace') search = search.slice(0, -1);
+    else if (e.key.length === 1 && /[\w -]/.test(e.key) && !e.metaKey && !e.ctrlKey) search += e.key.toLowerCase();
+    else { endSearch(); return; }
+    e.preventDefault();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(endSearch, 2000);
+    var hit = search && findTerm(search);
+    if (hit) reveal([hit]);
   });
 
   // Snapshots: named copies of the whole set, kept in this browser.
@@ -329,7 +548,7 @@
       r.addEventListener('click', function () {
         var terms;
         var before = copy(state());
-        change(function () { restore(copy({ picks: s.picks, chosen: s.chosen, written: s.written })); });
+        change(function () { restore(copy({ picks: s.picks, chosen: s.chosen, written: s.written, locked: s.locked || {}, informal: s.informal || {}, struck: s.struck || {}, important: s.important, pos: s.pos, notes: s.notes || {} })); });
         terms = changedTerms(before, state());
         if (terms.length) reveal(terms);
       });
@@ -349,7 +568,7 @@
     var input = document.getElementById('snap-name');
     var name = (input && input.value.trim()) || fmtTime(new Date().toISOString());
     var all = snapshots();
-    all.unshift({ name: name, at: new Date().toISOString(), picks: copy(picks), chosen: copy(chosen), written: copy(written) });
+    all.unshift({ name: name, at: new Date().toISOString(), picks: copy(picks), chosen: copy(chosen), written: copy(written), locked: copy(locked), informal: copy(informal), struck: copy(struck), important: copy(important), pos: copy(pos), notes: copy(notes) });
     writeJSON(SNAP_KEY, all);
     if (input) input.value = '';
     renderSnapshots();
@@ -400,7 +619,7 @@
     if (JSON.stringify(s) === JSON.stringify(state())) return;
     restore(s);
     dropStale();
-    writeJSON(KEY, picks); writeJSON(KEY + '-chosen', chosen); writeJSON(KEY + '-written', written);
+    writeJSON(KEY, picks); writeJSON(KEY + '-chosen', chosen); writeJSON(KEY + '-written', written); writeJSON(KEY + '-locked', locked); writeJSON(KEY + '-informal', informal); writeJSON(KEY + '-struck', struck); writeJSON(KEY + '-important', important); writeJSON(KEY + '-pos', pos); writeJSON(KEY + '-notes', notes);
     render();
   }).catch(function () {});
   var es = new EventSource('api/events');
@@ -450,12 +669,32 @@
     return div;
   }
   function chatNotice(text, kind) { bubble(kind || 'note', text); }
+  var usageBox = document.querySelector('.sc-usage');
+  function renderUsage(u) {
+    if (!usageBox || !u) return;
+    usageBox.hidden = false;
+    ['runs', 'input', 'cacheWrite', 'cacheRead', 'output'].forEach(function (k) {
+      var cell = usageBox.querySelector('[data-u="' + k + '"]');
+      if (cell) cell.textContent = (u[k] || 0).toLocaleString('en-US');
+    });
+    var total = usageBox.querySelector('[data-u="total"]');
+    if (total) total.textContent = ((u.input || 0) + (u.cacheWrite || 0) + (u.cacheRead || 0) + (u.output || 0)).toLocaleString('en-US');
+  }
   fetch('api/chat').then(function (r) { return r.json(); }).then(function (h) {
+    renderUsage(h.usage);
     (h.messages || []).forEach(function (m) { bubble(m.who, m.text); });
   }).catch(function () {});
   panel.querySelector('.sc-new').addEventListener('click', function () {
-    fetch('api/chat/reset', { method: 'POST' }).then(function () { log.textContent = ''; });
+    fetch('api/chat/reset', { method: 'POST' }).then(function () { log.textContent = ''; renderUsage({}); });
   });
+  var learn = document.querySelector('.sc-learn');
+  if (learn) learn.addEventListener('click', function () {
+    if (busy) return;
+    setOpen(true);
+    input.value = S.learnMessage;
+    form.requestSubmit();
+  });
+  renderLearn();
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
   });
@@ -486,6 +725,7 @@
               var ev = JSON.parse(line);
               if (ev.type === 'text') { acc += ev.text; out.innerHTML = inline(acc); }
               else if (ev.type === 'tool') chatNotice(ev.text, 'tool');
+              else if (ev.type === 'usage') renderUsage(ev.usage);
               else if (ev.type === 'error') chatNotice(ev.text, 'error');
               log.scrollTop = log.scrollHeight;
             });
@@ -494,7 +734,7 @@
         }
         return pump();
       })
-      .catch(function (err) { chatNotice(String(err), 'error'); })
+      .catch(function (err) { chatNotice(S.lost + ' (' + err.message + ')', 'error'); })
       .then(function () {
         if (!acc) out.remove();
         busy = false;

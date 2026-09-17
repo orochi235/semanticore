@@ -61,6 +61,7 @@ export function validate(job) {
     if (!/^[a-z][a-z0-9-]*$/.test(r.key || '')) err(`role "${r.key}": key must be lowercase letters, digits and hyphens`);
     if (!['noun', 'fixed'].includes(r.kind)) err(`role ${r.key}: kind must be noun or fixed, not ${r.kind}`);
     if (nounKeys.has(r.key)) err(`role ${r.key}: duplicate key`);
+    if (r.pos !== undefined && !['noun', 'adjective'].includes(r.pos)) err(`role ${r.key}: pos must be noun or adjective, not ${r.pos}`);
     nounKeys.add(r.key); allKeys.add(r.key);
   }
   for (const v of job.verbs || []) {
