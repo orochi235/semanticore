@@ -1,0 +1,1965 @@
+{
+ "title": "palimpsest vocabulary",
+ "subject": "palimpsest, a collaborative text editor: the roles of its undo history, the verbs that move through it, and the operations on edits",
+ "status": "Mock job · 2026-09-16",
+ "date": "2026-09-16",
+ "lang": "en",
+ "header": {
+  "eyebrow": "palimpsest · naming",
+  "heading": "Naming the undo history",
+  "lede": "Seven nouns, four verbs and two operations for how palimpsest undoes and redoes, each with twenty candidates and a recommended set.",
+  "meta": "<b>For:</b> whoever names the history API before it ships. <b>Answers:</b> what to call each part of undo, redo and the tree of branches between them."
+ },
+ "irregular": {
+  "undo": [
+   "undoes",
+   "undid",
+   "undone",
+   "undoing"
+  ],
+  "redo": [
+   "redoes",
+   "redid",
+   "redone",
+   "redoing"
+  ],
+  "unwind": [
+   "unwinds",
+   "unwound",
+   "unwound",
+   "unwinding"
+  ],
+  "recut": [
+   "recuts",
+   "recut",
+   "recut",
+   "recutting"
+  ],
+  "unmake": [
+   "unmakes",
+   "unmade",
+   "unmade",
+   "unmaking"
+  ],
+  "rerun": [
+   "reruns",
+   "reran",
+   "rerun",
+   "rerunning"
+  ],
+  "retake": [
+   "retakes",
+   "retook",
+   "retaken",
+   "retaking"
+  ],
+  "shoot": [
+   "shoots",
+   "shot",
+   "shot",
+   "shooting"
+  ],
+  "bind": [
+   "binds",
+   "bound",
+   "bound",
+   "binding"
+  ],
+  "commit": [
+   "commits",
+   "committed",
+   "committed",
+   "committing"
+  ],
+  "annul": [
+   "annuls",
+   "annulled",
+   "annulled",
+   "annulling"
+  ],
+  "enroll": [
+   "enrolls",
+   "enrolled",
+   "enrolled",
+   "enrolling"
+  ]
+ },
+ "fields": [
+  "math",
+  "version control",
+  "film editing",
+  "accounting",
+  "plain"
+ ],
+ "roles": [
+  {
+   "key": "edit",
+   "title": "Edit",
+   "was": "edit",
+   "kind": "noun",
+   "description": "one atomic change",
+   "gloss": {
+    "lead": "One change to the document that cannot be split: an insert, a delete, or a format applied to a range.",
+    "items": [
+     "Typing a word is several edits; pasting a paragraph is one.",
+     "Every edit carries enough to build its inverse: a delete keeps the text it removed.",
+     "Edits made by other users arrive transformed against yours, so they apply cleanly to the text you see."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "delta",
+       "star": true
+      },
+      {
+       "word": "operation",
+       "star": false
+      },
+      {
+       "word": "transform",
+       "star": false
+      },
+      {
+       "word": "step",
+       "star": false
+      },
+      {
+       "word": "generator",
+       "star": false
+      },
+      {
+       "word": "morphism",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "change",
+       "star": true
+      },
+      {
+       "word": "diff",
+       "star": false
+      },
+      {
+       "word": "patch",
+       "star": true
+      },
+      {
+       "word": "hunk",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "cut",
+       "star": false
+      },
+      {
+       "word": "splice",
+       "star": false
+      },
+      {
+       "word": "trim",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "correction",
+       "star": false
+      },
+      {
+       "word": "emendation",
+       "star": false
+      },
+      {
+       "word": "insert",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "amendment",
+       "star": false
+      },
+      {
+       "word": "clause",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "entry",
+       "star": false
+      },
+      {
+       "word": "posting",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "history",
+   "title": "History",
+   "was": "UndoStack",
+   "kind": "noun",
+   "description": "everything one user can undo",
+   "gloss": {
+    "lead": "The edits one user has made in this document, grouped into batches, with a cursor marking where that user stands.",
+    "items": [
+     "Per user, not per document. Undo never reverts a collaborator’s edit.",
+     "Not a list but a tree: an undo followed by typing starts a branch instead of discarding what was undone.",
+     "Lives in memory for the session; a checkpoint is what survives a reload."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "sequence",
+       "star": false
+      },
+      {
+       "word": "list",
+       "star": false
+      },
+      {
+       "word": "chain",
+       "star": false
+      },
+      {
+       "word": "trace",
+       "star": true
+      },
+      {
+       "word": "orbit",
+       "star": false
+      },
+      {
+       "word": "word",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "log",
+       "star": true
+      },
+      {
+       "word": "reflog",
+       "star": false
+      },
+      {
+       "word": "lineage",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "timeline",
+       "star": true
+      },
+      {
+       "word": "reel",
+       "star": false
+      },
+      {
+       "word": "cutlist",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "archive",
+       "star": false
+      },
+      {
+       "word": "chronicle",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "docket",
+       "star": false
+      },
+      {
+       "word": "transcript",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "ledger",
+       "star": true
+      },
+      {
+       "word": "journal",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "past",
+       "star": false
+      },
+      {
+       "word": "trail",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "checkpoint",
+   "title": "Checkpoint",
+   "was": "SavePoint",
+   "kind": "noun",
+   "description": "a place in history that holds",
+   "gloss": {
+    "lead": "A position in the history that squash will not fold across and a reload will restore.",
+    "items": [
+     "Set on save, on a long pause in typing, and when a collaborator joins.",
+     "Carries the revision the server had accepted at that moment.",
+     "Undo can cross a checkpoint; squash cannot."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "prefix",
+       "star": false
+      },
+      {
+       "word": "basepoint",
+       "star": false
+      },
+      {
+       "word": "cut",
+       "star": false
+      },
+      {
+       "word": "index",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "tag",
+       "star": true
+      },
+      {
+       "word": "commit",
+       "star": false
+      },
+      {
+       "word": "snapshot",
+       "star": true
+      },
+      {
+       "word": "ref",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "marker",
+       "star": true
+      },
+      {
+       "word": "slate",
+       "star": false
+      },
+      {
+       "word": "keyframe",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "draft",
+       "star": false
+      },
+      {
+       "word": "proof",
+       "star": false
+      },
+      {
+       "word": "printing",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "filing",
+       "star": false
+      },
+      {
+       "word": "seal",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "close",
+       "star": false
+      },
+      {
+       "word": "balance",
+       "star": false
+      },
+      {
+       "word": "statement",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "milestone",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "cursor",
+   "title": "Cursor",
+   "was": "stackTop",
+   "kind": "noun",
+   "description": "where you stand in history",
+   "gloss": {
+    "lead": "The position in the history between what has been applied and what could be redone.",
+    "items": [
+     "Undo moves it back one batch; redo moves it forward one.",
+     "Not the text caret. The caret is a place in the document; this is a place in time.",
+     "At the tip of a branch there is nothing to redo."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "index",
+       "star": true
+      },
+      {
+       "word": "position",
+       "star": false
+      },
+      {
+       "word": "pointer",
+       "star": false
+      },
+      {
+       "word": "offset",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "head",
+       "star": true
+      },
+      {
+       "word": "tip",
+       "star": false
+      },
+      {
+       "word": "checkout",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "playhead",
+       "star": true
+      },
+      {
+       "word": "frame",
+       "star": false
+      },
+      {
+       "word": "timecode",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "page",
+       "star": false
+      },
+      {
+       "word": "folio",
+       "star": false
+      },
+      {
+       "word": "bookmark",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "status",
+       "star": false
+      },
+      {
+       "word": "standing",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "balance",
+       "star": false
+      },
+      {
+       "word": "period",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "now",
+       "star": true
+      },
+      {
+       "word": "present",
+       "star": false
+      },
+      {
+       "word": "here",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "branch",
+   "title": "Branch",
+   "was": "FutureStack",
+   "kind": "noun",
+   "description": "a future that was undone and kept",
+   "gloss": {
+    "lead": "The batches you undid and then stepped away from by typing something new.",
+    "items": [
+     "Most editors throw this away. Palimpsest keeps it, so nothing typed is ever lost to undo.",
+     "A cursor can have several branches ahead of it; redo follows the most recent one.",
+     "Branches are local to one user and never shared."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "subtree",
+       "star": false
+      },
+      {
+       "word": "path",
+       "star": false
+      },
+      {
+       "word": "alternative",
+       "star": false
+      },
+      {
+       "word": "fiber",
+       "star": false
+      },
+      {
+       "word": "leaf",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "fork",
+       "star": true
+      },
+      {
+       "word": "stash",
+       "star": false
+      },
+      {
+       "word": "orphan",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "alternate",
+       "star": true
+      },
+      {
+       "word": "take",
+       "star": false
+      },
+      {
+       "word": "version",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "variant",
+       "star": true
+      },
+      {
+       "word": "edition",
+       "star": false
+      },
+      {
+       "word": "draft",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "appeal",
+       "star": false
+      },
+      {
+       "word": "dissent",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "scenario",
+       "star": false
+      },
+      {
+       "word": "forecast",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "offshoot",
+       "star": false
+      },
+      {
+       "word": "tangent",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "inverse",
+   "title": "Inverse",
+   "was": "UndoOp",
+   "kind": "noun",
+   "description": "the edit that cancels an edit",
+   "gloss": {
+    "lead": "The edit that, applied right after another, leaves the document as it was.",
+    "items": [
+     "An insert’s inverse is a delete of the same range; a delete’s is an insert of the text it removed.",
+     "Built when the edit is recorded, not when it is undone, because the text it needs may be gone by then.",
+     "Transformed against later edits from collaborators before it applies."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "reciprocal",
+       "star": false
+      },
+      {
+       "word": "opposite",
+       "star": false
+      },
+      {
+       "word": "adjoint",
+       "star": false
+      },
+      {
+       "word": "negative",
+       "star": false
+      },
+      {
+       "word": "complement",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "revert",
+       "star": true
+      },
+      {
+       "word": "antipatch",
+       "star": true
+      },
+      {
+       "word": "backout",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "reversal",
+       "star": false
+      },
+      {
+       "word": "rewind",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "erratum",
+       "star": false
+      },
+      {
+       "word": "retraction",
+       "star": false
+      },
+      {
+       "word": "correction",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "repeal",
+       "star": false
+      },
+      {
+       "word": "rescission",
+       "star": false
+      },
+      {
+       "word": "annulment",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "contra",
+       "star": true
+      },
+      {
+       "word": "storno",
+       "star": false
+      },
+      {
+       "word": "offset",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "antidote",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "batch",
+   "title": "Batch",
+   "was": "UndoGroup",
+   "kind": "noun",
+   "description": "edits one undo removes",
+   "gloss": {
+    "lead": "Consecutive edits grouped so that one undo removes all of them.",
+    "items": [
+     "A burst of typing is a batch; a pause, a click elsewhere, or a paste closes it.",
+     "A find-and-replace across the document is a batch of every replacement.",
+     "Undoing a batch applies each edit’s inverse, last edit first."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "product",
+       "star": false
+      },
+      {
+       "word": "word",
+       "star": false
+      },
+      {
+       "word": "block",
+       "star": false
+      },
+      {
+       "word": "composite",
+       "star": false
+      },
+      {
+       "word": "sum",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "changeset",
+       "star": true
+      },
+      {
+       "word": "commit",
+       "star": false
+      },
+      {
+       "word": "stack",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "sequence",
+       "star": false
+      },
+      {
+       "word": "scene",
+       "star": false
+      },
+      {
+       "word": "shot",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "signature",
+       "star": false
+      },
+      {
+       "word": "galley",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "omnibus",
+       "star": false
+      },
+      {
+       "word": "bill",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "transaction",
+       "star": true
+      },
+      {
+       "word": "posting",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "group",
+       "star": true
+      },
+      {
+       "word": "bundle",
+       "star": false
+      },
+      {
+       "word": "step",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "revision",
+   "title": "Revision",
+   "was": "rev",
+   "kind": "fixed",
+   "description": "server counter",
+   "gloss": {
+    "lead": "The number the server stamps on each edit it accepts, counting up from 0 per document.",
+    "items": [
+     "Every client transforms incoming edits by comparing revisions.",
+     "Fixed, not up for a vote: it is already the wire format and the column name in storage."
+    ]
+   }
+  }
+ ],
+ "verbs": [
+  {
+   "key": "undo",
+   "title": "undo",
+   "was": "history.undo()",
+   "kind": "verb",
+   "signature": "history.undo()",
+   "description": "step back",
+   "gloss": {
+    "lead": "Apply the inverse of the batch behind the cursor and move the cursor back past it.",
+    "items": [
+     "Does nothing at the start of the history.",
+     "If a collaborator has since changed the same text, the inverse is transformed first, so undo removes your change and leaves theirs."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "cancel",
+       "star": false
+      },
+      {
+       "word": "annul",
+       "star": false
+      },
+      {
+       "word": "negate",
+       "star": false
+      },
+      {
+       "word": "retract",
+       "star": false
+      },
+      {
+       "word": "unapply",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "revert",
+       "star": true
+      },
+      {
+       "word": "reset",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "rewind",
+       "star": true
+      },
+      {
+       "word": "unwind",
+       "star": false
+      },
+      {
+       "word": "unsplice",
+       "star": false
+      },
+      {
+       "word": "recut",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "rescind",
+       "star": false
+      },
+      {
+       "word": "repeal",
+       "star": false
+      },
+      {
+       "word": "void",
+       "star": false
+      },
+      {
+       "word": "vacate",
+       "star": false
+      },
+      {
+       "word": "withdraw",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "reverse",
+       "star": false
+      },
+      {
+       "word": "storno",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "back",
+       "star": true
+      },
+      {
+       "word": "unmake",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "redo",
+   "title": "redo",
+   "was": "history.redo()",
+   "kind": "verb",
+   "signature": "history.redo()",
+   "description": "step forward",
+   "gloss": {
+    "lead": "Reapply the batch ahead of the cursor and move the cursor forward past it.",
+    "items": [
+     "Where several branches lead on, follows the most recent.",
+     "Does nothing once anything new has been recorded at the cursor, until the reader picks a branch."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "reapply",
+       "star": false
+      },
+      {
+       "word": "reassert",
+       "star": false
+      },
+      {
+       "word": "recompute",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "reland",
+       "star": false
+      },
+      {
+       "word": "cherrypick",
+       "star": false
+      },
+      {
+       "word": "forward",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "replay",
+       "star": true
+      },
+      {
+       "word": "rerun",
+       "star": false
+      },
+      {
+       "word": "retake",
+       "star": false
+      },
+      {
+       "word": "roll",
+       "star": true
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "reinstate",
+       "star": false
+      },
+      {
+       "word": "restore",
+       "star": false
+      },
+      {
+       "word": "reenact",
+       "star": false
+      },
+      {
+       "word": "revive",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "reprint",
+       "star": false
+      },
+      {
+       "word": "reissue",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "repost",
+       "star": false
+      },
+      {
+       "word": "rebook",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "resume",
+       "star": false
+      },
+      {
+       "word": "repeat",
+       "star": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "record",
+   "title": "record",
+   "was": "history.record(edit)",
+   "kind": "verb",
+   "signature": "history.record(edit)",
+   "description": "add an edit",
+   "gloss": {
+    "lead": "Add an edit at the cursor, into the open batch or a new one.",
+    "items": [
+     "Builds the edit’s inverse on the way in.",
+     "Called for every local edit; nothing enters history off the \\record.",
+     "Recording after an undo starts a branch."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "append",
+       "star": false
+      },
+      {
+       "word": "adjoin",
+       "star": false
+      },
+      {
+       "word": "push",
+       "star": true
+      },
+      {
+       "word": "cons",
+       "star": false
+      },
+      {
+       "word": "extend",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "commit",
+       "star": true
+      },
+      {
+       "word": "stage",
+       "star": false
+      },
+      {
+       "word": "stash",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "log",
+       "star": true
+      },
+      {
+       "word": "shoot",
+       "star": false
+      },
+      {
+       "word": "capture",
+       "star": false
+      },
+      {
+       "word": "take",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "print",
+       "star": false
+      },
+      {
+       "word": "file",
+       "star": false
+      },
+      {
+       "word": "set",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "enroll",
+       "star": false
+      },
+      {
+       "word": "docket",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "post",
+       "star": true
+      },
+      {
+       "word": "journal",
+       "star": false
+      },
+      {
+       "word": "book",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "squash",
+   "title": "squash",
+   "was": "history.squash(checkpoint)",
+   "kind": "verb",
+   "signature": "history.squash(checkpoint)",
+   "description": "merge old batches",
+   "gloss": {
+    "lead": "Fold every batch between the checkpoint and the one before it into a single batch.",
+    "items": [
+     "Keeps the history small in a long session. Undo still works across the result; it just takes one step where it took many.",
+     "Never crosses a checkpoint, and never touches a branch."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "fold",
+       "star": true
+      },
+      {
+       "word": "reduce",
+       "star": false
+      },
+      {
+       "word": "contract",
+       "star": false
+      },
+      {
+       "word": "quotient",
+       "star": false
+      },
+      {
+       "word": "collapse",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "fixup",
+       "star": false
+      },
+      {
+       "word": "rebase",
+       "star": false
+      },
+      {
+       "word": "amend",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "splice",
+       "star": false
+      },
+      {
+       "word": "trim",
+       "star": false
+      },
+      {
+       "word": "cut",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "condense",
+       "star": false
+      },
+      {
+       "word": "abridge",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "net",
+       "star": false
+      },
+      {
+       "word": "consolidate",
+       "star": false
+      },
+      {
+       "word": "tally",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "codify",
+       "star": false
+      },
+      {
+       "word": "annex",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "flatten",
+       "star": true
+      },
+      {
+       "word": "fuse",
+       "star": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "compose",
+   "title": "compose",
+   "was": "compose(a, b)",
+   "kind": "operation",
+   "signature": "compose(a, b)",
+   "description": "a then b",
+   "gloss": {
+    "lead": "Combine two edits into one edit that does the first and then the second.",
+    "items": [
+     "Defined only when the second was made against the document the first produces.",
+     "Associative, with the empty edit as identity. It is not commutative: typing then deleting is not deleting then typing."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "multiply",
+       "star": false
+      },
+      {
+       "word": "chain",
+       "star": true
+      },
+      {
+       "word": "concatenate",
+       "star": false
+      },
+      {
+       "word": "convolve",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "merge",
+       "star": true
+      },
+      {
+       "word": "stack",
+       "star": false
+      },
+      {
+       "word": "pick",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "splice",
+       "star": false
+      },
+      {
+       "word": "butt",
+       "star": false
+      },
+      {
+       "word": "sequence",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "publishing",
+     "words": [
+      {
+       "word": "collate",
+       "star": false
+      },
+      {
+       "word": "bind",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "consolidate",
+       "star": false
+      },
+      {
+       "word": "amend",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "sum",
+       "star": false
+      },
+      {
+       "word": "aggregate",
+       "star": false
+      },
+      {
+       "word": "roll",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "join",
+       "star": true
+      },
+      {
+       "word": "follow",
+       "star": false
+      },
+      {
+       "word": "pair",
+       "star": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "invert",
+   "title": "invert",
+   "was": "invert(edit)",
+   "kind": "operation",
+   "signature": "invert(edit)",
+   "description": "build the inverse",
+   "gloss": {
+    "lead": "Build the edit that cancels a given edit.",
+    "items": [
+     "Total: every edit palimpsest can record can be inverted.",
+     "Inverting a composite reverses the order: invert(compose(a, b)) = compose(invert(b), invert(a))."
+    ]
+   },
+   "groups": [
+    {
+     "field": "math",
+     "words": [
+      {
+       "word": "negate",
+       "star": true
+      },
+      {
+       "word": "conjugate",
+       "star": false
+      },
+      {
+       "word": "reciprocate",
+       "star": false
+      },
+      {
+       "word": "reflect",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "version control",
+     "words": [
+      {
+       "word": "revert",
+       "star": true
+      },
+      {
+       "word": "unapply",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "film editing",
+     "words": [
+      {
+       "word": "reverse",
+       "star": true
+      },
+      {
+       "word": "rewind",
+       "star": false
+      },
+      {
+       "word": "unsplice",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "law",
+     "words": [
+      {
+       "word": "countermand",
+       "star": false
+      },
+      {
+       "word": "rescind",
+       "star": false
+      },
+      {
+       "word": "annul",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "accounting",
+     "words": [
+      {
+       "word": "offset",
+       "star": false
+      },
+      {
+       "word": "contra",
+       "star": false
+      },
+      {
+       "word": "storno",
+       "star": false
+      },
+      {
+       "word": "credit",
+       "star": false
+      }
+     ]
+    },
+    {
+     "field": "plain",
+     "words": [
+      {
+       "word": "flip",
+       "star": true
+      },
+      {
+       "word": "unmake",
+       "star": false
+      },
+      {
+       "word": "counter",
+       "star": false
+      },
+      {
+       "word": "cancel",
+       "star": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "sets": [
+  {
+   "role": "edit",
+   "words": {
+    "math": "delta",
+    "version control": "patch",
+    "film editing": "cut",
+    "accounting": "entry",
+    "plain": null
+   }
+  },
+  {
+   "role": "history",
+   "words": {
+    "math": "trace",
+    "version control": "log",
+    "film editing": "timeline",
+    "accounting": "ledger",
+    "plain": "past"
+   }
+  },
+  {
+   "role": "checkpoint",
+   "words": {
+    "math": "prefix",
+    "version control": "tag",
+    "film editing": "marker",
+    "accounting": "statement",
+    "plain": "milestone"
+   }
+  },
+  {
+   "role": "cursor",
+   "words": {
+    "math": "index",
+    "version control": "head",
+    "film editing": "playhead",
+    "accounting": "period",
+    "plain": "now"
+   }
+  },
+  {
+   "role": "branch",
+   "words": {
+    "math": "path",
+    "version control": "fork",
+    "film editing": "alternate",
+    "accounting": "scenario",
+    "plain": "offshoot"
+   }
+  },
+  {
+   "role": "inverse",
+   "words": {
+    "math": "opposite",
+    "version control": "antipatch",
+    "film editing": "reversal",
+    "accounting": "contra",
+    "plain": "antidote"
+   }
+  },
+  {
+   "role": "batch",
+   "words": {
+    "math": "word",
+    "version control": "changeset",
+    "film editing": "sequence",
+    "accounting": "transaction",
+    "plain": "group"
+   }
+  }
+ ],
+ "defaults": {
+  "edit": "patch",
+  "inverse": "antipatch",
+  "cursor": "head",
+  "v-squash": "fold"
+ },
+ "relations": [
+  {
+   "formula": "compose(edit, inverse) = identity",
+   "gloss": "an edit followed by its inverse changes nothing"
+  },
+  {
+   "formula": "inverse = invert(edit)",
+   "gloss": "built when the edit is recorded, not when it is undone"
+  },
+  {
+   "formula": "batch = compose(edit₁, …, editₙ)",
+   "gloss": "one undo step, however many keystrokes went into it"
+  },
+  {
+   "formula": "invert(batch) = compose(invert(editₙ), …, invert(edit₁))",
+   "gloss": "undoing a batch undoes its edits last first"
+  },
+  {
+   "formula": "history = tree of batch + cursor",
+   "gloss": "the steps so far, and where one user stands among them"
+  },
+  {
+   "formula": "branch = subtree of history off the path to cursor",
+   "gloss": "a future that was undone and then left, kept rather than dropped"
+  }
+ ],
+ "algebra": [
+  {
+   "key": "edit",
+   "body": "<p>Let <var>D</var> be the set of document states. An edit is a bijection <var>e</var> : <var>d</var> → <var>d′</var> between two states, and edits form a <em>groupoid</em>, a category in which every arrow is invertible:</p>\n<p class=\"m\">compose : Hom(<var>d</var>, <var>d′</var>) × Hom(<var>d′</var>, <var>d″</var>) → Hom(<var>d</var>, <var>d″</var>)<br>\nid<sub><var>d</var></sub> ∈ Hom(<var>d</var>, <var>d</var>) &nbsp;<span class=\"note\">the empty edit</span><br>\ninvert : Hom(<var>d</var>, <var>d′</var>) → Hom(<var>d′</var>, <var>d</var>)</p>\n<p>Laws: compose is associative; compose(id, <var>e</var>) = <var>e</var> = compose(<var>e</var>, id); compose(<var>e</var>, invert(<var>e</var>)) = id<sub><var>d</var></sub>; invert(invert(<var>e</var>)) = <var>e</var>. Fixing one state <var>d</var>, the edits from <var>d</var> back to <var>d</var> form a group, but the model as a whole is not one: an edit applies only to the document it was made against. Transformation is what lets a collaborator’s edit, made against another state, be carried across to yours before it composes.</p>"
+  },
+  {
+   "key": "batch",
+   "body": "<p>A batch is a word <var>w</var> = <var>e</var><sub>1</sub><var>e</var><sub>2</sub>…<var>e<sub>n</sub></var> in the free monoid on edits, restricted to words whose adjacent letters compose. Evaluation sends a word to the edit it performs:</p>\n<p class=\"m\">ev(<var>w</var>) = compose(<var>e</var><sub>1</sub>, …, <var>e<sub>n</sub></var>)<br>\ninvert(<var>w</var>) = invert(<var>e<sub>n</sub></var>)…invert(<var>e</var><sub>1</sub>) &nbsp;<span class=\"note\">the reversed word</span></p>\n<p>ev is a monoid homomorphism, and ev(invert(<var>w</var>)) = invert(ev(<var>w</var>)), which is why undo can act on the word or on its value and get the same document. Squash replaces a run of words by the single letter ev(<var>w</var>₁…<var>w<sub>k</sub></var>): the document is unchanged and every law still holds, but the positions between them are gone.</p>"
+  },
+  {
+   "key": "history",
+   "body": "<p>A rooted tree <var>H</var> whose edges are batches, with the cursor a node <var>c</var>. The document at the cursor is ev of the path from the root to <var>c</var>. The verbs are moves on the tree:</p>\n<p class=\"m\">undo : <var>c</var> ↦ parent(<var>c</var>), applying invert(edge)<br>\nredo : <var>c</var> ↦ newest child(<var>c</var>), applying edge<br>\nrecord(<var>e</var>) : adds a child of <var>c</var>, or extends the open edge</p>\n<p>A branch is any subtree hanging off the path from the root to <var>c</var>. A linear history is a tree that is a path, which is every other editor’s model. A checkpoint is a node squash may not contract, so squash is edge contraction on the path between checkpoints.</p>"
+  }
+ ],
+ "prose": {
+  "why": {
+   "title": "Why edit",
+   "body": "<p>It is the word every text editor already uses, and it names the unit a writer cares about: one change, small enough that nobody argues about what it did.</p>\n<p>It has two costs. It is also the English verb for everything a person does in the app, so each English use in these docs has to be marked, as in “you \\edit a paragraph”. And it says nothing about the algebra. An edit has an inverse and composes with other edits, and a word from the math or version-control group can say so where this one does not.</p>"
+  },
+  "relations": {
+   "title": "The roles, as relations",
+   "body": "<p>How the roles stand to each other, one line each. Read <b>compose(a, b)</b> as “a, then b”.</p>\n\n<?relations?>\n\n<p>The first line carries the design. Because every edit has an inverse, undo never needs a stored copy of the document: undoing a batch composes the inverses of its edits in reverse order, and a batch that has been undone and redone can be undone again with no extra bookkeeping. The branch line is the one most editors get wrong. They discard the future when you type after an undo; palimpsest keeps it.</p>"
+  },
+  "algebraIntro": {
+   "title": "The roles, as algebra",
+   "body": "<p>The same relations with sets and laws made explicit. Edits form a groupoid, batches are words over it, and history is a tree; nothing here goes beyond that, and every law below is one squash must preserve.</p>\n\n<?algebra?>"
+  },
+  "sets": {
+   "title": "Five consistent sets",
+   "body": "<p>Five fields each give a vocabulary for the whole model. Version control is the most complete column, since git already solved this for files: patch, log, tag, head, fork and changeset read as one system to anyone who has rebased a \\branch. Math is exact on edit and inverse and strained on cursor and checkpoint, where the best it offers is index and prefix. Film editing reads well to writers and badly to programmers. Accounting is the surprise: a ledger never erases an entry, it posts a contra, which is exactly how palimpsest undoes.</p>"
+  },
+  "terms": {
+   "title": "Terms",
+   "body": "<p>The nouns. Each is one thing a person can point at in the history panel: a single change, the whole list, a saved place, where you stand, an abandoned future, a change that cancels another, and the group of edits that one call to undo removes.</p>"
+  },
+  "verbs": {
+   "title": "Verbs",
+   "body": "<p>The methods on a history. Undo and redo move the cursor; record and squash change what the history holds. A verb gets said as often as typed, so one-syllable words are starred where they carry the meaning.</p>"
+  },
+  "operations": {
+   "title": "Operations",
+   "body": "<p>The two operations the edit model performs rather than the app calls. The verbs are defined by them: undo applies the inverse that invert built, and squash composes the edits of several batches into one.</p>"
+  },
+  "branch": {
+   "title": "On branch",
+   "body": "<p>The word is right for what it names and wrong for who reads it. A programmer hears a git \\branch, which is named, long-lived and shared. This role is anonymous, belongs to one user, and appears by accident whenever someone undid three steps and then kept typing. Two branches from one cursor are common, and the history panel has to show them without implying they will ever be merged. <code>fork</code> and <code>alternate</code> avoid the git reading; <code>alternate</code> is the one a writer would say.</p>"
+  },
+  "recommendation": {
+   "title": "What I would take",
+   "body": "<div class=\"callout\"><div class=\"eyebrow\">recommendation</div><p>Version control for the things a user sees, math for the one they never do. <code>patch</code> for an edit and <code>antipatch</code> for its inverse, <code>head</code> for the cursor, and <code>fold</code> for squash, since what it does is compose a run of batches into one. History, checkpoint, branch and batch keep their words until a column earns them. The page opens on this set.</p></div>\n<p>In one sentence: undoing a batch applies an inverse for each edit in it, last first, and moves the cursor back one step.</p>"
+  }
+ }
+}

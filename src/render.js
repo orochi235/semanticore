@@ -1,0 +1,219 @@
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { makeLang } from './lang/en.js';
+import { indexJob } from './validate.js';
+import { applyMarks } from './marks.js';
+
+const here = new URL('.', import.meta.url);
+const CSS = readFileSync(new URL('page.css', here), 'utf8');
+const JS = readFileSync(new URL('page.js', here), 'utf8');
+const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=JetBrains+Mono:wght@400;500&display=swap';
+const STANDARD_PROSE = ['why', 'relations', 'algebraIntro', 'sets', 'terms', 'verbs', 'operations', 'recommendation'];
+const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+const count = (n) => (n < NUMBERS.length ? NUMBERS[n] : String(n));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const plural = (n, one, many) => `${count(n)} ${n === 1 ? one : many}`;
+
+export function slug(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+export function render(job, { served = false } = {}) {
+  const ix = indexJob(job);
+  const S = ix.lang.strings;
+  const m = (html) => applyMarks(html || '', ix);
+  const prose = job.prose || {};
+  const notes = Object.entries(prose).filter(([k, v]) => v && !STANDARD_PROSE.includes(k));
+  const pickKey = (r) => (r.kind === 'verb' || r.kind === 'operation' ? `v-${r.key}` : r.key);
+  const vbSpan = (v) => `<span class="vb" data-v="v-${v.key}">${esc(v.key)}</span>`;
+
+  const nav = [];
+  const navItem = (href, label) => nav.push(`    <li><a href="#${href}">${label}</a></li>`);
+  if (prose.why) navItem('why', esc(text(prose.why.title)));
+  if (job.relations?.length) navItem('relations', esc(text(prose.relations?.title || 'The roles, as relations')));
+  if (job.algebra?.length) navItem('algebra', esc(text(prose.algebraIntro?.title || 'The roles, as algebra')));
+  if (job.sets?.length) navItem('sets', esc(text(prose.sets?.title || 'Consistent sets')));
+  navItem('pick', S.yourSet);
+  nav.push(`    <li class="grp">${S.terms}</li>`);
+  for (const r of ix.roles) navItem(`t-${r.key}`, esc(r.title));
+  if (ix.host.length) {
+    nav.push(`    <li class="grp">${S.verbs}</li>`);
+    for (const v of ix.host) navItem(`t-v-${v.key}`, vbSpan(v));
+  }
+  if (ix.ops.length) {
+    nav.push(`    <li class="grp">${S.operations}</li>`);
+    for (const v of ix.ops) navItem(`t-v-${v.key}`, vbSpan(v));
+  }
+  if (notes.length || prose.recommendation) {
+    nav.push(`    <li class="grp">${S.notes}</li>`);
+    for (const [k, v] of notes) navItem(slug(k), esc(text(v.title)));
+    if (prose.recommendation) navItem('take', esc(text(prose.recommendation.title)));
+  }
+
+  const h = job.header || {};
+  const heading = h.heading || cap(`${plural(ix.nouns.length, 'role', 'roles')}${ix.verbs.length ? `, ${plural(ix.verbs.length, 'verb', 'verbs')}` : ''}, twenty words each`);
+  const out = [];
+  const push = (s) => out.push(s);
+
+  push(`<header>
+  <div class="eyebrow">${m(h.eyebrow || `${esc(job.title)} · naming`)}</div>
+  <h1>${m(heading)}</h1>
+  ${h.lede ? `<p class="lede">${m(h.lede)}</p>` : job.subject ? `<p class="lede">${esc(job.subject)}</p>` : ''}
+  ${h.meta ? `<p class="meta">${m(h.meta)}</p>` : ''}
+  <span class="status">${esc(job.status)}</span>
+</header>`);
+
+  if (prose.why) push(`\n<h2 id="why">${m(prose.why.title)}</h2>\n${m(prose.why.body)}`);
+
+  if (job.relations?.length) {
+    const block = `<div class="rel">\n${job.relations.map((r) => `  <div class="f">${m(r.formula)}</div><div class="g">${m(r.gloss)}</div>`).join('\n')}\n</div>`;
+    push(`\n<h2 id="relations">${m(prose.relations?.title || 'The roles, as relations')}</h2>\n${place(m(prose.relations?.body), '<?relations?>', block)}`);
+  }
+  if (job.algebra?.length) {
+    const block = `<div class="alg">\n${job.algebra.map((a) => `  <div class="k">${esc(a.key)}</div>\n  <div class="v">${m(a.body)}</div>`).join('\n')}\n</div>`;
+    push(`\n<h2 id="algebra">${m(prose.algebraIntro?.title || 'The roles, as algebra')}</h2>\n${place(m(prose.algebraIntro?.body), '<?algebra?>', block)}`);
+  }
+
+  if (job.sets?.length) {
+    const byKey = new Map(ix.roles.map((r) => [r.key, r]));
+    const rows = job.sets.map((s) => `  <tr data-role="${s.role}"><td class="mine" data-for="${s.role}"></td><td class="role">${esc(byKey.get(s.role)?.description || s.role)}</td>${job.fields.map((f) => `<td>${s.words[f] == null ? '—' : esc(s.words[f])}</td>`).join('')}</tr>`);
+    push(`\n<h2 id="sets">${m(prose.sets?.title || 'Consistent sets')}</h2>\n${m(prose.sets?.body)}
+<div class="tbl"><table class="vocab">
+  <tr><th>${S.yours}</th><th>${S.role}</th>${job.fields.map((f) => `<th>${esc(f)}</th>`).join('')}</tr>
+${rows.join('\n')}
+</table></div>`);
+  }
+
+  const mineRows = [
+    ...ix.roles.map((r) => r.kind === 'fixed'
+      ? `  <tr><td class="fixedcell">${esc(r.key)}</td><td class="role">${esc(r.description)}</td><td class="now">${esc(r.was)}</td></tr>`
+      : `  <tr><td class="mine" data-for="${r.key}"></td><td class="role">${esc(r.description)}</td><td class="now">${esc(r.was)}</td></tr>`),
+    ...ix.verbs.map((v) => `  <tr><td class="mine" data-for="v-${v.key}"></td><td class="role">${vbSpan(v)}</td><td class="now">${esc(v.key)}</td></tr>`),
+  ];
+  push(`\n<h2 id="pick">${S.yourSet}</h2>
+<p class="legend">Click a word under any term to pick it, write one in, or click the dashed incumbent to keep it. A word you chose, the incumbent included, has a white border inside its edge and is boxed wherever it appears. A word the page recommended has neither: it carries a dashed underline until you click it. <span class="star">★</span> marks the ones worth defending. The page opens on the recommended set and remembers your picks in this browser. <button class="clear" id="reset" type="button">${S.reset}</button> <button class="clear" id="clear" type="button">${S.clear}</button></p>
+<div class="tbl"><table id="mine">
+  <tr><th>${S.yours}</th><th>${S.role}</th><th>${S.was}</th></tr>
+${mineRows.join('\n')}
+</table></div>
+<div class="snaps">
+  <h3>${S.snapshots}</h3>
+  <div class="snap-new"><input class="wi" type="text" id="snap-name" placeholder="${S.snapshotName}" autocomplete="off" spellcheck="false"><button class="clear" id="snap-save" type="button">${S.saveSnapshot}</button></div>
+  <ol id="snap-list"></ol>
+</div>`);
+
+  const term = (r) => {
+    const verb = r.kind === 'verb' || r.kind === 'operation';
+    const key = pickKey(r);
+    const cls = ['term', r.kind === 'fixed' && 'fixed', verb && 'verb', r.kind === 'operation' && 'op'].filter(Boolean).join(' ');
+    const title = verb ? vbSpan(r) : esc(r.title);
+    const was = verb ? r.signature : r.was;
+    const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
+    const ask = `<button class="sc-ask" type="button" data-for="${key}">${S.ask}</button>`;
+    if (r.kind === 'fixed') {
+      return `<section class="${cls}" id="t-${key}" data-term="${key}">
+  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span><span class="status">${S.fixed}</span>${ask}</div>
+  ${gloss}
+</section>`;
+    }
+    const rows = r.groups.map((g) => `    <div class="field">${esc(g.field)}</div><div class="words">${g.words.map((w) => `<button class="w${w.star ? ' star' : ''}">${esc(w.word)}</button>`).join('')}</div>`);
+    return `<section class="${cls}" id="t-${key}" data-term="${key}">
+  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span>${ask}</div>
+  ${gloss}
+  <div class="rows">
+    <div class="field">${S.keep}</div><div class="words"><button class="w keep">${esc(r.key)}</button></div>
+${rows.join('\n')}
+    <div class="field">${S.writeIn}</div><div class="words"><input class="wi" type="text" id="write-${key}" data-term="${key}" placeholder="${S.writeInPlaceholder}" autocomplete="off" spellcheck="false"></div>
+  </div>
+</section>`;
+  };
+
+  push(`\n<h2>${S.terms}</h2>\n${prose.terms ? m(prose.terms.body) : '<p>Each role, what it is, and twenty words for it from the fields that already have one.</p>'}`);
+  for (const r of ix.roles) push('\n' + term(r));
+
+  const api = (vs) => `<p class="api">${vs.map((v) => `<code>${signature(v)}</code>`).join(' · ')}</p>`;
+  if (ix.host.length) {
+    push(`\n<h2 id="verbs">${S.verbs}</h2>\n${prose.verbs ? m(prose.verbs.body) : `<p>The methods a host calls. A pick substitutes wherever the page uses the verb in its API sense, conjugated to match.</p>`}\n${api(ix.host)}`);
+    for (const v of ix.host) push('\n' + term(v));
+  }
+  if (ix.ops.length) {
+    push(`\n<h3 id="ops">${S.operations}</h3>\n${prose.operations ? m(prose.operations.body) : '<p>The operations the design performs itself. A host never calls them, but every definition names them.</p>'}\n${api(ix.ops)}`);
+    for (const v of ix.ops) push('\n' + term(v));
+  }
+
+  for (const [k, v] of notes) push(`\n<h2 id="${slug(k)}">${m(v.title)}</h2>\n${m(v.body)}`);
+  if (prose.recommendation) push(`\n<h2 id="take">${m(prose.recommendation.title)}</h2>\n${m(prose.recommendation.body)}`);
+
+  const build = createHash('sha256').update(JSON.stringify(job)).update(CSS).update(JS).digest('hex').slice(0, 10);
+  push(`\n<p class="stamp">semanticore build ${build}</p>`);
+
+  const config = {
+    storageKey: `semanticore:${slug(job.title)}`,
+    served,
+    irregular: job.irregular || null,
+    nouns: ix.nouns.map((r) => r.key),
+    verbs: Object.fromEntries(ix.verbs.map((v) => [`v-${v.key}`, v.key])),
+    defaults: job.defaults || {},
+    written: job.written || [],
+  };
+
+  const chat = `<button id="sc-chat-toggle" type="button" aria-expanded="false">${S.ask}</button>
+<div class="sc-chat" role="dialog" aria-label="${S.chat}">
+  <header><b>${S.chat}</b><button class="clear sc-new" type="button">new</button><button class="clear sc-close" type="button" aria-label="close">×</button></header>
+  <div class="sc-log" aria-live="polite"></div>
+  <form><textarea placeholder="what about…?" aria-label="message"></textarea><button class="clear" type="submit">${S.send}</button></form>
+</div>`;
+
+  return `<!doctype html>
+<html lang="${ix.lang.code}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="generator" content="semanticore ${build}">
+<title>${esc(job.title)}</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🦁%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="${FONTS}">
+<style>
+${CSS}</style>
+</head>
+<body>
+
+<div class="page">
+<nav class="toc" aria-label="Sections">
+  <div class="hist"><button class="clear" id="undo" type="button" title="⌘Z" disabled>${S.undo}</button><button class="clear" id="redo" type="button" title="⇧⌘Z" disabled>${S.redo}</button></div>
+  <ol>
+${nav.join('\n')}
+  </ol>
+</nav>
+
+<main>
+${out.join('\n')}
+</main>
+</div>
+${chat}
+
+<script type="application/json" id="sc-config">${JSON.stringify(config).replace(/</g, '\\u003c')}</script>
+<script>
+${makeLang.toString()}
+${JS}</script>
+</body>
+</html>
+`;
+
+  function signature(v) {
+    const sig = esc(v.signature);
+    const i = sig.indexOf(v.key + '(');
+    const at = i >= 0 && (i === 0 || /[.\s]/.test(sig[i - 1])) ? i : sig.lastIndexOf(v.key);
+    if (at < 0) return sig;
+    return sig.slice(0, at) + vbSpan(v) + sig.slice(at + v.key.length);
+  }
+}
+
+function place(body, token, block) {
+  if (!body) return block;
+  return body.includes(token) ? body.replace(token, block) : `${body}\n${block}`;
+}

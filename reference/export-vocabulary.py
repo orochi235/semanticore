@@ -77,7 +77,21 @@ algebra = [{'key': text(k), 'body': unmark(v)} for k, v in re.findall(r'<div cla
 
 def section(id_):
     m = re.search(r'<h2 id="%s">(.*?)</h2>(.*?)(?=<h2 |<section |<h3 id=|</main>)' % id_, src, re.S)
-    return {'title': text(m.group(1)), 'body': unmark(m.group(2))} if m else None
+    if not m:
+        return None
+    body = re.sub(r'<div class="rel">.*?\n</div>', '<?relations?>', m.group(2), flags=re.S)
+    body = re.sub(r'<div class="alg">.*?\n</div>', '<?algebra?>', body, flags=re.S)
+    return {'title': unmark(m.group(1)), 'body': unmark(body)}
+
+
+def intro(pattern):
+    m = re.search(pattern + r'\s*(<p>.*?</p>)', src, re.S)
+    return {'title': '', 'body': unmark(m.group(1))} if m else None
+
+
+def header(cls):
+    m = re.search(r'<(?:div|p) class="%s">(.*?)</(?:div|p)>' % cls, src, re.S)
+    return unmark(m.group(1)) if m else None
 
 
 job = {
@@ -92,7 +106,21 @@ job = {
     'defaults': defaults,
     'relations': relations,
     'algebra': algebra,
-    'prose': {k: section(v) for k, v in [('why', 'why'), ('relations', 'relations'), ('algebraIntro', 'algebra'), ('sets', 'sets'), ('domain', 'domain'), ('recommendation', 'take')]},
+    'prose': {
+        **{k: section(v) for k, v in [('why', 'why'), ('relations', 'relations'), ('algebraIntro', 'algebra'), ('sets', 'sets')]},
+        'terms': intro(r'<h2>Terms</h2>'),
+        'verbs': intro(r'<h2 id="verbs">Verbs</h2>'),
+        'operations': intro(r'<h3 id="ops">Operations</h3>'),
+        'domain': section('domain'),
+        'recommendation': section('take'),
+    },
+    'header': {
+        'eyebrow': header('eyebrow'),
+        'heading': text(re.search(r'<h1>(.*?)</h1>', src, re.S).group(1)),
+        'lede': header('lede'),
+        'meta': header('meta'),
+    },
+    'lang': 'en',
 }
 out_path.write_text(json.dumps(job, ensure_ascii=False, indent=2) + '\n')
 print(f'{out_path.name}: {len(roles)} roles, {len(verbs)} verbs, {len(sets)} sets, {len(relations)} relations')

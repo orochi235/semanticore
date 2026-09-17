@@ -7,8 +7,10 @@ that the spec does not say, and what to do next. The spec itself is `README.md`;
 ## Where things are
 
 - **semanticore** (`~/src/semanticore`, `main`, private remote `orochi235/semanticore`, nothing
-  pushed): `README.md` is the spec, `reference/` holds a frozen copy of the blits sheet, its JSON
-  export and the extractor script. Nothing runs.
+  pushed): v1 built 2026-09-16 — `build`, `check`, `serve` (with chat), `new`; the README's *Shape
+  of the tool* describes it. `examples/` holds three mock jobs (tern, a job queue; palimpsest, an
+  editor's undo history; semanticore's own vocabulary). `reference/` holds the blits sheet, its
+  export and the extractor.
 - **blits** (`~/src/blits`, `main`, no remote): `docs/2026-09-15-schema.html` is the effects-schema
   design, `docs/2026-09-15-vocabulary.html` is the live naming sheet, `docs/2026-09-15-vocabulary.json`
   its export, `docs/export-vocabulary.py` regenerates it. Latest commit `96a6d8c`. The sheet is
@@ -127,15 +129,15 @@ These are about blits but the pattern recurs.
 
 ## Next
 
-1. **Freeze the blits vocabulary** when Mike calls it: rename through the schema draft, regenerate
-   the export, copy to `reference/`, and record the set in blits's own handoff.
-2. **Build `semanticore build`** against `reference/blits-vocabulary.json` as the fixture: the
-   template is the reference page with content removed; the acceptance test is a byte-comparable
-   render of the same job. The README's "Tests" section is the list.
-3. **Name semanticore's own vocabulary first**, with its own sheet: role, kind, candidate, field,
-   incumbent, recommended, chosen, kept, write-in, job, build. The `default` collision is the
-   reason this is step three and not step nine.
-4. Add the repo to `~/src/PROJECTS.md` once step 2 has code.
+1. **Run the process on semanticore's own vocabulary** with `serve examples/semanticore.json`: its
+   roles include incumbent, recommended, chosen, kept, the words that cost an hour on blits. The
+   job was drafted by an agent and has not been read by a person.
+2. **Freeze the blits vocabulary** when it is called: rename through the schema draft, regenerate
+   the export, copy to `reference/`, record the set in blits's handoff.
+3. **Backlog** in the README: the onboarding skill first, since it is how a new job gets written.
+4. **Chat is verified only on haiku, from curl and headless Chromium.** One "what about X?" edit
+   (stagehand onto tern's worker list, swapping out a weak word) landed valid and rebuilt the page.
+   Not yet tried: sonnet, a long session, an edit that fails validation and triggers the repair turn.
 
 ## Loose ends
 
@@ -143,5 +145,5 @@ These are about blits but the pattern recurs.
 - Mike's picks exist only in his browser. A "copy set" export was discussed and not built.
 - The schema draft (`blits/docs/2026-09-15-schema.html`) still speaks in the incumbent words and
   says "table"; it is the document the rename lands on.
-- `was` on verb roles holds the signature, duplicating `signature`; the extractor could emit the
-  bare word instead. The peer session building semanticore was told this may change.
+- `was` on verb roles holds the signature, duplicating `signature`; the generator shows the
+  signature beside a verb and the bare key in the picks table, so `was` on verbs is unused.

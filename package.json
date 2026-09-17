@@ -1,0 +1,20 @@
+{
+  "name": "semanticore",
+  "version": "0.1.0",
+  "description": "Generate a naming page: every role beside twenty words other fields use for the same job",
+  "type": "module",
+  "bin": {
+    "semanticore": "bin/semanticore.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "playwright-core": "^1.63.0"
+  }
+}

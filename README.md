@@ -5,8 +5,17 @@ back a page where every role sits beside twenty words other fields already use f
 the definitions are written in whichever words you pick, and the whole vocabulary can be read as
 a set before any of it is typed into code.
 
-**Status: unbuilt.** This file is the spec and the handoff. Nothing in this repo runs yet. The
-worked example it generalizes is `reference/blits-vocabulary.html`, a frozen copy of the blits
+**Status: v1 built 2026-09-16.** `semanticore build`, `check`, `serve` and `new` run; the page
+adds undo/redo, snapshots and, when served, chat backed by Claude Code. Quick start:
+
+```
+npm install                                   # dev only: playwright-core for the page tests
+node bin/semanticore.js build examples/history.json -o out/history.html
+node bin/semanticore.js serve examples/queue.json   # http://localhost:4870, with chat
+npm test
+```
+
+The worked example it generalizes is `reference/2026-09-15-vocabulary.html`, a frozen copy of the blits
 sheet at `~/src/blits/docs/2026-09-15-vocabulary.html` at blits commit `9086e07`, a hand-built page from 2026-09-15 that does everything described under *The page*, verified in a headless browser
 that day. Lift from it; do not redesign it.
 
@@ -195,9 +204,9 @@ Literata and JetBrains Mono.
 
 ## Data
 
-The page is generated from one data file. The shape below is what `reference/blits-vocabulary.json`
-actually holds, extracted from the reference page; a generator that loads it unchanged is the
-target. TypeScript for clarity, JSON on disk.
+The page is generated from one data file. The shape below is what `reference/2026-09-15-vocabulary.json`
+holds, extracted from the reference page by `reference/export-vocabulary.py`; `build` loads it
+unchanged, and the four jobs in `examples/` are written to the same shape. TypeScript for clarity, JSON on disk.
 
 ```ts
 interface Job {
@@ -212,7 +221,12 @@ interface Job {
   defaults: Record<string, string>; // role key -> word picked on load
   relations: { formula: string; gloss: string }[];
   algebra: { key: string; body: string }[];          // body is HTML
-  prose: Record<string, { title: string; body: string } | null>;   // why, relations, algebraIntro, sets, domain, recommendation
+  prose: Record<string, { title: string; body: string } | null>;
+  // why, relations, algebraIntro, sets, terms, verbs, operations, recommendation; any other key is a note
+  header?: { eyebrow?: string; heading?: string; lede?: string; meta?: string };   // HTML
+  written?: string[];               // default keys whose word is a write-in rather than a button
+  irregular?: Record<string, [string, string, string, string]>;   // job-specific verb forms: 3sg, past, participle, -ing
+  lang?: 'en';                      // morphology and UI strings; see Language
 }
 interface Role {
   key: string;                      // "offset"; verbs share the namespace, so a noun and a verb never share a key
@@ -234,32 +248,81 @@ uses them:
   The conjugated form is what appears; the generator detects the form from the spelling.
 - `word@n` forces the noun reading. Unused so far.
 
+The `relations` and `algebraIntro` prose bodies place their blocks with the literal tokens
+`<?relations?>` and `<?algebra?>`; without one the block follows the body.
+
 Everything else is wrapped automatically by the same walker the page runs. Generating the page
 and running the walker share one word list, so the two cannot disagree.
 
-Two things the export does not carry, by design. The reader's picks live in the browser, not in
-the job. And the word `sample` is both a noun key and a verb key; the page keeps them apart by
+Two things the export does not carry, by design. The reader's picks live in the browser (and in
+`<job>.picks.json` beside the job when served), not in the job. And the word `sample` is both a noun key and a verb key; the page keeps them apart by
 walking only the noun and marking every verb use by hand, which is what `@v` is for.
 
 ## Shape of the tool
 
-Zero-dependency Node, ESM. One command, one syllable:
+Zero-dependency Node, ESM; `playwright-core` is a dev dependency for the page tests only.
 
 ```
-semanticore build <job.json> [-o <page.html>]
+semanticore build <job.json> [-o <page.html>]     validate, then write one self-contained page
+semanticore check <job.json>                      validate only
+semanticore serve <job.json> [--port 4870] [--model sonnet] [--config-dir <dir>]
+semanticore new <title> <key>... [-o job.json]    scaffold; verbs as v-<key>
 ```
 
-`build` validates the job (twenty words per pickable role, no duplicates, no candidate equal to
-another key, every default present among its role's words or flagged as a write-in, every set
-entry naming a real role, every `@v` naming a verb) and emits one self-contained HTML file. The
-template is the blits sheet with its content removed; CSS and script ship inside the output so
-the page can be committed into the consuming repo's docs and opened from disk.
+`build` validates the job (twenty words per pickable role, a math group, no duplicates, no
+candidate equal to any key, every default among its role's words or listed in `written`, every
+set entry naming a real role, every `@v`/`@n` naming a real form) and emits one HTML file with its
+CSS and script inside, so it can be committed into the consuming repo and opened from disk.
 
-A `new` command that scaffolds a job file from a list of role keys is worth having and not
-required.
+- `src/validate.js` — the rules above. `src/marks.js` — the inline marks.
+- `src/render.js` — Job to HTML. `src/page.css`, `src/page.js` — lifted from the blits sheet.
+- `src/lang/en.js` — English morphology and UI strings (see *Language*).
+- `src/serve.js` — the local server and chat relay.
 
-Later, if wanted: a `sets` report that prints the consistent-sets table to the terminal, and a
-`read` that prints the relations in the words a saved picks file names. Neither is v1.
+### Page additions beyond the blits sheet
+
+- **Undo and redo.** Buttons at the top of the nav, and ⌘Z / ⇧⌘Z (Ctrl on other systems) outside
+  text fields. Every pick, keep, write-in (coalesced per focus), reset, clear and snapshot restore
+  is one step. Undoing scrolls to what changed and flashes it: the role's block when one role
+  changed, the picks table with each changed row flashed when several did.
+- **Snapshots.** Under *Your set*: name the current set and save it; restore is itself undoable.
+  Kept in `localStorage` beside the picks.
+- **Build stamp.** The page ends with `semanticore build <hash>`, a hash of the job and the page
+  code, so the tester and the reader can tell whether they are looking at the same page.
+
+### Serve and chat
+
+`serve` renders the page in memory, rebuilds when the job file changes and reloads open pages over
+server-sent events (scroll position kept), and saves the picks to `<job>.picks.json` beside the job
+so they leave the browser and the agent can see them.
+
+When served, an **ask** button opens a chat panel, and each role heading gets an **ask** link that
+prefixes the message with `@<role>`, which adds that role's candidates to the prompt. Each message
+runs `claude -p` in the job's directory:
+
+- It uses the Claude Code login of the server's environment, so it spends subscription usage and
+  not API credit. `--config-dir` sets `CLAUDE_CONFIG_DIR` to pick the account.
+- It stays cheap: `--setting-sources project` skips user hooks and plugins, `--strict-mcp-config`
+  loads no MCP servers, the tools are Read, Grep and Edit, and Edit is allowed only on the job
+  file. The first call costs about 15k tokens of context, cached after. `--model` picks the model
+  (`sonnet` by default; `haiku` is enough for "what about X?").
+- The session resumes across messages until **new** is pressed; the transcript lives in the server
+  process.
+- If the agent's edit leaves the job invalid, the server sends it the errors and asks for a fix, up
+  to twice, and rebuilds once the turn ends.
+
+The system prompt carries the "what about X?" answer shape and the job rules from this file.
+
+### Language
+
+Everything English lives in `src/lang/en.js` behind one interface: `conjugate`, `forms`,
+`formOf`, `plural`, `nounForms`, `article`, the article regex, and the UI strings. The function is
+serialized into the page, so it must be self-contained. A job names its module with `lang`. No
+other language is planned; the seam exists so that one would be a new file and a registry entry
+in `src/validate.js`, not a rewrite. What would not carry over as is: the walker's `\b` word
+boundaries and lowercase matching (wrong for scripts without case or spaces), noun inflection
+beyond one plural (languages with case or gender), and article agreement that looks at the
+following word only.
 
 ## What to lift from the blits sheet, and what to change
 
@@ -325,12 +388,29 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 - **How much prose the generator owns.** The blits sheet's "Why offset", its notes and its
   recommendation are essays. Whether `Job` carries them as markdown or the generator leaves a
   slot and the author writes HTML is open.
-- **Whether picks ever leave the browser.** A "copy set" button that emits `key: word` lines would
-  let a reader hand their set back. Cheap, not yet asked for.
+- **Whether picks leave the browser when not served.** `serve` writes them beside the job; a
+  "copy set" button for the `file://` case is still cheap and not yet asked for.
 - **Where semanticore's own vocabulary gets named.** Role, candidate, keep, default, chosen,
   write-in, job, build. It should eat its own cooking once it runs.
 
+## Backlog
+
+From the feature list of 2026-09-16, what is not built yet:
+
+- **An onboarding skill** that scans a codebase and proposes a job: roles from types and
+  load-bearing words, verbs from public methods, a first pass at candidates.
+- **Automatic term classes.** Kinds exist (noun, fixed, verb, operation); nothing yet suggests
+  which kind a role is from how the prose and code use it.
+- **Semantic web diagrams** of how roles relate, drawn from the relations.
+- **Iterating on source fields**: asking the agent for a whole new field's column across every role,
+  and tracking which fields have been tried.
+
 ## Tests
+
+`npm test` runs `test/*.test.js`: the validation cases below, the English morphology, and three
+page tests in headless Chromium against pages opened from `file://`. The page tests skip when
+`playwright-core` is not installed.
+
 
 - Validation: a role with nineteen or twenty-one words fails; a duplicate within a role fails; a
   candidate equal to another role's key fails; a default absent from its role's words fails
@@ -348,8 +428,8 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 
 - This repo: `~/src/semanticore`, `main`, private remote `git@github.com:orochi235/semanticore.git`,
   personal identity. Add it to `~/src/PROJECTS.md` when it has code.
-- The worked example: `reference/blits-vocabulary.html` here, and its export
-  `reference/blits-vocabulary.json`, copied from
+- The worked example: `reference/2026-09-15-vocabulary.html` here, and its export
+  `reference/2026-09-15-vocabulary.json`, copied from
   `~/src/blits/docs/2026-09-15-vocabulary.html`. blits is the live copy and may move on; this one
   is frozen as the reference the spec describes. The schema draft it reads with stays in blits.
 - The decisions above that are in no file were made in conversation on 2026-09-15 and are

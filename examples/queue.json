@@ -1,0 +1,1981 @@
+{
+  "title": "tern vocabulary",
+  "subject": "tern, a background-work library for Node: the parts of its data model, the methods of its API, and the operation that spaces retries",
+  "status": "Mock job · 2026-09-16",
+  "date": "2026-09-16",
+  "lang": "en",
+  "header": {
+    "eyebrow": "tern · naming",
+    "heading": "What to call the parts of tern",
+    "lede": "Twenty candidate words for each noun and method in tern’s API, grouped by the trade they come from, with a recommended set already picked.",
+    "meta": "<b>For:</b> whoever writes tern’s public API and docs. <b>Answers:</b> what each part is called before the 1.0 names freeze."
+  },
+  "fields": [
+    "math",
+    "OS scheduling",
+    "restaurant kitchen",
+    "postal",
+    "plain"
+  ],
+  "roles": [
+    {
+      "key": "job",
+      "title": "Job",
+      "was": "job",
+      "kind": "noun",
+      "gloss": {
+        "lead": "One piece of work a caller hands to tern: a payload, an id, and a count of attempts so far.",
+        "items": [
+          "It lives from the moment it is pushed until it is acked or lands in the graveyard.",
+          "Each run of it is an attempt; the job is what survives between them.",
+          "Pushing the same id twice does nothing the second time, which makes pushing safe to repeat."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "element",
+              "star": false
+            },
+            {
+              "word": "term",
+              "star": false
+            },
+            {
+              "word": "instance",
+              "star": false
+            },
+            {
+              "word": "tuple",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "task",
+              "star": true
+            },
+            {
+              "word": "process",
+              "star": false
+            },
+            {
+              "word": "thread",
+              "star": false
+            },
+            {
+              "word": "unit",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "ticket",
+              "star": true
+            },
+            {
+              "word": "order",
+              "star": false
+            },
+            {
+              "word": "dish",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "parcel",
+              "star": false
+            },
+            {
+              "word": "letter",
+              "star": false
+            },
+            {
+              "word": "piece",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "call",
+              "star": false
+            },
+            {
+              "word": "request",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "chore",
+              "star": false
+            },
+            {
+              "word": "errand",
+              "star": false
+            },
+            {
+              "word": "work",
+              "star": false
+            },
+            {
+              "word": "item",
+              "star": true
+            }
+          ]
+        }
+      ],
+      "description": "unit of work"
+    },
+    {
+      "key": "id",
+      "title": "Id",
+      "was": "jobId",
+      "kind": "fixed",
+      "gloss": {
+        "lead": "The string that names a job, unique within its queue.",
+        "items": [
+          "Supplied by the caller, or generated when the job is pushed.",
+          "Fixed, not up for a vote: every storage backend already keys on it."
+        ]
+      },
+      "description": "name of a job"
+    },
+    {
+      "key": "payload",
+      "title": "Payload",
+      "was": "data",
+      "kind": "noun",
+      "gloss": {
+        "lead": "The data a caller attaches to a job, handed unchanged to the handler.",
+        "items": [
+          "It must serialize to JSON; tern never reads it.",
+          "It stays with the job in the graveyard, so a dead job can be inspected and pushed again."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "argument",
+              "star": true
+            },
+            {
+              "word": "value",
+              "star": false
+            },
+            {
+              "word": "vector",
+              "star": false
+            },
+            {
+              "word": "input",
+              "star": true
+            },
+            {
+              "word": "operand",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "buffer",
+              "star": false
+            },
+            {
+              "word": "frame",
+              "star": false
+            },
+            {
+              "word": "message",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "recipe",
+              "star": false
+            },
+            {
+              "word": "mise",
+              "star": false
+            },
+            {
+              "word": "spec",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "contents",
+              "star": false
+            },
+            {
+              "word": "enclosure",
+              "star": false
+            },
+            {
+              "word": "parcel",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "body",
+              "star": true
+            },
+            {
+              "word": "packet",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "cargo",
+              "star": false
+            },
+            {
+              "word": "load",
+              "star": false
+            },
+            {
+              "word": "freight",
+              "star": false
+            },
+            {
+              "word": "stuff",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "the job's data"
+    },
+    {
+      "key": "queue",
+      "title": "Queue",
+      "was": "Queue",
+      "kind": "noun",
+      "gloss": {
+        "lead": "A named, durable list of jobs waiting to run, ordered by when each is ready.",
+        "items": [
+          "Not a strict first-in-first-out \\queue: a job pushed with a later start time waits behind ones pushed after it.",
+          "Jobs under a lease stay in the queue, hidden from other workers until the lease ends."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "sequence",
+              "star": false
+            },
+            {
+              "word": "heap",
+              "star": false
+            },
+            {
+              "word": "stream",
+              "star": true
+            },
+            {
+              "word": "poset",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "runqueue",
+              "star": false
+            },
+            {
+              "word": "pool",
+              "star": false
+            },
+            {
+              "word": "spool",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "rail",
+              "star": true
+            },
+            {
+              "word": "line",
+              "star": false
+            },
+            {
+              "word": "board",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "mailbox",
+              "star": false
+            },
+            {
+              "word": "bag",
+              "star": false
+            },
+            {
+              "word": "tray",
+              "star": false
+            },
+            {
+              "word": "box",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "switchboard",
+              "star": false
+            },
+            {
+              "word": "trunk",
+              "star": false
+            },
+            {
+              "word": "exchange",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "backlog",
+              "star": true
+            },
+            {
+              "word": "inbox",
+              "star": false
+            },
+            {
+              "word": "pile",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "waiting line"
+    },
+    {
+      "key": "worker",
+      "title": "Worker",
+      "was": "Worker",
+      "kind": "noun",
+      "gloss": {
+        "lead": "A loop that takes jobs from one or more queues and runs a handler on each.",
+        "items": [
+          "It holds at most its concurrency limit in leases at once.",
+          "A worker that dies needs no cleanup: its leases run out and the jobs become ready again."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "server",
+              "star": true
+            },
+            {
+              "word": "agent",
+              "star": false
+            },
+            {
+              "word": "map",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "thread",
+              "star": false
+            },
+            {
+              "word": "daemon",
+              "star": false
+            },
+            {
+              "word": "core",
+              "star": false
+            },
+            {
+              "word": "consumer",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "cook",
+              "star": false
+            },
+            {
+              "word": "chef",
+              "star": false
+            },
+            {
+              "word": "station",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "carrier",
+              "star": false
+            },
+            {
+              "word": "sorter",
+              "star": false
+            },
+            {
+              "word": "clerk",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "operator",
+              "star": false
+            },
+            {
+              "word": "attendant",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "hand",
+              "star": true
+            },
+            {
+              "word": "runner",
+              "star": true
+            },
+            {
+              "word": "handler",
+              "star": false
+            },
+            {
+              "word": "crew",
+              "star": false
+            },
+            {
+              "word": "drone",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "runs jobs"
+    },
+    {
+      "key": "lease",
+      "title": "Lease",
+      "was": "Lease",
+      "kind": "noun",
+      "gloss": {
+        "lead": "A worker’s time-bounded right to run one job: the job, the worker, and a deadline.",
+        "items": [
+          "While it holds, no other worker can get the job.",
+          "Acking or failing ends it. If neither happens by the deadline, it expires, the attempt counts, and the job is ready again.",
+          "A long handler extends it with <code>renew()</code> before the deadline passes."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "interval",
+              "star": false
+            },
+            {
+              "word": "lock",
+              "star": true
+            },
+            {
+              "word": "bound",
+              "star": false
+            },
+            {
+              "word": "window",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "mutex",
+              "star": false
+            },
+            {
+              "word": "slice",
+              "star": false
+            },
+            {
+              "word": "quantum",
+              "star": false
+            },
+            {
+              "word": "grant",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "plate",
+              "star": false
+            },
+            {
+              "word": "turn",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "receipt",
+              "star": false
+            },
+            {
+              "word": "custody",
+              "star": false
+            },
+            {
+              "word": "signature",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "session",
+              "star": false
+            },
+            {
+              "word": "circuit",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "loan",
+              "star": true
+            },
+            {
+              "word": "hold",
+              "star": true
+            },
+            {
+              "word": "charter",
+              "star": false
+            },
+            {
+              "word": "permit",
+              "star": false
+            },
+            {
+              "word": "tenure",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "timed hold on a job"
+    },
+    {
+      "key": "attempt",
+      "title": "Attempt",
+      "was": "attempt",
+      "kind": "noun",
+      "gloss": {
+        "lead": "One run of a job under one lease, from the moment it is leased@v to its outcome.",
+        "items": [
+          "The outcome is one of three: acked, failed, or expired.",
+          "Attempts are numbered from 1, and the number feeds the backoff."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "trial",
+              "star": true
+            },
+            {
+              "word": "iteration",
+              "star": false
+            },
+            {
+              "word": "draw",
+              "star": false
+            },
+            {
+              "word": "sample",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "run",
+              "star": true
+            },
+            {
+              "word": "execution",
+              "star": false
+            },
+            {
+              "word": "dispatch",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "firing",
+              "star": false
+            },
+            {
+              "word": "pass",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "delivery",
+              "star": false
+            },
+            {
+              "word": "round",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "dial",
+              "star": false
+            },
+            {
+              "word": "ring",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "try",
+              "star": true
+            },
+            {
+              "word": "go",
+              "star": false
+            },
+            {
+              "word": "shot",
+              "star": false
+            },
+            {
+              "word": "stab",
+              "star": false
+            },
+            {
+              "word": "bout",
+              "star": false
+            },
+            {
+              "word": "crack",
+              "star": false
+            },
+            {
+              "word": "whack",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "one run"
+    },
+    {
+      "key": "backoff",
+      "title": "Backoff",
+      "was": "backoff",
+      "kind": "noun",
+      "gloss": {
+        "lead": "The policy that says how long a failed job waits before it is ready again.",
+        "items": [
+          "Set per queue, and overridable per job.",
+          "tern ships a fixed one and an exponential one, both with optional jitter.",
+          "It also carries the attempt limit, past which the job goes to the graveyard."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "schedule",
+              "star": true
+            },
+            {
+              "word": "series",
+              "star": false
+            },
+            {
+              "word": "curve",
+              "star": false
+            },
+            {
+              "word": "progression",
+              "star": false
+            },
+            {
+              "word": "decay",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "throttle",
+              "star": false
+            },
+            {
+              "word": "jitter",
+              "star": false
+            },
+            {
+              "word": "cooldown",
+              "star": true
+            },
+            {
+              "word": "timeout",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "rest",
+              "star": false
+            },
+            {
+              "word": "simmer",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "redelivery",
+              "star": false
+            },
+            {
+              "word": "holdover",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "redial",
+              "star": false
+            },
+            {
+              "word": "busy",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "wait",
+              "star": true
+            },
+            {
+              "word": "pause",
+              "star": false
+            },
+            {
+              "word": "breather",
+              "star": false
+            },
+            {
+              "word": "lull",
+              "star": false
+            },
+            {
+              "word": "spacing",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "retry delay policy"
+    },
+    {
+      "key": "graveyard",
+      "title": "Graveyard",
+      "was": "deadLetter",
+      "kind": "noun",
+      "gloss": {
+        "lead": "Where a job goes when it runs out of attempts, instead of being dropped.",
+        "items": [
+          "Jobs there never run again on their own. Someone inspects them, then pushes them back or deletes them.",
+          "One per queue.",
+          "Other libraries call this the dead-letter \\queue, after the post office’s dead letter office."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "complement",
+              "star": false
+            },
+            {
+              "word": "residue",
+              "star": false
+            },
+            {
+              "word": "sink",
+              "star": true
+            },
+            {
+              "word": "remainder",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "quarantine",
+              "star": true
+            },
+            {
+              "word": "zombie",
+              "star": false
+            },
+            {
+              "word": "trap",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "bin",
+              "star": false
+            },
+            {
+              "word": "trash",
+              "star": false
+            },
+            {
+              "word": "compost",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "morgue",
+              "star": true
+            },
+            {
+              "word": "returns",
+              "star": false
+            },
+            {
+              "word": "undeliverable",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "voicemail",
+              "star": false
+            },
+            {
+              "word": "dropped",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "cemetery",
+              "star": false
+            },
+            {
+              "word": "crypt",
+              "star": false
+            },
+            {
+              "word": "attic",
+              "star": false
+            },
+            {
+              "word": "lost",
+              "star": false
+            },
+            {
+              "word": "dump",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "where dead jobs go"
+    }
+  ],
+  "verbs": [
+    {
+      "key": "push",
+      "title": "push",
+      "was": "queue.push(job)",
+      "kind": "verb",
+      "gloss": {
+        "lead": "Add a job to a queue.",
+        "items": [
+          "Returns at once with the job’s id; nothing runs until a worker is free.",
+          "A job with a start time waits in the queue until then."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "insert",
+              "star": false
+            },
+            {
+              "word": "append",
+              "star": false
+            },
+            {
+              "word": "adjoin",
+              "star": false
+            },
+            {
+              "word": "cons",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "enqueue",
+              "star": false
+            },
+            {
+              "word": "submit",
+              "star": false
+            },
+            {
+              "word": "schedule",
+              "star": false
+            },
+            {
+              "word": "spawn",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "fire",
+              "star": false
+            },
+            {
+              "word": "order",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "post",
+              "star": true
+            },
+            {
+              "word": "send",
+              "star": false
+            },
+            {
+              "word": "mail",
+              "star": false
+            },
+            {
+              "word": "drop",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "dial",
+              "star": false
+            },
+            {
+              "word": "page",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "add",
+              "star": true
+            },
+            {
+              "word": "put",
+              "star": true
+            },
+            {
+              "word": "give",
+              "star": false
+            },
+            {
+              "word": "file",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "signature": "queue.push(job)",
+      "description": "push"
+    },
+    {
+      "key": "lease",
+      "title": "lease",
+      "was": "worker.lease(queue)",
+      "kind": "verb",
+      "gloss": {
+        "lead": "Take the next ready job from a queue and hold it for a fixed time.",
+        "items": [
+          "Returns a lease, or nothing if no job is ready.",
+          "The worker loop calls it; callers rarely call it by hand."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "pop",
+              "star": true
+            },
+            {
+              "word": "extract",
+              "star": false
+            },
+            {
+              "word": "select",
+              "star": false
+            },
+            {
+              "word": "draw",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "dequeue",
+              "star": false
+            },
+            {
+              "word": "acquire",
+              "star": false
+            },
+            {
+              "word": "fetch",
+              "star": false
+            },
+            {
+              "word": "poll",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "pick",
+              "star": false
+            },
+            {
+              "word": "grab",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "collect",
+              "star": false
+            },
+            {
+              "word": "sign",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "answer",
+              "star": false
+            },
+            {
+              "word": "connect",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "take",
+              "star": true
+            },
+            {
+              "word": "hold",
+              "star": true
+            },
+            {
+              "word": "borrow",
+              "star": false
+            },
+            {
+              "word": "rent",
+              "star": false
+            },
+            {
+              "word": "seize",
+              "star": false
+            },
+            {
+              "word": "get",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "signature": "worker.lease(queue)",
+      "description": "lease"
+    },
+    {
+      "key": "claim",
+      "title": "claim",
+      "was": "queue.claim(id)",
+      "kind": "verb",
+      "gloss": {
+        "lead": "Get a lease on one named job, skipping the order.",
+        "items": [
+          "For tools and tests: rerunning one job out of turn, or pulling one back from the graveyard.",
+          "Returns nothing if another lease already holds the job."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "index",
+              "star": false
+            },
+            {
+              "word": "choose",
+              "star": false
+            },
+            {
+              "word": "fix",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "pin",
+              "star": true
+            },
+            {
+              "word": "lock",
+              "star": false
+            },
+            {
+              "word": "reserve",
+              "star": false
+            },
+            {
+              "word": "bind",
+              "star": true
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "call",
+              "star": false
+            },
+            {
+              "word": "pull",
+              "star": false
+            },
+            {
+              "word": "snag",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "redeem",
+              "star": false
+            },
+            {
+              "word": "sign",
+              "star": false
+            },
+            {
+              "word": "retrieve",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "page",
+              "star": false
+            },
+            {
+              "word": "patch",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "take",
+              "star": true
+            },
+            {
+              "word": "seize",
+              "star": false
+            },
+            {
+              "word": "nab",
+              "star": false
+            },
+            {
+              "word": "grab",
+              "star": false
+            },
+            {
+              "word": "get",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "signature": "queue.claim(id)",
+      "description": "claim"
+    },
+    {
+      "key": "ack",
+      "title": "ack",
+      "was": "lease.ack()",
+      "kind": "verb",
+      "gloss": {
+        "lead": "Report that an attempt succeeded.",
+        "items": [
+          "The job leaves the queue and the lease ends.",
+          "Acking after the deadline returns an error, since the job may already be running elsewhere."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "resolve",
+              "star": false
+            },
+            {
+              "word": "commit",
+              "star": true
+            },
+            {
+              "word": "close",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "return",
+              "star": false
+            },
+            {
+              "word": "exit",
+              "star": false
+            },
+            {
+              "word": "release",
+              "star": false
+            },
+            {
+              "word": "finish",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "serve",
+              "star": false
+            },
+            {
+              "word": "clear",
+              "star": false
+            },
+            {
+              "word": "plate",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "sign",
+              "star": false
+            },
+            {
+              "word": "stamp",
+              "star": false
+            },
+            {
+              "word": "deliver",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "confirm",
+              "star": false
+            },
+            {
+              "word": "roger",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "done",
+              "star": true
+            },
+            {
+              "word": "complete",
+              "star": false
+            },
+            {
+              "word": "settle",
+              "star": true
+            },
+            {
+              "word": "check",
+              "star": false
+            },
+            {
+              "word": "tick",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "signature": "lease.ack()",
+      "description": "ack"
+    },
+    {
+      "key": "fail",
+      "title": "fail",
+      "was": "lease.fail(error)",
+      "kind": "verb",
+      "gloss": {
+        "lead": "Report that an attempt did not succeed.",
+        "items": [
+          "The error is recorded on the job.",
+          "If attempts remain, the job is ready again after delay(attempt); otherwise it goes to the graveyard."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "reject",
+              "star": true
+            },
+            {
+              "word": "diverge",
+              "star": false
+            },
+            {
+              "word": "abort",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "throw",
+              "star": true
+            },
+            {
+              "word": "raise",
+              "star": false
+            },
+            {
+              "word": "crash",
+              "star": false
+            },
+            {
+              "word": "panic",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "burn",
+              "star": false
+            },
+            {
+              "word": "spoil",
+              "star": false
+            },
+            {
+              "word": "drop",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "bounce",
+              "star": true
+            },
+            {
+              "word": "return",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "hang",
+              "star": false
+            },
+            {
+              "word": "busy",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "miss",
+              "star": false
+            },
+            {
+              "word": "flunk",
+              "star": false
+            },
+            {
+              "word": "balk",
+              "star": false
+            },
+            {
+              "word": "lose",
+              "star": false
+            },
+            {
+              "word": "quit",
+              "star": false
+            },
+            {
+              "word": "botch",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "signature": "lease.fail(error)",
+      "description": "fail"
+    },
+    {
+      "key": "delay",
+      "title": "delay",
+      "was": "delay(attempt)",
+      "kind": "operation",
+      "gloss": {
+        "lead": "The wait before a failed job is ready again, computed from the backoff and the attempt number.",
+        "items": [
+          "Called by tern inside fail, never by the caller.",
+          "Returns milliseconds; zero means ready at once."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "interval",
+              "star": false
+            },
+            {
+              "word": "gap",
+              "star": false
+            },
+            {
+              "word": "step",
+              "star": false
+            },
+            {
+              "word": "lag",
+              "star": true
+            },
+            {
+              "word": "offset",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "OS scheduling",
+          "words": [
+            {
+              "word": "sleep",
+              "star": true
+            },
+            {
+              "word": "timeout",
+              "star": false
+            },
+            {
+              "word": "yield",
+              "star": false
+            },
+            {
+              "word": "park",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "restaurant kitchen",
+          "words": [
+            {
+              "word": "rest",
+              "star": false
+            },
+            {
+              "word": "hold",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "postal",
+          "words": [
+            {
+              "word": "postpone",
+              "star": false
+            },
+            {
+              "word": "redate",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "telephony",
+          "words": [
+            {
+              "word": "ringback",
+              "star": false
+            },
+            {
+              "word": "redial",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "wait",
+              "star": true
+            },
+            {
+              "word": "defer",
+              "star": false
+            },
+            {
+              "word": "stall",
+              "star": false
+            },
+            {
+              "word": "pause",
+              "star": false
+            },
+            {
+              "word": "space",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "signature": "delay(attempt)",
+      "description": "delay"
+    }
+  ],
+  "sets": [
+    {
+      "role": "job",
+      "words": {
+        "math": "instance",
+        "OS scheduling": "task",
+        "restaurant kitchen": "ticket",
+        "postal": "parcel",
+        "plain": "item"
+      }
+    },
+    {
+      "role": "payload",
+      "words": {
+        "math": "argument",
+        "OS scheduling": "message",
+        "restaurant kitchen": "spec",
+        "postal": "contents",
+        "plain": "cargo"
+      }
+    },
+    {
+      "role": "queue",
+      "words": {
+        "math": "sequence",
+        "OS scheduling": "runqueue",
+        "restaurant kitchen": "rail",
+        "postal": "mailbox",
+        "plain": "backlog"
+      }
+    },
+    {
+      "role": "worker",
+      "words": {
+        "math": "server",
+        "OS scheduling": "thread",
+        "restaurant kitchen": "cook",
+        "postal": "carrier",
+        "plain": "hand"
+      }
+    },
+    {
+      "role": "lease",
+      "words": {
+        "math": "interval",
+        "OS scheduling": "grant",
+        "restaurant kitchen": null,
+        "postal": "custody",
+        "plain": "hold"
+      }
+    },
+    {
+      "role": "attempt",
+      "words": {
+        "math": "trial",
+        "OS scheduling": "run",
+        "restaurant kitchen": "firing",
+        "postal": "delivery",
+        "plain": "try"
+      }
+    },
+    {
+      "role": "backoff",
+      "words": {
+        "math": "schedule",
+        "OS scheduling": "cooldown",
+        "restaurant kitchen": "rest",
+        "postal": "holdover",
+        "plain": "wait"
+      }
+    },
+    {
+      "role": "graveyard",
+      "words": {
+        "math": "sink",
+        "OS scheduling": "quarantine",
+        "restaurant kitchen": "bin",
+        "postal": "morgue",
+        "plain": "dump"
+      }
+    }
+  ],
+  "defaults": {
+    "lease": "hold",
+    "v-lease": "take",
+    "graveyard": "morgue",
+    "backoff": "retry"
+  },
+  "written": [
+    "backoff"
+  ],
+  "relations": [
+    {
+      "formula": "job = id + payload",
+      "gloss": "what the caller hands over, and the name it is known by"
+    },
+    {
+      "formula": "queue = [ job₁ … jobₙ ] by ready time",
+      "gloss": "jobs waiting, earliest ready first"
+    },
+    {
+      "formula": "lease = job + worker + deadline",
+      "gloss": "one worker’s hold on one job, until a set time"
+    },
+    {
+      "formula": "attempt = lease + outcome",
+      "gloss": "one run of a job: acked, failed, or expired"
+    },
+    {
+      "formula": "ready time = now + delay(attempt)",
+      "gloss": "when a failed job may be leased@v again"
+    },
+    {
+      "formula": "graveyard = { job : attempts ≥ limit }",
+      "gloss": "jobs that ran out of attempts"
+    }
+  ],
+  "algebra": [
+    {
+      "key": "queue",
+      "body": "<p>A queue is a set of jobs totally ordered by (ready time, insertion order). A worker that leases@v from it gets the least element whose ready time has passed. Claiming ignores the order and takes the job with a given id, provided no lease holds it.</p>"
+    },
+    {
+      "key": "lease",
+      "body": "<p>Let <var>J</var> be the jobs, <var>W</var> the workers and <var>T</var> time. At time <var>t</var> the leases form a partial function</p>\n<p class=\"m\"><var>L<sub>t</sub></var> : <var>J</var> ⇀ <var>W</var> × <var>T</var>, &nbsp; <var>L<sub>t</sub></var>(<var>j</var>) = (<var>w</var>, <var>d</var>) ⇒ <var>t</var> &lt; <var>d</var></p>\n<p>It is a function and not a relation because a job has at most one lease at a time. A lease with <var>d</var> ≤ <var>t</var> leaves <var>L<sub>t</sub></var> and its job becomes ready. Acking removes the job from <var>J</var>; failing removes the lease and sets the job’s ready time to <var>t</var> + delay(<var>n</var>).</p>"
+    },
+    {
+      "key": "backoff",
+      "body": "<p>A backoff is a map <var>b</var> : ℕ → <var>T</var> from the attempt number to a wait, and delay(<var>n</var>) = <var>b</var>(<var>n</var>). tern ships two:</p>\n<p class=\"m\">fixed: <var>b</var>(<var>n</var>) = <var>c</var><br>\nexponential: <var>b</var>(<var>n</var>) = min(<var>c</var> · 2<sup><var>n</var></sup>, <var>cap</var>)</p>\n<p>Law: <var>b</var> is non-decreasing. Jitter multiplies each wait by a uniform draw from [0.5, 1], which breaks the law for a single job and keeps it on average.</p>"
+    }
+  ],
+  "prose": {
+    "why": {
+      "title": "Why job",
+      "body": "<p>Every background-work library a reader of tern has used calls the unit a job. The word is short, nobody mistakes it for a verb, and it names the work rather than the machinery: a job is what gets pushed, what a lease holds, and what lands in the graveyard.</p>\n<p>It is loose in one place. A job is the whole life of the work, from the moment it is pushed to the moment it is acked, and each run of it is an attempt. Code that says job for both ends up asking whether a job has run when it means whether this attempt has.</p>"
+    },
+    "relations": {
+      "title": "The roles, as relations",
+      "body": "<p>How the parts stand to each other, one line each. Read <b>=</b> as \"is made of\" or \"is computed from\".</p>\n\n<?relations?>\n\n<p>The lease line carries the design: a worker never owns a job, it only holds one until a deadline, so a worker that dies just lets its lease run out. The last two lines are the retry loop: the delay decides when a job runs again, and the attempt limit decides when it goes to the graveyard instead.</p>"
+    },
+    "algebraIntro": {
+      "title": "The roles, as algebra",
+      "body": "<p>The same relations with their sets made explicit. The queue is an ordered set, the leases are a timed partial function, and the backoff is a sequence; nothing here is harder than that.</p>\n\n<?algebra?>"
+    },
+    "sets": {
+      "title": "Five consistent sets",
+      "body": "<p>Each field gives a whole vocabulary. The OS column is the most exact and the least friendly: <em>task</em>, <em>runqueue</em>, <em>thread</em> and <em>grant</em> are all right and all read like kernel source. The kitchen column is the most vivid and runs out at the lease, where a cook’s rail has no word for a timed hold. The postal column already owns a word for the graveyard, since the dead letter office was also called the morgue. Any one column reads as a system; mixing columns reads as arbitrary unless the seam is on purpose.</p>"
+    },
+    "terms": {
+      "title": "Terms",
+      "body": "<p>The nouns, each as a caller of tern sees it. The gloss says what the thing is; the twenty words under it are what other trades call the same thing.</p>"
+    },
+    "verbs": {
+      "title": "Verbs",
+      "body": "<p>The methods a caller types. The API line at the top changes as picks change, and one-syllable words are starred where they carry the meaning, since these get said as often as typed. Several of them have an everyday sense too, so some uses in the prose are kept as plain English.</p>"
+    },
+    "operations": {
+      "title": "Operations",
+      "body": "<p>One operation, which tern performs rather than the caller: the wait before a failed job is ready again. It is where the backoff is applied, so its name and the backoff’s name should read well side by side.</p>"
+    },
+    "lease": {
+      "title": "On lease as noun and verb",
+      "body": "<p>tern uses one word for the method and for what it returns: a worker leases@v a job from a queue and gets back a lease. That reads well in the API line and badly in prose, where \"the worker leased@v the lease\" is a sentence nobody wants to write. Picking a different word for one side is the cheapest fix; the defaults pick <em>take</em> for the verb and <em>hold</em> for the noun.</p>\n<p>Keeping one word for both is also defensible, since the noun is simply the verb’s result, as a loan is what you get by borrowing. If the pair stays, every verb use in tern’s docs has to be written with the same care this page takes.</p>"
+    },
+    "recommendation": {
+      "title": "What I would take",
+      "body": "<div class=\"callout\">\n  <div class=\"eyebrow\">recommendation</div>\n  <p>Plain where the caller works, and a new word only where the old one trips. <code>job</code>, <code>queue</code>, <code>worker</code> and <code>payload</code> stay, because every reader already knows them. The lease splits into <code>hold</code> for the noun and <code>take</code> for the verb, so the method and its result stop sharing a word. <code>morgue</code> for the graveyard, since the post office used it for the same \\job. And <code>retry</code> for the backoff, a word not among the twenty, because callers will look for the setting under that name. The page opens on this set.</p>\n</div>\n<p>In one sentence: a worker leases@v a job, acks or fails it, and a failed job waits out its delay or goes to the graveyard.</p>"
+    }
+  }
+}
