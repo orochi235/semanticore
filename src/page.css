@@ -71,6 +71,7 @@ body {
 }
 
 h1, h2, h3, nav, .eyebrow, th, .status, .term-head, .field, button { font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; }
+h1, h2, h3, nav.toc ol { font-family: Literata, Georgia, 'Times New Roman', serif; }
 h1 { font-size: 2.4rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.05; margin: 0 0 8px; text-wrap: balance; }
 h2 { font-size: 1.35rem; font-weight: 600; margin: 56px 0 12px; padding-top: 16px; border-top: 1px solid var(--rule); text-wrap: balance; }
 h3 { font-size: 1.05rem; font-weight: 600; margin: 28px 0 8px; }
@@ -132,7 +133,8 @@ li > b, p > b { font-weight: 500; }
   padding: 6px 9px; cursor: pointer;
 }
 .w:hover { border-color: var(--accent); }
-.w.star::after { content: ' ★'; color: var(--accent); font-size: 0.8em; }
+.w.star::after { content: ' ☆'; color: var(--accent); font-size: 0.8em; }
+.w.mystar::after { content: ' ★'; color: var(--accent); font-size: 0.8em; }
 .w.keep { border-style: dashed; background: var(--ground); }
 .w.picked { background: var(--pick); color: var(--pick-ink); border-color: var(--pick); }
 .w.picked.chosen { box-shadow: inset 0 0 0 2px var(--paper); }
@@ -142,7 +144,7 @@ li > b, p > b { font-weight: 500; }
 .r.sub.default { text-decoration-color: var(--accent); }
 .vb.sub.default { text-decoration-color: var(--verb); }
 nav.toc .r.sub.default, nav.toc .vb.sub.default { text-decoration: none; }
-.w.picked.star::after { color: var(--pick-ink); }
+.w.picked.star::after, .w.picked.mystar::after { color: var(--pick-ink); }
 .legend { font-size: 0.86rem; color: var(--muted); margin: 0 0 20px; font-family: 'Instrument Sans', sans-serif; }
 .legend .star { color: var(--accent); }
 .clear { font-size: 0.8rem; background: none; border: 1px solid var(--rule); color: var(--muted); border-radius: 3px; padding: 4px 9px; cursor: pointer; }
@@ -179,10 +181,10 @@ td.fixedcell { font-weight: 500; color: var(--muted); }
 #ops { margin-top: 36px; }
 .api code { margin-right: 2px; }
 .vb.sub { color: var(--verb-ink); border: 1px solid var(--verb); border-radius: 3px; padding: 0 0.22em; }
-.term.verb .w.star::after { color: var(--verb); }
+.term.verb .w.star::after, .term.verb .w.mystar::after { color: var(--verb); }
 .term.verb .w:hover, .term.verb .wi:focus { border-color: var(--verb); }
 .term.verb .w.picked, .term.verb .wi.picked { background: var(--verb); color: var(--verb-pick-ink); border-color: var(--verb); }
-.term.verb .w.picked.star::after, .term.verb .wi.picked::placeholder { color: var(--verb-pick-ink); }
+.term.verb .w.picked.star::after, .term.verb .w.picked.mystar::after, .term.verb .wi.picked::placeholder { color: var(--verb-pick-ink); }
 .term.verb:target .term-head h3 { text-decoration-color: var(--verb); }
 #verbs { border-top-color: var(--verb); }
 
@@ -270,7 +272,7 @@ nav.toc .r.informal, nav.toc .vb.informal { text-decoration: none; }
 /* crossed off */
 .w.struck, .vocab td.struck { opacity: 0.4; text-decoration: line-through; text-decoration-thickness: 1.5px; }
 .w.struck { cursor: default; }
-.w.struck.star::after { text-decoration: none; }
+.w.struck.star::after, .w.struck.mystar::after { text-decoration: none; }
 
 /* important: a role the design rests on */
 .term.important .term-head h3, #mine tr.important td.role { font-weight: 600; }
@@ -293,8 +295,8 @@ nav.toc li.conflict > a::after { content: ' ⚠'; color: var(--warn); font-size:
 .sc-usage .sc-usage-total th, .sc-usage .sc-usage-total td { border-top: 1px solid var(--rule); padding-top: 3px; font-weight: 500; }
 
 /* part of speech */
-.sc-pos { font-family: 'Instrument Sans', sans-serif; font-size: 0.74rem; color: var(--muted); background: none; border: 1px dashed var(--rule); border-radius: 3px; padding: 2px 7px; cursor: pointer; }
-.sc-pos:hover { border-color: var(--ink); color: var(--ink); }
+.term-head .sc-pos { font-family: Literata, Georgia, serif; font-size: 0.8rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 1px 7px; cursor: pointer; }
+.term-head .sc-pos:hover { border-color: var(--ink); }
 .sc-pos[aria-pressed="true"] { font-style: italic; }
 
 /* notes beside the word bank */
@@ -303,3 +305,26 @@ nav.toc li.conflict > a::after { content: ' ⚠'; color: var(--warn); font-size:
 .sc-notes { font-family: Literata, Georgia, serif; font-size: 0.86rem; line-height: 1.45; color: var(--ink); background: var(--ground); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; resize: vertical; min-height: 5.5em; width: 100%; box-sizing: border-box; }
 .sc-notes:focus { outline: none; border-color: var(--accent); }
 .term.verb .sc-notes:focus { border-color: var(--verb); }
+
+/* an informal word is never set bold, even in a heading */
+.term.informal .term-head h3, h1 .r.informal, h2 .r.informal, h3 .r.informal, h3 .vb.informal, h2 .vb.informal { font-weight: 400; }
+
+/* a confirmed informal pick takes the sidebar's own color, not the accent */
+nav.toc .r.sub.informal:not(.default), nav.toc .vb.sub.informal:not(.default) { color: inherit; }
+
+/* a filled write-in, once left, shrinks to look like the button it stands in for */
+.term .wi { box-sizing: border-box; height: calc(1em + 14px); width: 8.5rem; min-width: 0; transition: width 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), padding 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease; }
+.term .wi.compact { width: var(--wi-fit); padding: 6px 9px; cursor: pointer; }
+.term .wi.compact.picked { box-shadow: inset 0 0 0 2px var(--paper); }
+@media (prefers-reduced-motion: reduce) { .term .wi { transition: none; } }
+
+/* add concept */
+.sc-add-open { display: none; }
+.sc-served .sc-add-open { display: inline-block; margin: 20px 0 0 1.2em; }
+.sc-add { border: 1px solid var(--rule); border-radius: 6px; background: var(--ground); color: var(--ink); padding: 18px; width: min(440px, calc(100vw - 48px)); box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25); }
+.sc-add::backdrop { background: rgba(0, 0, 0, 0.35); }
+.sc-add label { display: block; font-family: Literata, Georgia, serif; font-size: 0.95rem; line-height: 1.45; }
+.sc-add textarea { display: block; box-sizing: border-box; width: 100%; margin-top: 10px; font: inherit; color: var(--ink); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 3px; padding: 8px 10px; resize: vertical; }
+.sc-add textarea:focus { outline: none; border-color: var(--accent); }
+.sc-add-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.sc-add .sc-add-submit { border-color: var(--accent); color: var(--accent-ink); }

@@ -140,6 +140,133 @@
       ]
     },
     {
+      "key": "term",
+      "title": "term",
+      "was": "term",
+      "kind": "noun",
+      "pos": "noun",
+      "description": "a word chosen for a concept",
+      "gloss": {
+        "lead": "A word that fills a concept. The concept is the slot; the term is what goes in it.",
+        "items": [
+          "One concept can hold many terms over a naming job, one at a time.",
+          "The twenty candidates are terms on offer; the pick is the term in force now."
+        ]
+      },
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "symbol",
+              "star": true
+            },
+            {
+              "word": "name",
+              "star": false
+            },
+            {
+              "word": "label",
+              "star": false
+            },
+            {
+              "word": "constant",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "linguistics",
+          "words": [
+            {
+              "word": "lexeme",
+              "star": true
+            },
+            {
+              "word": "signifier",
+              "star": false
+            },
+            {
+              "word": "word",
+              "star": false
+            },
+            {
+              "word": "expression",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "elections",
+          "words": [
+            {
+              "word": "winner",
+              "star": false
+            },
+            {
+              "word": "officeholder",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "lexicography",
+          "words": [
+            {
+              "word": "headword",
+              "star": true
+            },
+            {
+              "word": "lemma",
+              "star": false
+            },
+            {
+              "word": "entry",
+              "star": false
+            },
+            {
+              "word": "vocable",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "identifier",
+              "star": true
+            },
+            {
+              "word": "token",
+              "star": false
+            },
+            {
+              "word": "keyword",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "handle",
+              "star": false
+            },
+            {
+              "word": "tag",
+              "star": false
+            },
+            {
+              "word": "moniker",
+              "star": false
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "gloss",
       "title": "Gloss",
       "was": "gloss",
@@ -646,7 +773,7 @@
       "gloss": {
         "lead": "The word a role has today, from the design doc or the code.",
         "items": [
-          "Shown on its own keep row, never among the twenty candidates.",
+          "Shown on its own row at the top of the word bank, never among the twenty candidates.",
           "The one readers call “default”, which is why the page never says that word bare.",
           "For a role that never had a name, it is a dash."
         ]
@@ -749,11 +876,11 @@
           "field": "plain",
           "words": [
             {
-              "word": "present",
-              "star": false
+              "word": "provisional",
+              "star": true
             },
             {
-              "word": "old",
+              "word": "suggested",
               "star": false
             },
             {
@@ -1634,17 +1761,130 @@
     },
     {
       "key": "job",
-      "title": "Job",
+      "title": "job",
       "was": "job",
-      "kind": "fixed",
+      "kind": "noun",
       "description": "the data file",
       "gloss": {
-        "lead": "One JSON file describing a naming task: roles, candidates, sets and prose.",
+        "lead": "One naming task, and the JSON file that describes it: its concepts, candidates, sets and prose.",
         "items": [
           "The only input to build; the page is generated from it and nothing else.",
-          "Fixed: a job file is what a user writes, and the word is short, plain and already on the command line."
+          "The word is on the command line today, so a rename reaches the CLI and the README."
         ]
-      }
+      },
+      "pos": "noun",
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "problem",
+              "star": true
+            },
+            {
+              "word": "instance",
+              "star": false
+            },
+            {
+              "word": "system",
+              "star": false
+            },
+            {
+              "word": "domain",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "linguistics",
+          "words": [
+            {
+              "word": "corpus",
+              "star": true
+            },
+            {
+              "word": "text",
+              "star": false
+            },
+            {
+              "word": "lexicon",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "elections",
+          "words": [
+            {
+              "word": "election",
+              "star": false
+            },
+            {
+              "word": "ballot",
+              "star": false
+            },
+            {
+              "word": "race",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "lexicography",
+          "words": [
+            {
+              "word": "glossary",
+              "star": true
+            },
+            {
+              "word": "dictionary",
+              "star": false
+            },
+            {
+              "word": "edition",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "project",
+              "star": true
+            },
+            {
+              "word": "workspace",
+              "star": false
+            },
+            {
+              "word": "repo",
+              "star": false
+            },
+            {
+              "word": "manifest",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "plain",
+          "words": [
+            {
+              "word": "sheet",
+              "star": false
+            },
+            {
+              "word": "brief",
+              "star": false
+            },
+            {
+              "word": "session",
+              "star": false
+            }
+          ]
+        }
+      ]
     },
     {
       "key": "set",
@@ -1786,8 +2026,8 @@
           "field": "linguistics",
           "words": [
             {
-              "word": "term",
-              "star": true
+              "word": "form",
+              "star": false
             },
             {
               "word": "signifier",
@@ -2758,6 +2998,15 @@
       }
     },
     {
+      "role": "term",
+      "words": {
+        "math": "symbol",
+        "linguistics": "lexeme",
+        "elections": "officeholder",
+        "lexicography": "headword"
+      }
+    },
+    {
       "role": "gloss",
       "words": {
         "math": "definition",
@@ -2866,6 +3115,15 @@
       }
     },
     {
+      "role": "job",
+      "words": {
+        "math": "problem",
+        "linguistics": "corpus",
+        "elections": "election",
+        "lexicography": "glossary"
+      }
+    },
+    {
       "role": "set",
       "words": {
         "math": "basis",
@@ -2878,7 +3136,7 @@
       "role": "pick",
       "words": {
         "math": "value",
-        "linguistics": "term",
+        "linguistics": "lexeme",
         "elections": "vote",
         "lexicography": "headword"
       }
@@ -2889,7 +3147,9 @@
     "set": "slate",
     "field": "register",
     "pick": "headword",
-    "v-star": "flag"
+    "v-star": "flag",
+    "job": "project",
+    "incumbent": "provisional"
   },
   "relations": [
     {

@@ -33,19 +33,27 @@ export function serve(jobPath, { port, model, configDir }) {
     });
   }
 
-  function rebuild() {
+  function roleKeys() {
+    try {
+      const j = JSON.parse(readFileSync(jobPath, 'utf8'));
+      return [...j.roles.map((r) => r.key), ...(j.verbs || []).map((v) => `v-${v.key}`)];
+    } catch { return []; }
+  }
+  function rebuild(focus) {
     let job;
     try { job = JSON.parse(readFileSync(jobPath, 'utf8')); } catch (e) { return fail([`${basename(jobPath)}: ${e.message}`]); }
     const { errors } = validate(job);
     if (errors.length) return fail(errors);
     page = render(job, { served: true });
     lastErrors = [];
-    broadcast('rebuilt', {});
+    broadcast('rebuilt', focus ? { focus } : {});
     console.log(`${new Date().toLocaleTimeString()} rebuilt ${basename(jobPath)}`);
     return [];
   }
   function fail(errors) {
     lastErrors = errors;
+    chat.messages.push({ who: 'error', text: `The job no longer builds:\n${errors.join('\n')}` });
+    saveChat();
     broadcast('invalid', { errors });
     console.error(errors.join('\n'));
     return errors;
@@ -112,6 +120,8 @@ Be brief: a few sentences, US English, no headings.`;
         lines.push(`${k}: ${[still.length && `still listed: ${still.join(', ')}`, gone.length && `already removed: ${gone.join(', ')}`].filter(Boolean).join('; ')}`);
       }
     }
+    const liked = Object.entries(state.starred || {}).filter(([, ws]) => Object.keys(ws).length);
+    if (liked.length) lines.push('', 'Starred by the reader (words they like; learn from these as you learn from rejections):', ...liked.map(([k, ws]) => `${k}: ${Object.keys(ws).join(', ')}`));
     const noted = Object.entries(state.notes || {}).filter(([, t]) => t.trim());
     if (noted.length) lines.push('', "Reader's notes (take them as instructions and context for that role):", ...noted.map(([k, t]) => `${k}: ${t.trim()}`));
     if (job) {
@@ -259,9 +269,13 @@ Be brief: a few sentences, US English, no headings.`;
       if (chat.busy) return json(409, { error: 'busy' });
       res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' });
       res.flushHeaders();
-      const changed = await converse(message, state, (ev) => res.write(JSON.stringify(ev) + '\n'));
+      const keysBefore = new Set(roleKeys());
+      const changed = await converse(message, state, (ev) => {
+        if (ev.type === 'error') { chat.messages.push({ who: 'error', text: ev.text }); saveChat(); }
+        res.write(JSON.stringify(ev) + '\n');
+      });
       res.end(JSON.stringify({ type: 'done' }) + '\n');
-      if (changed) rebuild();
+      if (changed) rebuild(roleKeys().find((k) => !keysBefore.has(k)));
       return;
     }
     res.writeHead(404);

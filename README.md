@@ -199,7 +199,7 @@ read and write is in try/catch, and the page renders correctly with storage unav
 
 Two accent tokens with ink and pick-ink variants each: amber for nouns, lime for verbs. Ground,
 ink, muted, rule and code colors are warm neutrals biased toward the amber. Type: a grotesque for
-headings, labels and nav; a serif for body; a mono for code. The blits sheet uses Instrument Sans,
+labels, buttons and small caps; a serif for body, headings and the nav; a mono for code. The blits sheet uses Instrument Sans,
 Literata and JetBrains Mono.
 
 ## Data
@@ -300,11 +300,14 @@ CSS and script inside, so it can be committed into the consuming repo and opened
   heading, the picks table and the prose. The job can list them (`important: string[]`, pick keys);
   otherwise the generator suggests the top quarter of roles by how often the job's own prose
   mentions them. The reader's ticks replace the suggestion once stored.
-- **Crossed off.** Shift-click a candidate to cross it off (dimmed, struck through, ignores plain
-  clicks; crossing off the current pick unpicks it); shift-click again to restore. Rejections are
+- **Stars.** The job's stars are hollow (☆). Point at a word and press f to give it the reader's own
+  filled star (★), f again to remove it. Reader stars are undoable, in snapshots, and sent to the chat agent
+  as words the reader likes.
+- **Crossed off.** Point at a candidate and press x (dimmed, struck through, ignores plain
+  clicks; crossing off the current pick unpicks it); x again restores it. Rejections are
   kept after the word leaves the list. When served, every chat turn carries them: the agent names
   what they have in common, replaces the ones still listed with candidates that follow the
-  lesson, and never adds a rejected word back. A **refresh N** button beside **ask** runs that replacement for every crossed-off word at once.
+  lesson, and never adds a rejected word back. An **update** button beside **ask** sends one message that replaces every crossed-off word, then reviews the picks, notes, important roles, parts of speech and conflicts and suggests changes, adding words to lists where they belong.
 - **Conflicts.** Two roles of one kind (noun and noun, verb and verb) reading as the same word, by
   pick or incumbent, get a ⚠ in the sidebar with a tooltip naming the other role, and a "same word
   as …" note in the heading row. A noun and a verb may share a word. The chat agent sees them.
@@ -342,6 +345,12 @@ runs `claude -p` in the job's directory:
 - The transcript, session id and token counts persist in `<job>.chat.json` beside the job; **new**
   clears all three. Token counts (runs, fresh input, cache write, cache read, output) come from
   each run's result event and show under the sidebar while served.
+- **add concept**, at the foot of the sidebar, opens a dialog for a description; the agent adds a
+  complete role (key, gloss, part of speech, twenty candidates, a sets row) and the page scrolls to
+  it after the rebuild.
+- Anything that goes wrong (the job failing to build, a chat run erroring, a script error on the
+  page) lands in the chat as an error, which opens the panel, with a button that hands the error to
+  the agent. Build and run errors persist with the transcript.
 - If the agent's edit leaves the job invalid, the server sends it the errors and asks for a fix, up
   to twice, and rebuilds once the turn ends.
 
@@ -435,6 +444,10 @@ From the feature list of 2026-09-16, what is not built yet:
   load-bearing words, verbs from public methods, a first pass at candidates.
 - **Automatic term classes.** Kinds exist (noun, fixed, verb, operation); nothing yet suggests
   which kind a role is from how the prose and code use it.
+- **Part-of-speech bleed.** One word serves as more than one part of speech, and the ambiguity
+  runs further than adjective/noun. In "Accepting a recommended word makes it assigned first",
+  *assigned* reads as an adjective (a state) and as a verb (an action), and the sentence can't
+  say which. The kinds need a way to catch and rule on this.
 - **Semantic web diagrams** of how roles relate, drawn from the relations.
 - **Iterating on source fields**: asking the agent for a whole new field's column across every role,
   and tracking which fields have been tried.

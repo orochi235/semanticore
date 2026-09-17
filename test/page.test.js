@@ -166,12 +166,13 @@ test('an informal role shows italic with a dashed underline and no box, and undo
   assert.deepEqual(errors, []);
 });
 
-test('shift-click crosses a word off, blocks picking it, and undoes', { skip }, async () => {
+test('x over a word crosses it off, blocks picking it, and undoes', { skip }, async () => {
   const { page, errors } = await open(build('queue-strike', load('../examples/queue.json')));
   const word = page.locator('#t-worker .rows .w:not(.keep)').first();
   const text = (await word.textContent()).trim();
   await word.click();
-  await word.click({ modifiers: ['Shift'] });
+  await word.hover();
+  await page.keyboard.press('x');
   assert.ok(await word.evaluate((b) => b.classList.contains('struck') && getComputedStyle(b).textDecorationLine.includes('line-through')));
   const row = page.locator('#mine td.mine[data-for="worker"]');
   assert.equal(await row.textContent(), '', 'crossing off the pick unpicks it');
@@ -287,5 +288,122 @@ test('a written word already on the list clears the box and picks the button', {
   await page.fill('#write-worker', 'zzyzx');
   await page.press('#write-worker', 'Enter');
   assert.equal(await page.locator('#write-worker').inputValue(), 'zzyzx');
+  assert.deepEqual(errors, []);
+});
+
+test('"was" hides while the current word is the incumbent', { skip }, async () => {
+  const { page, errors } = await open(build('queue-was', load('../examples/queue.json')));
+  const now = page.locator('#t-worker .term-head .now');
+  await page.locator('#t-worker .w.keep').click();
+  assert.equal(await now.isVisible(), false);
+  await page.locator('#t-worker .rows .w:not(.keep)').first().click();
+  assert.equal(await now.isVisible(), true);
+  assert.equal(await page.locator('#t-v-push .term-head .now').isVisible(), false);
+  assert.deepEqual(errors, []);
+});
+
+test('informal and important exclude each other', { skip }, async () => {
+  const { page, errors } = await open(build('queue-exclusive', load('../examples/queue.json')));
+  const inf = page.locator('#t-worker .sc-informal input');
+  const imp = page.locator('#t-worker .sc-important input');
+  await imp.check();
+  await inf.check();
+  assert.deepEqual([await inf.isChecked(), await imp.isChecked()], [true, false]);
+  await imp.check();
+  assert.deepEqual([await inf.isChecked(), await imp.isChecked()], [false, true]);
+  await page.click('#undo');
+  assert.deepEqual([await inf.isChecked(), await imp.isChecked()], [true, false]);
+  assert.deepEqual(errors, []);
+});
+
+test('an informal heading is not bold', { skip }, async () => {
+  const { page, errors } = await open(build('queue-informal-weight', load('../examples/queue.json')));
+  const h3 = page.locator('#t-worker .term-head h3');
+  assert.equal(await h3.evaluate((e) => getComputedStyle(e).fontWeight), '600');
+  await page.locator('#t-worker .sc-informal input').check();
+  assert.equal(await h3.evaluate((e) => getComputedStyle(e).fontWeight), '400');
+  assert.deepEqual(errors, []);
+});
+
+test('a confirmed informal pick is neutral in the sidebar', { skip }, async () => {
+  const { page, errors } = await open(build('queue-informal-nav', load('../examples/queue.json')));
+  await page.locator('#t-worker .rows .w:not(.keep)').first().click();
+  await page.locator('#t-worker .sc-informal input').check();
+  const colors = await page.evaluate(() => {
+    const a = document.querySelector('nav.toc a[href="#t-worker"]');
+    return [getComputedStyle(a.querySelector('.r')).color, getComputedStyle(a).color];
+  });
+  assert.equal(colors[0], colors[1]);
+  assert.deepEqual(errors, []);
+});
+
+test('the incumbent row is labeled with the incumbent role’s word', { skip }, async () => {
+  const q = await open(build('queue-incumbent-label', load('../examples/queue.json')));
+  assert.equal(await q.page.locator('#t-worker .field [data-ui="incumbent"]').textContent(), 'provisional');
+  const sc = await open(build('semanticore-incumbent-label', load('../examples/semanticore.json')));
+  const label = sc.page.locator('#t-role .field [data-ui="incumbent"]');
+  assert.equal(await label.textContent(), 'provisional');
+  await sc.page.locator('#t-incumbent .rows .w', { hasText: /^suggested$/ }).click();
+  assert.equal(await label.textContent(), 'suggested');
+  assert.deepEqual([...q.errors, ...sc.errors], []);
+});
+
+test('f over a word stars it with a filled star; the job’s stars are hollow', { skip }, async () => {
+  const { page, errors } = await open(build('queue-stars', load('../examples/queue.json')));
+  const plain = page.locator('#t-worker .rows .w:not(.keep):not(.star)').first();
+  const jobStar = page.locator('#t-worker .rows .w.star').first();
+  const after = (loc) => loc.evaluate((b) => getComputedStyle(b, '::after').content);
+  assert.equal(await after(jobStar), '" ☆"');
+  const row = page.locator('#mine td.mine[data-for="worker"]');
+  const before = await row.textContent();
+  await plain.hover();
+  await page.keyboard.press('f');
+  assert.equal(await after(plain), '" ★"');
+  assert.equal(await row.textContent(), before, 'starring does not pick');
+  await jobStar.hover();
+  await page.keyboard.press('f');
+  assert.equal(await after(jobStar), '" ★"');
+  await page.click('#undo');
+  assert.equal(await after(jobStar), '" ☆"');
+  assert.deepEqual(errors, []);
+});
+
+test('update files informal roles in their own sidebar section, sorted, above notes', { skip }, async () => {
+  const { page, errors } = await open(build('history-filed', load('../examples/history.json')));
+  for (const t of ['history', 'batch', 'cursor']) await page.locator(`#t-${t} .sc-informal input`).check();
+  const order = () => page.evaluate(() => [...document.querySelectorAll('nav.toc ol > li')].filter((li) => !li.hidden).map((li) => li.textContent.trim()));
+  const before = await order();
+  assert.ok(!before.includes('informal'), 'ticking alone does not move anything');
+  await page.evaluate(() => document.querySelector('.sc-learn').click());
+  const after = await order();
+  const at = after.indexOf('informal');
+  const words = after.slice(at + 1, at + 4);
+  assert.deepEqual(words, [...words].sort());
+  assert.equal(after[at + 4], 'Notes');
+  const body = await page.evaluate(() => [...document.querySelectorAll('main > h2, main > section.term')].map((e) => e.id));
+  const h = body.indexOf('informal');
+  assert.deepEqual(body.slice(h + 1, h + 4).map((id) => id.slice(2)).sort(), ['batch', 'cursor', 'history']);
+  const bodyWords = await page.evaluate((ids) => ids.map((id) => document.querySelector(`#${id} h3`).textContent.trim()), body.slice(h + 1, h + 4));
+  assert.deepEqual(bodyWords, words, 'the page and the sidebar list them in the same order');
+  await page.reload();
+  assert.deepEqual(await order(), after, 'the filing survives a reload');
+  assert.deepEqual(errors, []);
+});
+
+test('a filled write-in shrinks to a button when left and grows back on focus', { skip }, async () => {
+  const { page, errors } = await open(build('queue-writein-fit', load('../examples/queue.json')));
+  const wi = page.locator('#write-worker');
+  const width = () => wi.evaluate((e) => e.getBoundingClientRect().width);
+  await wi.fill('pal');
+  const typing = await width();
+  await wi.press('Enter');
+  await page.waitForTimeout(400);
+  assert.ok(await wi.evaluate((e) => e.classList.contains('compact')));
+  assert.ok((await width()) < typing, 'narrower once left');
+  const button = await page.locator('#t-worker .rows .w:not(.keep)').first().evaluate((b) => b.getBoundingClientRect().height);
+  assert.ok(Math.abs((await wi.evaluate((e) => e.getBoundingClientRect().height)) - button) <= 1, 'as tall as a button');
+  await wi.focus();
+  await page.waitForTimeout(900);
+  assert.ok(Math.abs((await width()) - typing) <= 1, 'back to typing width');
   assert.deepEqual(errors, []);
 });

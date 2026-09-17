@@ -7,7 +7,7 @@ import { applyMarks } from './marks.js';
 const here = new URL('.', import.meta.url);
 const CSS = readFileSync(new URL('page.css', here), 'utf8');
 const JS = readFileSync(new URL('page.js', here), 'utf8');
-const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=JetBrains+Mono:wght@400;500&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500;1,7..72,600&family=JetBrains+Mono:wght@400;500&display=swap';
 const STANDARD_PROSE = ['why', 'relations', 'algebraIntro', 'sets', 'terms', 'verbs', 'operations', 'recommendation'];
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
@@ -47,8 +47,9 @@ export function render(job, { served = false } = {}) {
     nav.push(`    <li class="grp">${S.operations}</li>`);
     for (const v of ix.ops) navItem(`t-v-${v.key}`, vbSpan(v));
   }
+  nav.push(`    <li class="grp sc-informal-grp" hidden><span data-ui="informal">${S.informal}</span></li>`);
   if (notes.length || prose.recommendation) {
-    nav.push(`    <li class="grp">${S.notes}</li>`);
+    nav.push(`    <li class="grp grp-notes">${S.notes}</li>`);
     for (const [k, v] of notes) navItem(slug(k), esc(text(v.title)));
     if (prose.recommendation) navItem('take', esc(text(prose.recommendation.title)));
   }
@@ -94,7 +95,7 @@ ${rows.join('\n')}
     ...ix.verbs.map((v) => `  <tr><td class="mine" data-for="v-${v.key}"></td><td class="role">${vbSpan(v)}</td><td class="now">${esc(v.key)}</td></tr>`),
   ];
   push(`\n<h2 id="pick">${S.yourSet}</h2>
-<p class="legend">Click a word under any term to pick it, write one in, or click the dashed incumbent to keep it. A word you chose, the incumbent included, has a white border inside its edge and is boxed wherever it appears. A word the page recommended has neither: it carries a dashed underline until you click it. <span class="star">★</span> marks the ones worth defending. <b>Enshrine</b> a role to lock its pick in: its words stop responding, and reset and clear leave it alone. Tick <i>important</i> for a role the design rests on; the page suggests the ones its prose mentions most. Tick <i>informal</i> for a word you would use without a formal definition; it shows in italic with a dashed underline. Shift-click a word to cross it off; shift-click again to restore it. The page opens on the recommended set and remembers your picks in this browser. <button class="clear" id="reset" type="button">${S.reset}</button> <button class="clear" id="clear" type="button">${S.clear}</button></p>
+<p class="legend">Click a word to pick it, write one in, or click the dashed incumbent to keep it. A word you chose, the incumbent included, has a white border inside its edge and is boxed wherever it appears. A word the page recommended has neither: it carries a dashed underline until you click it. <span class="star">☆</span> marks the words the job suggests defending; point at a word and press f to give it your own <span class="star">★</span>. <b>Enshrine</b> a role to lock its pick in: its words stop responding, and reset and clear leave it alone. Tick <i>important</i> for a role the design rests on; the page suggests the ones its prose mentions most. Tick <i>informal</i> for a word you would use without a formal definition; it shows in italic with a dashed underline. Point at a word and press x to cross it off; press x again to restore it. The page opens on the recommended set and remembers your picks in this browser. <button class="clear" id="reset" type="button">${S.reset}</button> <button class="clear" id="clear" type="button">${S.clear}</button></p>
 <div class="tbl"><table id="mine">
   <tr><th>${S.yours}</th><th>${S.role}</th><th>${S.was}</th></tr>
 ${mineRows.join('\n')}
@@ -117,21 +118,21 @@ ${mineRows.join('\n')}
     const informal = `<label class="sc-flag sc-informal" title="${S.informalHint}"><input type="checkbox"><span data-ui="informal">${S.informal}</span></label><label class="sc-flag sc-important" title="${S.importantHint}"><input type="checkbox"><span data-ui="important">${S.important}</span></label>`;
     if (r.kind === 'fixed') {
       return `<section class="${cls}" id="t-${key}" data-term="${key}">
-  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span><span class="status">${S.fixed}</span>${posToggle}${informal}${ask}<span class="sc-conflict" hidden></span></div>
+  <div class="term-head"><h3>${title}</h3><span class="now" data-was="${esc((verb ? r.key : r.was).toLowerCase())}">${S.was} <code>${esc(was)}</code></span><span class="status">${S.fixed}</span>${posToggle}${informal}${ask}<span class="sc-conflict" hidden></span></div>
   ${gloss}
 </section>`;
     }
     const rows = r.groups.map((g) => `    <div class="field">${esc(g.field)}</div><div class="words">${g.words.map((w) => `<button class="w${w.star ? ' star' : ''}">${esc(w.word)}</button>`).join('')}</div>`);
     return `<section class="${cls}" id="t-${key}" data-term="${key}">
-  <div class="term-head"><h3>${title}</h3><span class="now">${S.was} <code>${esc(was)}</code></span><button class="sc-lock" type="button" aria-pressed="false">${S.enshrine}</button>${posToggle}${informal}${ask}<span class="sc-conflict" hidden></span></div>
+  <div class="term-head"><h3>${title}</h3><span class="now" data-was="${esc((verb ? r.key : r.was).toLowerCase())}">${S.was} <code>${esc(was)}</code></span>${posToggle}<button class="sc-lock" type="button" aria-pressed="false">${S.enshrine}</button>${informal}${ask}<span class="sc-conflict" hidden></span></div>
   ${gloss}
   <div class="bank">
   <div class="rows">
-    <div class="field">${S.keep}</div><div class="words"><button class="w keep">${esc(r.key)}</button></div>
+    <div class="field"><span data-ui="incumbent">${S.incumbent}</span></div><div class="words"><button class="w keep">${esc(r.key)}</button></div>
 ${rows.join('\n')}
     <div class="field">${S.writeIn}</div><div class="words"><input class="wi" type="text" id="write-${key}" data-term="${key}" placeholder="${S.writeInPlaceholder}" autocomplete="off" spellcheck="false"></div>
   </div>
-  <textarea class="sc-notes" data-term="${key}" aria-label="${S.notes}: ${esc(r.key)}" placeholder="${S.notesPlaceholder}"></textarea>
+  <textarea class="sc-notes" data-term="${key}" aria-label="${S.notesLabel}: ${esc(r.key)}" placeholder="${S.notesPlaceholder}"></textarea>
   </div>
 </section>`;
   };
@@ -149,6 +150,7 @@ ${rows.join('\n')}
     for (const v of ix.ops) push('\n' + term(v));
   }
 
+  push(`\n<h2 id="informal" class="sc-informal-h" hidden><span data-ui="informal">${cap(S.informal)}</span></h2>`);
   for (const [k, v] of notes) push(`\n<h2 id="${slug(k)}">${m(v.title)}</h2>\n${m(v.body)}`);
   if (prose.recommendation) push(`\n<h2 id="take">${m(prose.recommendation.title)}</h2>\n${m(prose.recommendation.body)}`);
 
@@ -164,12 +166,16 @@ ${rows.join('\n')}
     defaults: job.defaults || {},
     important: job.important || suggestImportant(job, ix),
     // Controls named after one of the job's own roles show that role's current word.
-    ui: Object.fromEntries([['enshrine', 'v-enshrine'], ['enshrined', 'enshrined'], ['informal', 'informal'], ['important', 'important'], ['concepts', 'role']].filter(([, k]) => ix.byPickKey.has(k) && ix.byPickKey.get(k).kind !== 'fixed')),
+    ui: Object.fromEntries([['enshrine', 'v-enshrine'], ['enshrined', 'enshrined'], ['informal', 'informal'], ['important', 'important'], ['concepts', 'role'], ['incumbent', 'incumbent']].filter(([, k]) => ix.byPickKey.has(k) && ix.byPickKey.get(k).kind !== 'fixed')),
     pos: Object.fromEntries(ix.roles.map((r) => [r.key, r.pos || (ix.lang.looksAdjective(r.key) ? 'adjective' : 'noun')])),
     written: job.written || [],
   };
 
-  const chat = `<div class="sc-dock"><button class="sc-learn" type="button" title="${S.refreshHint}" disabled>${S.refresh}</button><button id="sc-chat-toggle" type="button" aria-expanded="false">${S.ask}</button></div>
+  const chat = `<div class="sc-dock"><button class="sc-learn" type="button" title="${S.updateHint}">${S.update}</button><button id="sc-chat-toggle" type="button" aria-expanded="false">${S.ask}</button></div>
+<dialog class="sc-add" aria-label="${S.addConcept}">
+  <form><label>${S.addPrompt}<textarea rows="5"></textarea></label>
+  <div class="sc-add-actions"><button class="clear sc-add-cancel" type="button">${S.cancel}</button><button class="clear sc-add-submit" type="submit">${S.addSubmit}</button></div></form>
+</dialog>
 <div class="sc-chat" role="dialog" aria-label="${S.chat}">
   <header><b>${S.chat}</b><button class="clear sc-new" type="button">new</button><button class="clear sc-close" type="button" aria-label="close">×</button></header>
   <div class="sc-log" aria-live="polite"></div>
@@ -197,6 +203,7 @@ ${CSS}</style>
   <ol>
 ${nav.join('\n')}
   </ol>
+  <button class="clear sc-add-open" type="button">${S.addConcept}</button>
   <div class="sc-usage" hidden>
     <div class="sc-usage-head">${S.usage}</div>
     <table>

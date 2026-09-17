@@ -27,6 +27,11 @@
   // Candidates the reader crossed off, per role. Kept after the word leaves the list, so chat can
   // learn from every rejection and never suggest one again.
   var struck = {};
+  // Candidates the reader starred, per role. The job's own stars are drawn hollow; these are filled.
+  var starred = {};
+  // Roles filed under the sidebar's informal section at the last update. Ticking informal alone
+  // does not move a role; update does.
+  var filed = readJSON(KEY + '-filed', []);
   // Roles that carry the design. The job (or the generator's count of mentions) suggests them; the
   // reader's ticks replace the suggestion once stored.
   var important = {};
@@ -44,12 +49,13 @@
     if (stored) { picks = stored; chosen = readJSON(KEY + '-chosen', {}); written = readJSON(KEY + '-written', {}); locked = readJSON(KEY + '-locked', {}); }
     informal = readJSON(KEY + '-informal', {});
     struck = readJSON(KEY + '-struck', {});
+    starred = readJSON(KEY + '-starred', {});
     important = readJSON(KEY + '-important', important);
     pos = Object.assign({}, CFG.pos, readJSON(KEY + '-pos', {}));
     notes = readJSON(KEY + '-notes', {});
   })();
   var served = /^https?:$/.test(location.protocol) && CFG.served;
-  function state() { return { picks: picks, chosen: chosen, written: written, locked: locked, informal: informal, struck: struck, important: important, pos: pos, notes: notes }; }
+  function state() { return { picks: picks, chosen: chosen, written: written, locked: locked, informal: informal, struck: struck, important: important, pos: pos, notes: notes, starred: starred }; }
   function save() {
     writeJSON(KEY, picks);
     writeJSON(KEY + '-chosen', chosen);
@@ -60,6 +66,7 @@
     writeJSON(KEY + '-important', important);
     writeJSON(KEY + '-pos', pos);
     writeJSON(KEY + '-notes', notes);
+    writeJSON(KEY + '-starred', starred);
     if (served) {
       try { fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state()) }).catch(function () {}); } catch (e) {}
     }
@@ -172,6 +179,7 @@
       var onButton = false;
       sec.querySelectorAll('.w').forEach(function (b) {
         b.classList.toggle('struck', isStruck(term, b.textContent.trim()));
+        b.classList.toggle('mystar', !!(starred[term] && starred[term][b.textContent.trim()]));
         var on = pick === b.textContent.trim();
         onButton = onButton || on;
         b.classList.toggle('picked', on);
@@ -179,6 +187,8 @@
         b.classList.toggle('chosen', on && !!chosen[term]);
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      var was = sec.querySelector('.term-head .now');
+      if (was) was.hidden = currentWord(term) === was.getAttribute('data-was');
       sec.classList.toggle('locked', !!locked[term]);
       sec.classList.toggle('informal', !!informal[term]);
       var box = sec.querySelector('.sc-informal input');
@@ -251,6 +261,7 @@
       el.classList.toggle('informal', !!informal[role]);
       el.classList.toggle('important', !!important[role]);
     });
+    fitWriteIns();
     document.querySelectorAll('[data-ui]').forEach(function (el) {
       var w = uiWord(el.getAttribute('data-ui'));
       el.textContent = el.closest('h2') ? L.capitalize(w) : w;
@@ -259,6 +270,7 @@
     renderHistory();
     renderLearn();
     renderConflicts();
+    renderNav();
   }
 
   // Undo and redo. Every change is one entry holding the state before it and the roles it
@@ -309,19 +321,86 @@
     var word = picks[key] || (key.indexOf('v-') === 0 ? VERBS[key] : key);
     return name === 'concepts' ? L.plural(word) : word;
   }
+  // Toggle a word in one of the per-role word sets (struck, starred). Crossing off the current pick unpicks it.
+  function toggleIn(which, term, word) {
+    var set = which === 'struck' ? struck : starred;
+    if (set[term] && set[term][word]) {
+      delete set[term][word];
+      if (!Object.keys(set[term]).length) delete set[term];
+      return;
+    }
+    (set[term] = set[term] || {})[word] = true;
+    if (which === 'struck' && picks[term] === word) { delete picks[term]; delete chosen[term]; delete written[term]; }
+  }
+  var navOrder = null, homes = null;
+  // Filed roles move, in the page and in the sidebar alike, under the informal heading above the
+  // notes, sorted by their current word. Everything else sits where the generator put it.
+  function renderNav() {
+    var ol = document.querySelector('nav.toc ol');
+    var head = ol && ol.querySelector('.sc-informal-grp');
+    var h2 = document.querySelector('h2.sc-informal-h');
+    if (!head || !h2) return;
+    if (!navOrder) {
+      navOrder = [].slice.call(ol.children).filter(function (li) { return li !== head; });
+      homes = {};
+      document.querySelectorAll('.term').forEach(function (sec) {
+        var mark = document.createComment(sec.id);
+        sec.parentNode.insertBefore(mark, sec);
+        homes[sec.getAttribute('data-term')] = mark;
+      });
+    }
+    var terms = filed.filter(function (t) { return homes[t]; });
+    terms.sort(function (a, b) { var wa = currentWord(a), wb = currentWord(b); return wa < wb ? -1 : wa > wb ? 1 : 0; });
+    Object.keys(homes).forEach(function (t) {
+      if (terms.indexOf(t) >= 0) return;
+      var sec = document.getElementById('t-' + t), mark = homes[t];
+      if (mark.nextSibling !== sec) mark.parentNode.insertBefore(sec, mark.nextSibling);
+    });
+    var after = h2;
+    terms.forEach(function (t) {
+      var sec = document.getElementById('t-' + t);
+      after.parentNode.insertBefore(sec, after.nextSibling);
+      after = sec;
+    });
+    h2.hidden = head.hidden = !terms.length;
+    var itemFor = function (t) { var a = ol.querySelector('a[href="#t-' + t + '"]'); return a && a.parentElement; };
+    var moved = terms.map(itemFor).filter(Boolean);
+    var rest = navOrder.filter(function (li) { return moved.indexOf(li) < 0; });
+    var notesAt = rest.indexOf(ol.querySelector('.grp-notes'));
+    if (notesAt < 0) notesAt = rest.length;
+    rest.slice(0, notesAt).concat([head], moved, rest.slice(notesAt)).forEach(function (li) { ol.appendChild(li); });
+  }
+  function fileInformal() {
+    filed = Object.keys(informal).filter(function (t) { return document.querySelector('.term[data-term="' + t + '"]'); });
+    writeJSON(KEY + '-filed', filed);
+    renderNav();
+  }
+  // Width of a word set in an input's own font, plus the button's padding and border.
+  var measure = document.createElement('canvas').getContext('2d');
+  function fitWriteIns() {
+    document.querySelectorAll('.term .wi').forEach(function (wi) {
+      var compact = !!wi.value && document.activeElement !== wi;
+      if (compact) {
+        var cs = getComputedStyle(wi);
+        measure.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        wi.style.setProperty('--wi-fit', Math.ceil(measure.measureText(wi.value).width + 20) + 'px');
+      }
+      wi.classList.toggle('compact', compact);
+    });
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWriteIns);
   function isStruck(term, word) { return !!(struck[term] && struck[term][word]); }
   function renderLearn() {
     var b = document.querySelector('.sc-learn');
     if (!b) return;
     var n = document.querySelectorAll('.term .w.struck').length;
-    b.disabled = !n;
-    b.textContent = n ? S.refreshCount.replace('{n}', n) : S.refresh;
+    b.textContent = n ? S.updateCount.replace('{n}', n) : S.update;
   }
-  function restore(s) { picks = s.picks || {}; chosen = s.chosen || {}; written = s.written || {}; locked = s.locked || {}; informal = s.informal || {}; struck = s.struck || {}; important = s.important || important; pos = s.pos || pos; notes = s.notes || {}; }
+  function restore(s) { picks = s.picks || {}; chosen = s.chosen || {}; written = s.written || {}; locked = s.locked || {}; informal = s.informal || {}; struck = s.struck || {}; important = s.important || important; pos = s.pos || pos; notes = s.notes || {}; starred = s.starred || {}; }
   function changedTerms(a, b) {
     var keys = {};
-    [a.picks, b.picks, a.chosen, b.chosen, a.locked || {}, b.locked || {}, a.informal || {}, b.informal || {}, a.struck || {}, b.struck || {}, a.important || {}, b.important || {}, a.pos || {}, b.pos || {}, a.notes || {}, b.notes || {}, a.written || {}, b.written || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
-    return Object.keys(keys).filter(function (k) { return a.picks[k] !== b.picks[k] || (a.written || {})[k] !== (b.written || {})[k] || JSON.stringify((a.struck || {})[k] || {}) !== JSON.stringify((b.struck || {})[k] || {}) || !!a.chosen[k] !== !!b.chosen[k] || !!(a.locked || {})[k] !== !!(b.locked || {})[k] || !!(a.informal || {})[k] !== !!(b.informal || {})[k] || !!(a.important || {})[k] !== !!(b.important || {})[k] || (a.pos || {})[k] !== (b.pos || {})[k] || ((a.notes || {})[k] || '') !== ((b.notes || {})[k] || ''); });
+    [a.picks, b.picks, a.chosen, b.chosen, a.locked || {}, b.locked || {}, a.informal || {}, b.informal || {}, a.struck || {}, b.struck || {}, a.important || {}, b.important || {}, a.pos || {}, b.pos || {}, a.notes || {}, b.notes || {}, a.written || {}, b.written || {}, a.starred || {}, b.starred || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    return Object.keys(keys).filter(function (k)  { return a.picks[k] !== b.picks[k] || JSON.stringify((a.starred || {})[k] || {}) !== JSON.stringify((b.starred || {})[k] || {}) || (a.written || {})[k] !== (b.written || {})[k] || JSON.stringify((a.struck || {})[k] || {}) !== JSON.stringify((b.struck || {})[k] || {}) || !!a.chosen[k] !== !!b.chosen[k] || !!(a.locked || {})[k] !== !!(b.locked || {})[k] || !!(a.informal || {})[k] !== !!(b.informal || {})[k] || !!(a.important || {})[k] !== !!(b.important || {})[k] || (a.pos || {})[k] !== (b.pos || {})[k] || ((a.notes || {})[k] || '') !== ((b.notes || {})[k] || ''); });
   }
   function change(mutate, coalesceKey) {
     var before = copy(state());
@@ -374,7 +453,10 @@
     sec.addEventListener('click', function (e) {
       if (e.target.closest('.sc-ask')) return;
       if (e.target.closest('.sc-informal')) {
-        if (e.target.matches('input')) change(function () { if (e.target.checked) informal[term] = true; else delete informal[term]; });
+        if (e.target.matches('input')) change(function () {
+          if (e.target.checked) { informal[term] = true; important = Object.assign({}, important); delete important[term]; }
+          else delete informal[term];
+        });
         return;
       }
       if (e.target.closest('.sc-pos')) {
@@ -382,7 +464,11 @@
         return;
       }
       if (e.target.closest('.sc-important')) {
-        if (e.target.matches('input')) change(function () { important = Object.assign({}, important); if (e.target.checked) important[term] = true; else delete important[term]; });
+        if (e.target.matches('input')) change(function () {
+          important = Object.assign({}, important);
+          if (e.target.checked) { important[term] = true; delete informal[term]; }
+          else delete important[term];
+        });
         return;
       }
       if (e.target.closest('.sc-lock')) {
@@ -402,18 +488,6 @@
       var b = e.target.closest('.w');
       if (!b) return;
       var word = b.textContent.trim();
-      if (e.shiftKey) {
-        change(function () {
-          if (isStruck(term, word)) {
-            delete struck[term][word];
-            if (!Object.keys(struck[term]).length) delete struck[term];
-          } else {
-            (struck[term] = struck[term] || {})[word] = true;
-            if (picks[term] === word) { delete picks[term]; delete chosen[term]; delete written[term]; }
-          }
-        });
-        return;
-      }
       if (isStruck(term, word)) return;
       change(function () {
         if (picks[term] === word && chosen[term]) { delete picks[term]; delete chosen[term]; }
@@ -433,7 +507,7 @@
     }
     var wi = sec.querySelector('.wi');
     if (wi) {
-      wi.addEventListener('focus', function () { typing = null; });
+      wi.addEventListener('focus', function () { typing = null; fitWriteIns(); });
       wi.addEventListener('input', function () {
         var v = wi.value.trim().toLowerCase();
         change(function () {
@@ -452,6 +526,7 @@
           flash(match);
         }
         typing = null;
+        fitWriteIns();
       });
       wi.addEventListener('keydown', function (e) { if (e.key === 'Enter') wi.blur(); });
     }
@@ -476,6 +551,20 @@
     var k = e.key.toLowerCase();
     if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
     else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
+  });
+
+  // x crosses off the word under the pointer; f stars it.
+  var hovered = null;
+  document.addEventListener('mouseover', function (e) { hovered = e.target.closest ? e.target.closest('.term .rows .w') : null; });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key !== 'x' && e.key !== 'f') || e.metaKey || e.ctrlKey || e.altKey || search !== null || !hovered) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    var term = hovered.closest('.term').getAttribute('data-term');
+    if (locked[term]) return;
+    e.preventDefault();
+    var word = hovered.textContent.trim();
+    var which = e.key === 'x' ? 'struck' : 'starred';
+    change(function () { toggleIn(which, term, word); });
   });
 
   // Type-to-find: "/" outside a text field, then the start of a role's current word (its pick, or
@@ -548,7 +637,7 @@
       r.addEventListener('click', function () {
         var terms;
         var before = copy(state());
-        change(function () { restore(copy({ picks: s.picks, chosen: s.chosen, written: s.written, locked: s.locked || {}, informal: s.informal || {}, struck: s.struck || {}, important: s.important, pos: s.pos, notes: s.notes || {} })); });
+        change(function () { restore(copy({ picks: s.picks, chosen: s.chosen, written: s.written, locked: s.locked || {}, informal: s.informal || {}, struck: s.struck || {}, important: s.important, pos: s.pos, notes: s.notes || {}, starred: s.starred || {} })); });
         terms = changedTerms(before, state());
         if (terms.length) reveal(terms);
       });
@@ -568,7 +657,7 @@
     var input = document.getElementById('snap-name');
     var name = (input && input.value.trim()) || fmtTime(new Date().toISOString());
     var all = snapshots();
-    all.unshift({ name: name, at: new Date().toISOString(), picks: copy(picks), chosen: copy(chosen), written: copy(written), locked: copy(locked), informal: copy(informal), struck: copy(struck), important: copy(important), pos: copy(pos), notes: copy(notes) });
+    all.unshift({ name: name, at: new Date().toISOString(), picks: copy(picks), chosen: copy(chosen), written: copy(written), locked: copy(locked), informal: copy(informal), struck: copy(struck), important: copy(important), pos: copy(pos), notes: copy(notes), starred: copy(starred) });
     writeJSON(SNAP_KEY, all);
     if (input) input.value = '';
     renderSnapshots();
@@ -587,6 +676,8 @@
   });
   wrapText(document.querySelector('.page'));
   dropStale();
+  // Informal and important exclude each other; a stored informal outranks a suggested important.
+  Object.keys(informal).forEach(function (t) { delete important[t]; });
   save();
   render();
   renderSnapshots();
@@ -597,14 +688,18 @@
   var ticking = false;
   function markCurrent() {
     ticking = false;
-    var line = 96, best = -1;
+    var line = 96, best = -1, bestTop = -Infinity;
     for (var i = 0; i < targets.length; i++) {
-      if (targets[i] && targets[i].getBoundingClientRect().top <= line) best = i;
+      var top = targets[i] ? targets[i].getBoundingClientRect().top : Infinity;
+      if (top <= line && top > bestTop) { best = i; bestTop = top; }
     }
     navLinks.forEach(function (a, i) { a.classList.toggle('current', i === best); });
   }
   window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(markCurrent); } }, { passive: true });
   markCurrent();
+
+  var updateButton = document.querySelector('.sc-learn');
+  if (updateButton) updateButton.addEventListener('click', fileInformal);
 
   // Served by `semanticore serve`: the server holds the picks too, rebuilds on job edits, and
   // relays chat to Claude Code.
@@ -619,12 +714,22 @@
     if (JSON.stringify(s) === JSON.stringify(state())) return;
     restore(s);
     dropStale();
-    writeJSON(KEY, picks); writeJSON(KEY + '-chosen', chosen); writeJSON(KEY + '-written', written); writeJSON(KEY + '-locked', locked); writeJSON(KEY + '-informal', informal); writeJSON(KEY + '-struck', struck); writeJSON(KEY + '-important', important); writeJSON(KEY + '-pos', pos); writeJSON(KEY + '-notes', notes);
+    writeJSON(KEY, picks); writeJSON(KEY + '-chosen', chosen); writeJSON(KEY + '-written', written); writeJSON(KEY + '-locked', locked); writeJSON(KEY + '-informal', informal); writeJSON(KEY + '-struck', struck); writeJSON(KEY + '-important', important); writeJSON(KEY + '-pos', pos); writeJSON(KEY + '-notes', notes); writeJSON(KEY + '-starred', starred);
     render();
   }).catch(function () {});
   var es = new EventSource('api/events');
-  es.addEventListener('rebuilt', function () {
-    try { sessionStorage.setItem(SCROLL_KEY, String(window.scrollY)); } catch (e) {}
+  var FOCUS_KEY = KEY + '-focus';
+  try {
+    var focusTerm = sessionStorage.getItem(FOCUS_KEY);
+    if (focusTerm) { sessionStorage.removeItem(FOCUS_KEY); setTimeout(function () { reveal([focusTerm]); }, 50); }
+  } catch (e) {}
+  es.addEventListener('rebuilt', function (e) {
+    var data = {};
+    try { data = JSON.parse(e.data || '{}'); } catch (err) {}
+    try {
+      sessionStorage.setItem(SCROLL_KEY, String(window.scrollY));
+      if (data.focus) sessionStorage.setItem(FOCUS_KEY, data.focus);
+    } catch (err) {}
     location.reload();
   });
   es.addEventListener('invalid', function (e) { chatNotice(JSON.parse(e.data).errors.join('\n'), 'error'); });
@@ -668,7 +773,28 @@
     log.scrollTop = log.scrollHeight;
     return div;
   }
-  function chatNotice(text, kind) { bubble(kind || 'note', text); }
+  // Anything that goes wrong lands in the chat, opened, with a button that hands it to the agent.
+  function chatNotice(text, kind) {
+    var div = bubble(kind || 'note', text);
+    if ((kind || 'note') === 'error') errorActions(div, text);
+    return div;
+  }
+  function errorActions(div, text) {
+    var fix = document.createElement('button');
+    fix.type = 'button';
+    fix.className = 'clear sc-fix';
+    fix.textContent = S.fix;
+    fix.addEventListener('click', function () {
+      if (busy) return;
+      input.value = S.fixMessage.replace('{error}', text);
+      form.requestSubmit();
+    });
+    div.appendChild(document.createElement('br'));
+    div.appendChild(fix);
+    setOpen(true);
+  }
+  window.addEventListener('error', function (e) { chatNotice(S.pageError + ': ' + (e.message || e.type), 'error'); });
+  window.addEventListener('unhandledrejection', function (e) { chatNotice(S.pageError + ': ' + ((e.reason && e.reason.message) || e.reason), 'error'); });
   var usageBox = document.querySelector('.sc-usage');
   function renderUsage(u) {
     if (!usageBox || !u) return;
@@ -682,11 +808,30 @@
   }
   fetch('api/chat').then(function (r) { return r.json(); }).then(function (h) {
     renderUsage(h.usage);
-    (h.messages || []).forEach(function (m) { bubble(m.who, m.text); });
+    (h.messages || []).forEach(function (m) { var div = bubble(m.who, m.text); if (m.who === 'error' && !m.handled) errorActions(div, m.text); });
   }).catch(function () {});
   panel.querySelector('.sc-new').addEventListener('click', function () {
     fetch('api/chat/reset', { method: 'POST' }).then(function () { log.textContent = ''; renderUsage({}); });
   });
+  var addDialog = document.querySelector('.sc-add');
+  var addButton = document.querySelector('.sc-add-open');
+  if (addDialog && addButton) {
+    addButton.addEventListener('click', function () { addDialog.showModal(); addDialog.querySelector('textarea').focus(); });
+    addDialog.querySelector('.sc-add-cancel').addEventListener('click', function () { addDialog.close(); });
+    addDialog.querySelector('textarea').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addDialog.querySelector('form').requestSubmit(); }
+    });
+    addDialog.querySelector('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = addDialog.querySelector('textarea').value.trim();
+      if (!text || busy) return;
+      addDialog.close();
+      addDialog.querySelector('textarea').value = '';
+      setOpen(true);
+      input.value = S.addMessage.replace('{description}', text);
+      form.requestSubmit();
+    });
+  }
   var learn = document.querySelector('.sc-learn');
   if (learn) learn.addEventListener('click', function () {
     if (busy) return;
