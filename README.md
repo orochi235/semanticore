@@ -237,6 +237,7 @@ interface Role {
   pos?: 'noun' | 'adjective';        // noun roles only; guessed from the key when absent
   description: string;              // plain-English row label: "emitted value"
   gloss: { lead: string; items: string[] };   // one lead line, then bullets; HTML allowed
+  links?: { rel: string; to: string }[];       // relations to other roles, shown under the lead; see relations.md
   groups?: { field: string; words: { word: string; star: boolean }[] }[];   // absent on fixed; 20 words total
   signature?: string;               // verbs and operations: "mix.add(track)", "join(a, b)"
 }

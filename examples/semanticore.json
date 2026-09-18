@@ -31,6 +31,16 @@
           "Found in passes: the obvious nouns first, then the unnamed things the design doc leans on, then the verbs, then the operations."
         ]
       },
+      "links": [
+        {
+          "rel": "complements",
+          "to": "term"
+        },
+        {
+          "rel": "part of",
+          "to": "job"
+        }
+      ],
       "groups": [
         {
           "field": "linguistics",
@@ -279,6 +289,12 @@
           "It rewrites itself in the words picked, like every other sentence on the page, so a bad pick shows up here first."
         ]
       },
+      "links": [
+        {
+          "rel": "describes",
+          "to": "role"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -401,6 +417,12 @@
           "A fixed role has a gloss and no candidates: the word is decided, and the definition still needs a home."
         ]
       },
+      "links": [
+        {
+          "rel": "attribute of",
+          "to": "role"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -529,6 +551,20 @@
           "No candidate may equal any key in the job."
         ]
       },
+      "links": [
+        {
+          "rel": "kind of",
+          "to": "term"
+        },
+        {
+          "rel": "member of",
+          "to": "field"
+        },
+        {
+          "rel": "alternative to",
+          "to": "incumbent"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -778,6 +814,12 @@
           "For a role that never had a name, it is a dash."
         ]
       },
+      "links": [
+        {
+          "rel": "kind of",
+          "to": "term"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -905,6 +947,12 @@
           "Clicking it, or the role’s dashed title, makes it chosen."
         ]
       },
+      "links": [
+        {
+          "rel": "state of",
+          "to": "pick"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1027,6 +1075,16 @@
           "Any stored pick that differs from the recommended word counts as chosen, since only the reader could have made it."
         ]
       },
+      "links": [
+        {
+          "rel": "state of",
+          "to": "pick"
+        },
+        {
+          "rel": "supersedes",
+          "to": "recommended"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1148,6 +1206,12 @@
           "Boxed in the text color rather than the accent, so a deliberate no-change reads differently from an untouched role."
         ]
       },
+      "links": [
+        {
+          "rel": "state of",
+          "to": "pick"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1270,6 +1334,16 @@
           "Boxed with a double border wherever it appears."
         ]
       },
+      "links": [
+        {
+          "rel": "state of",
+          "to": "pick"
+        },
+        {
+          "rel": "overrides",
+          "to": "v-reset"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1397,6 +1471,16 @@
           "The word shows in italic with a dashed underline and no box, whatever else is true of it."
         ]
       },
+      "links": [
+        {
+          "rel": "state of",
+          "to": "term"
+        },
+        {
+          "rel": "mutually exclusive with",
+          "to": "important"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1524,6 +1608,12 @@
           "Bold wherever it appears, and the chat agent spends its effort there first."
         ]
       },
+      "links": [
+        {
+          "rel": "state of",
+          "to": "role"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1651,6 +1741,12 @@
           "Never promoted to a button."
         ]
       },
+      "links": [
+        {
+          "rel": "state of",
+          "to": "pick"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -2021,6 +2117,16 @@
           "Also a verb: <code>page.pick(word)</code>. Verb uses in prose are marked by hand."
         ]
       },
+      "links": [
+        {
+          "rel": "kind of",
+          "to": "term"
+        },
+        {
+          "rel": "supersedes",
+          "to": "incumbent"
+        }
+      ],
       "groups": [
         {
           "field": "linguistics",
@@ -2143,6 +2249,12 @@
           "Fails on a role without twenty candidates, a duplicate, a candidate equal to a key, or a recommended word outside its role."
         ]
       },
+      "links": [
+        {
+          "rel": "requires",
+          "to": "job"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -2265,6 +2377,16 @@
           "Typing in the writein box picks@v too."
         ]
       },
+      "links": [
+        {
+          "rel": "produces",
+          "to": "chosen"
+        },
+        {
+          "rel": "alternative to",
+          "to": "v-keep"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -2386,6 +2508,12 @@
           "The dashed button at the head of the role’s block."
         ]
       },
+      "links": [
+        {
+          "rel": "produces",
+          "to": "kept"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -2509,6 +2637,16 @@
           "Enshrining a recommended word makes it chosen first."
         ]
       },
+      "links": [
+        {
+          "rel": "produces",
+          "to": "enshrined"
+        },
+        {
+          "rel": "requires",
+          "to": "pick"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -2634,6 +2772,12 @@
           "Two to four per role. It means “I would argue for this”, not “this is the answer”."
         ]
       },
+      "links": [
+        {
+          "rel": "modifies",
+          "to": "candidate"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -2755,6 +2899,12 @@
           "Clear all is the other button: it removes every pick."
         ]
       },
+      "links": [
+        {
+          "rel": "produces",
+          "to": "recommended"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -2877,6 +3027,12 @@
           "Skips candidate buttons, code, and anything marked as English."
         ]
       },
+      "links": [
+        {
+          "rel": "requires",
+          "to": "pick"
+        }
+      ],
       "groups": [
         {
           "field": "math",

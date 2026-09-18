@@ -106,6 +106,12 @@
      "Edits made by other users arrive transformed against yours, so they apply cleanly to the text you see."
     ]
    },
+   "links": [
+    {
+     "rel": "member of",
+     "to": "batch"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -365,6 +371,16 @@
      "Undo can cross a checkpoint; squash cannot."
     ]
    },
+   "links": [
+    {
+     "rel": "part of",
+     "to": "history"
+    },
+    {
+     "rel": "constrains",
+     "to": "v-squash"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -497,6 +513,12 @@
      "At the tip of a branch there is nothing to redo."
     ]
    },
+   "links": [
+    {
+     "rel": "part of",
+     "to": "history"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -629,6 +651,12 @@
      "Branches are local to one user and never shared."
     ]
    },
+   "links": [
+    {
+     "rel": "part of",
+     "to": "history"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -761,6 +789,12 @@
      "Transformed against later edits from collaborators before it applies."
     ]
    },
+   "links": [
+    {
+     "rel": "kind of",
+     "to": "edit"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -893,6 +927,12 @@
      "Undoing a batch applies each edit’s inverse, last edit first."
     ]
    },
+   "links": [
+    {
+     "rel": "member of",
+     "to": "history"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -1023,7 +1063,13 @@
      "Every client transforms incoming edits by comparing revisions.",
      "Fixed, not up for a vote: it is already the wire format and the column name in storage."
     ]
-   }
+   },
+   "links": [
+    {
+     "rel": "identifies",
+     "to": "edit"
+    }
+   ]
   }
  ],
  "verbs": [
@@ -1041,6 +1087,16 @@
      "If a collaborator has since changed the same text, the inverse is transformed first, so undo removes your change and leaves theirs."
     ]
    },
+   "links": [
+    {
+     "rel": "inverts",
+     "to": "v-redo"
+    },
+    {
+     "rel": "requires",
+     "to": "inverse"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -1301,6 +1357,16 @@
      "Recording after an undo starts a branch."
     ]
    },
+   "links": [
+    {
+     "rel": "produces",
+     "to": "edit"
+    },
+    {
+     "rel": "modifies",
+     "to": "history"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -1428,6 +1494,20 @@
      "Never crosses a checkpoint, and never touches a branch."
     ]
    },
+   "links": [
+    {
+     "rel": "consumes",
+     "to": "batch"
+    },
+    {
+     "rel": "produces",
+     "to": "batch"
+    },
+    {
+     "rel": "modifies",
+     "to": "history"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -1560,6 +1640,16 @@
      "Associative, with the empty edit as identity. It is not commutative: typing then deleting is not deleting then typing."
     ]
    },
+   "links": [
+    {
+     "rel": "reads",
+     "to": "edit"
+    },
+    {
+     "rel": "produces",
+     "to": "edit"
+    }
+   ],
    "groups": [
     {
      "field": "math",
@@ -1692,6 +1782,16 @@
      "Inverting a composite reverses the order: invert(compose(a, b)) = compose(invert(b), invert(a))."
     ]
    },
+   "links": [
+    {
+     "rel": "reads",
+     "to": "edit"
+    },
+    {
+     "rel": "produces",
+     "to": "inverse"
+    }
+   ],
    "groups": [
     {
      "field": "math",

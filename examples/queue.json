@@ -31,6 +31,12 @@
           "Pushing the same id twice does nothing the second time, which makes pushing safe to repeat."
         ]
       },
+      "links": [
+        {
+          "rel": "member of",
+          "to": "queue"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -157,6 +163,16 @@
           "Fixed, not up for a vote: every storage backend already keys on it."
         ]
       },
+      "links": [
+        {
+          "rel": "attribute of",
+          "to": "job"
+        },
+        {
+          "rel": "identifies",
+          "to": "job"
+        }
+      ],
       "description": "name of a job"
     },
     {
@@ -171,6 +187,12 @@
           "It stays with the job in the graveyard, so a dead job can be inspected and pushed again."
         ]
       },
+      "links": [
+        {
+          "rel": "part of",
+          "to": "job"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -550,6 +572,12 @@
           "A long handler extends it with <code>renew()</code> before the deadline passes."
         ]
       },
+      "links": [
+        {
+          "rel": "part of",
+          "to": "attempt"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -676,6 +704,12 @@
           "Attempts are numbered from 1, and the number feeds the backoff."
         ]
       },
+      "links": [
+        {
+          "rel": "part of",
+          "to": "job"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -803,6 +837,12 @@
           "It also carries the attempt limit, past which the job goes to the graveyard."
         ]
       },
+      "links": [
+        {
+          "rel": "constrains",
+          "to": "queue"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1058,6 +1098,12 @@
           "A job with a start time waits in the queue until then."
         ]
       },
+      "links": [
+        {
+          "rel": "modifies",
+          "to": "queue"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1185,6 +1231,12 @@
           "The worker loop calls it; callers rarely call it by hand."
         ]
       },
+      "links": [
+        {
+          "rel": "produces",
+          "to": "lease"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1312,6 +1364,16 @@
           "Returns nothing if another lease already holds the job."
         ]
       },
+      "links": [
+        {
+          "rel": "alternative to",
+          "to": "v-lease"
+        },
+        {
+          "rel": "produces",
+          "to": "lease"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1439,6 +1501,16 @@
           "Acking after the deadline returns an error, since the job may already be running elsewhere."
         ]
       },
+      "links": [
+        {
+          "rel": "alternative to",
+          "to": "v-fail"
+        },
+        {
+          "rel": "consumes",
+          "to": "lease"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1566,6 +1638,12 @@
           "If attempts remain, the job is ready again after delay(attempt); otherwise it goes to the graveyard."
         ]
       },
+      "links": [
+        {
+          "rel": "consumes",
+          "to": "lease"
+        }
+      ],
       "groups": [
         {
           "field": "math",
@@ -1693,6 +1771,16 @@
           "Returns milliseconds; zero means ready at once."
         ]
       },
+      "links": [
+        {
+          "rel": "implements",
+          "to": "backoff"
+        },
+        {
+          "rel": "derived from",
+          "to": "attempt"
+        }
+      ],
       "groups": [
         {
           "field": "math",

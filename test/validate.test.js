@@ -60,3 +60,12 @@ test('a @v mark on a word that is not a verb fails', () => {
   pickable(job).gloss.lead += ' Then it zzyzxes@v.';
   assert.match(errorsOf(job).join('\n'), /"zzyzxes@v" names no verb form/);
 });
+
+test('a link with an unknown relation or target fails', () => {
+  const job = fixture();
+  pickable(job).links = [{ rel: 'cousin of', to: 'queue' }, { rel: 'part of', to: 'nowhere' }, { rel: 'part of', to: pickable(job).key }];
+  const errors = errorsOf(job).join('\n');
+  assert.match(errors, /"cousin of" is not a relation/);
+  assert.match(errors, /link to "nowhere" names no role/);
+  assert.match(errors, /links to itself/);
+});

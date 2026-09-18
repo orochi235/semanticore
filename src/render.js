@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { makeLang } from './lang/en.js';
 import { indexJob } from './validate.js';
+import { RELATIONS, ORDER } from './relations.js';
 import { applyMarks } from './marks.js';
 
 const here = new URL('.', import.meta.url);
@@ -106,13 +107,40 @@ ${mineRows.join('\n')}
   <ol id="snap-list"></ol>
 </div>`);
 
+  // Every link shows on both roles: as declared on one, as its inverse on the other.
+  const links = new Map();
+  const addLink = (from, rel, to) => {
+    const byRel = links.get(from) || new Map();
+    const tos = byRel.get(rel) || [];
+    if (!tos.includes(to)) tos.push(to);
+    byRel.set(rel, tos);
+    links.set(from, byRel);
+  };
+  for (const r of [...ix.roles, ...ix.verbs]) {
+    for (const l of r.links || []) {
+      addLink(pickKey(r), l.rel, l.to);
+      addLink(l.to, RELATIONS[l.rel], pickKey(r));
+    }
+  }
+  const linkTarget = (key) => {
+    const t = ix.byPickKey.get(key);
+    if (t.kind === 'verb' || t.kind === 'operation') return `<span class="vb" data-v="${key}" data-form="0" data-cap="">${esc(t.key)}</span>`;
+    if (t.kind === 'fixed') return `<a href="#t-${key}">${esc(t.key)}</a>`;
+    return `<span class="r" data-r="${key}" data-plural="" data-cap="">${esc(t.key)}</span>`;
+  };
+  const linkLine = (r) => {
+    const byRel = links.get(pickKey(r));
+    if (!byRel) return '';
+    return `<p class="links">${[...byRel].sort(([a], [b]) => ORDER.get(a) - ORDER.get(b)).map(([rel, tos]) => `<span class="rel-name">${esc(S.relations?.[rel] || rel)}</span> ${tos.map(linkTarget).join(', ')}`).join(' · ')}</p>`;
+  };
+
   const term = (r) => {
     const verb = r.kind === 'verb' || r.kind === 'operation';
     const key = pickKey(r);
     const cls = ['term', r.kind === 'fixed' && 'fixed', verb && 'verb', r.kind === 'operation' && 'op'].filter(Boolean).join(' ');
     const title = verb ? vbSpan(r) : esc(r.title.toLowerCase());
     const was = verb ? r.signature : r.was;
-    const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
+    const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${linkLine(r)}${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
     const ask = `<button class="sc-ask" type="button" data-for="${key}">${S.ask}</button>`;
     const posToggle = verb ? '' : `<button class="sc-pos" type="button" title="${S.posHint}">${S.noun}</button>`;
     const informal = `<label class="sc-flag sc-informal" title="${S.informalHint}"><input type="checkbox"><span data-ui="informal">${S.informal}</span></label><label class="sc-flag sc-important" title="${S.importantHint}"><input type="checkbox"><span data-ui="important">${S.important}</span></label>`;

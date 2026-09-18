@@ -1,5 +1,6 @@
 import { makeLang } from './lang/en.js';
 import { findMarks, resolveMark } from './marks.js';
+import { RELATIONS } from './relations.js';
 
 const LANGS = { en: makeLang };
 export const WORDS_PER_ROLE = 20;
@@ -76,6 +77,12 @@ export function validate(job) {
     const label = `${r.kind === 'noun' || r.kind === 'fixed' ? 'role' : r.kind} ${r.key}`;
     for (const f of ['title', 'was', 'description']) if (!r[f]) err(`${label}: missing ${f}`);
     if (!r.gloss || typeof r.gloss.lead !== 'string') err(`${label}: missing gloss.lead`);
+    const self = r.kind === 'verb' || r.kind === 'operation' ? `v-${r.key}` : r.key;
+    for (const l of r.links || []) {
+      if (!Object.hasOwn(RELATIONS, l.rel)) err(`${label}: "${l.rel}" is not a relation; see relations.md`);
+      if (!index.byPickKey.has(l.to)) err(`${label}: link to "${l.to}" names no role (verbs are v-<key>)`);
+      else if (l.to === self) err(`${label}: links to itself`);
+    }
     if (r.kind === 'fixed') {
       if (r.groups?.length) err(`${label}: a fixed role has no candidates`);
       continue;

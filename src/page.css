@@ -120,6 +120,8 @@ li > b, p > b { font-weight: 500; }
 .term-head .now code { font-size: 0.8rem; }
 .gloss { color: var(--muted); font-size: 0.95rem; margin: 0 0 12px; }
 .gloss p { margin: 0 0 4px; color: var(--ink); }
+.gloss p.links { color: var(--muted); font-family: 'Instrument Sans', sans-serif; font-size: 0.85rem; margin: 0 0 6px; }
+.gloss .rel-name { font-variant: small-caps; letter-spacing: 0.02em; }
 .gloss ul { margin: 0; padding-left: 1.1em; }
 .gloss li { margin-bottom: 3px; }
 .rows { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; }
