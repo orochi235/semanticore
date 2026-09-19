@@ -127,15 +127,62 @@ These are about blits but the pattern recurs.
 - Both tables lead with the reader's pick, and the sets table also marks the pick in the field
   column it came from.
 
+## Relations between roles (2026-09-18 and 19)
+
+A role can declare typed links to other roles; the page shows them under the gloss lead. The list,
+its nine axes and the open cases are in `relations.md`; the code is `src/relations.js`, checked by
+`test/relations.test.js`. The research behind it is in `research/relations/` (its README says what
+each script does).
+
+**Outside the repo:**
+
+- *Relation Axes* artifact, https://claude.ai/artifact/XrKwxmk9xh1yhSn8hgG5rw — the core set plus
+  the long-list candidates, with an add button that saves to the page's db collection `added`. It
+  is stale: it still shows *overrides* under contrast and *has part*, and has no Venn diagrams.
+  Read `added` with ArtifactData before republishing, and fold what Mike added into
+  `src/relations.js` and `relations.md` when he asks.
+- *Relation Matrix* sheet in Mike's personal Drive,
+  https://docs.google.com/spreadsheets/d/1B0gbeTMIm3NKRPboWlabwhmHkIHZGmnxXSKm5S6LTdY/edit — 91
+  relations × 23 qualities in words (matrix tab, the one to edit), the same as 0..1 by formula
+  (numeric), plus features, groups and about tabs. The sheet is now the source of truth for the
+  scores: `matrix/push.py` rebuilds the tabs from the first-pass scores and would overwrite his
+  edits.
+- Sheets access goes through gcloud, not an MCP server: Mike's personal account is signed in with
+  `--enable-gdrive-access`, and the Sheets API is enabled in his personal project
+  `coral-gate-277601`. The application-default credentials and gcloud's default project are his
+  work ones and were deliberately left alone. See the research README for the environment
+  variables.
+
+**Decided in conversation, not in code:**
+
+- Automatic linking is worth building only as suggestions the reader accepts or crosses off, never
+  written straight into the job, and without the separate check pass, which changed almost
+  nothing. Not built.
+- The long list survives as synonyms and marginal cases; the relation set grows by adding from the
+  candidates, not by starting over.
+
+**Open, each waiting on Mike:**
+
+- *fills*: I recommended one relation, fills / filled by, replacing *role of*, on classification
+  (not dependence: neither end needs the other). He has not answered.
+- The clustering (`matrix/analyze.py`, groups tab) suggested a lineage axis (derived from, fork of,
+  supersedes, overrides) and put agency inside dependence. Tentative: it rests on first-pass scores
+  and the clusters are weak.
+- Whether Typora renders the Mermaid Venn diagrams inside the HTML table in `relations.md`'s
+  contrast section. The fallback is pre-rendered SVGs.
+
 ## Next
 
-1. **Run the process on semanticore's own vocabulary** with `serve examples/semanticore.json`: its
+1. **Relations:** when Mike has edited the sheet, rerun `matrix/analyze.py` and
+   `matrix/publish_groups.py` and report what moved; settle the open questions above; then sync
+   the page's `added` collection and republish the artifact from `page/build.py`.
+2. **Run the process on semanticore's own vocabulary** with `serve examples/semanticore.json`: its
    roles include incumbent, recommended, chosen, kept, the words that cost an hour on blits. The
    job was drafted by an agent and has not been read by a person.
-2. **Freeze the blits vocabulary** when it is called: rename through the schema draft, regenerate
+3. **Freeze the blits vocabulary** when it is called: rename through the schema draft, regenerate
    the export, copy to `reference/`, record the set in blits's handoff.
-3. **Backlog** in the README: the onboarding skill first, since it is how a new job gets written.
-4. **Chat is verified only on haiku, from curl and headless Chromium.** One "what about X?" edit
+4. **Backlog** in the README: the onboarding skill first, since it is how a new job gets written.
+5. **Chat is verified only on haiku, from curl and headless Chromium.** One "what about X?" edit
    (stagehand onto tern's worker list, swapping out a weak word) landed valid and rebuilt the page.
    Not yet tried: sonnet, a long session, an edit that fails validation and triggers the repair turn.
 
@@ -147,3 +194,5 @@ These are about blits but the pattern recurs.
   says "table"; it is the document the rename lands on.
 - `was` on verb roles holds the signature, duplicating `signature`; the generator shows the
   signature beside a verb and the bare key in the picks table, so `was` on verbs is unused.
+- `relations.md` has an uncommitted stray "d" in its title ("# dRelations"), left for Mike to
+  revert or keep.

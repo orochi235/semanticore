@@ -1,0 +1,147 @@
+[
+ {
+  "from": "role",
+  "rel": "part of",
+  "to": "job"
+ },
+ {
+  "from": "candidate",
+  "rel": "member of",
+  "to": "role"
+ },
+ {
+  "from": "kind",
+  "rel": "attribute of",
+  "to": "role"
+ },
+ {
+  "from": "gloss",
+  "rel": "describes",
+  "to": "role"
+ },
+ {
+  "from": "incumbent",
+  "rel": "value of",
+  "to": "role"
+ },
+ {
+  "from": "term",
+  "rel": "value of",
+  "to": "role"
+ },
+ {
+  "from": "pick",
+  "rel": "special case of",
+  "to": "term"
+ },
+ {
+  "from": "recommended",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "chosen",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "kept",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "writein",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "enshrined",
+  "rel": "state of",
+  "to": "pick"
+ },
+ {
+  "from": "informal",
+  "rel": "attribute of",
+  "to": "role"
+ },
+ {
+  "from": "important",
+  "rel": "attribute of",
+  "to": "role"
+ },
+ {
+  "from": "field",
+  "rel": "attribute of",
+  "to": "candidate"
+ },
+ {
+  "from": "set",
+  "rel": "realizes",
+  "to": "field"
+ },
+ {
+  "from": "candidate",
+  "rel": "member of",
+  "to": "set"
+ },
+ {
+  "from": "set",
+  "rel": "part of",
+  "to": "job"
+ },
+ {
+  "from": "recommended",
+  "rel": "derived from",
+  "to": "candidate"
+ },
+ {
+  "from": "kept",
+  "rel": "derived from",
+  "to": "incumbent"
+ },
+ {
+  "from": "v-build",
+  "rel": "reads",
+  "to": "job"
+ },
+ {
+  "from": "v-pick",
+  "rel": "produces",
+  "to": "pick"
+ },
+ {
+  "from": "v-keep",
+  "rel": "produces",
+  "to": "kept"
+ },
+ {
+  "from": "v-enshrine",
+  "rel": "produces",
+  "to": "enshrined"
+ },
+ {
+  "from": "v-star",
+  "rel": "modifies",
+  "to": "candidate"
+ },
+ {
+  "from": "v-reset",
+  "rel": "produces",
+  "to": "recommended"
+ },
+ {
+  "from": "kind",
+  "rel": "configures",
+  "to": "v-substitute"
+ },
+ {
+  "from": "v-substitute",
+  "rel": "modifies",
+  "to": "term"
+ },
+ {
+  "from": "chosen",
+  "rel": "mutually exclusive with",
+  "to": "recommended"
+ }
+]

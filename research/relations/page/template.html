@@ -1,0 +1,324 @@
+<title>Relation Axes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root {
+  --ground: #f2f4f6;
+  --surface: #ffffff;
+  --ink: #16202b;
+  --muted: #5b6b7a;
+  --faint: #8a98a6;
+  --rule: #d5dce3;
+  --core: #0f6e6a;
+  --core-soft: #e1efee;
+  --added: #a8661a;
+  --added-soft: #f6ead9;
+  --focus: #2f6fd6;
+  --sans: 'IBM Plex Sans', 'Helvetica Neue', Arial, sans-serif;
+  --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #0e1419; --surface: #151d24; --ink: #e4eaf0; --muted: #93a3b3; --faint: #6c7c8b;
+    --rule: #26323d; --core: #45c2b8; --core-soft: #12302f; --added: #e3a64a; --added-soft: #33260f; --focus: #7aa7f0;
+  }
+}
+:root[data-theme="dark"] {
+  --ground: #0e1419; --surface: #151d24; --ink: #e4eaf0; --muted: #93a3b3; --faint: #6c7c8b;
+  --rule: #26323d; --core: #45c2b8; --core-soft: #12302f; --added: #e3a64a; --added-soft: #33260f; --focus: #7aa7f0;
+}
+* { box-sizing: border-box; }
+body { background: var(--ground); color: var(--ink); font: 15px/1.55 var(--sans); padding-inline: 20px; padding-block: 28px 64px; }
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--cond); font-weight: 600; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.1rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; }
+.lede { max-width: 66ch; color: var(--muted); margin-top: 8px; }
+.tally { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-family: var(--mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tally b { color: var(--ink); font-weight: 500; }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 9px; height: 9px; border-radius: 2px; background: var(--core); display: inline-block; }
+.dot.added { background: var(--added); }
+code, .rel { font-family: var(--mono); font-size: 0.86em; }
+.sec-head { display: grid; gap: 6px; margin-bottom: 14px; }
+.sec-head p { color: var(--muted); max-width: 70ch; }
+
+/* axes */
+.axes { display: grid; gap: 2px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.axis { background: var(--surface); display: grid; grid-template-columns: 200px 1fr; gap: 20px; padding: 18px 20px; }
+.axis-name h3 { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.86rem; }
+.axis-name p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+.track { display: grid; gap: 6px; }
+.ends { display: flex; justify-content: space-between; font-family: var(--cond); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); }
+.line { position: relative; display: flex; flex-wrap: wrap; gap: 8px; padding-block: 6px; }
+.line.spanned::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); z-index: 0; }
+.chip { position: relative; z-index: 1; font-family: var(--mono); font-size: 0.84rem; padding: 3px 9px; border-radius: 3px; background: var(--core-soft); color: var(--core); border: 1px solid transparent; white-space: nowrap; }
+.chip.added { background: var(--added-soft); color: var(--added); border-color: var(--added); border-style: dashed; }
+.defs { display: grid; gap: 4px; margin-top: 8px; }
+.def { display: grid; grid-template-columns: minmax(150px, 190px) 1fr; gap: 12px; font-size: 0.9rem; }
+.def .n { font-family: var(--mono); font-size: 0.82rem; color: var(--core); padding-top: 1px; }
+.def.added .n { color: var(--added); }
+.def .inv { color: var(--faint); }
+.def .m { color: var(--ink); }
+.def .s { color: var(--muted); font-size: 0.84rem; }
+.def .s b { color: var(--ink); font-weight: 500; }
+
+/* candidates */
+.tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-bottom: 12px; }
+.tools input[type=search] { font: inherit; padding: 6px 10px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--ink); min-width: 0; width: 240px; max-width: 100%; }
+.tools label { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+.notice { font-size: 0.88rem; color: var(--muted); border-left: 3px solid var(--added); padding: 4px 10px; background: var(--surface); }
+.group-title { font-family: var(--cond); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--faint); margin: 18px 0 6px; }
+.cands { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+.cand { background: var(--surface); display: grid; grid-template-columns: minmax(170px, 210px) 1fr auto; gap: 14px; padding: 11px 16px; align-items: start; }
+.cand.is-added { background: color-mix(in srgb, var(--added-soft) 55%, var(--surface)); }
+.cand .n { font-family: var(--mono); font-size: 0.88rem; font-weight: 500; }
+.cand .inv { font-family: var(--mono); font-size: 0.78rem; color: var(--faint); }
+.cand .m { font-size: 0.92rem; }
+.cand .s { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+.cand .s b { color: var(--ink); font-weight: 500; }
+.status { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag { font-family: var(--cond); font-size: 0.74rem; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--rule); color: var(--muted); }
+.tag.fold { border-color: var(--core); color: var(--core); }
+.tag.marg { border-color: var(--added); color: var(--added); }
+.tag.on { background: var(--added); border-color: var(--added); color: var(--surface); }
+.act { display: flex; gap: 6px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
+.act select, .act input { font: inherit; font-size: 0.86rem; padding: 4px 6px; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--ink); max-width: 150px; }
+button { font: 500 0.86rem var(--sans); padding: 5px 12px; border-radius: 4px; border: 1px solid var(--ink); background: var(--ink); color: var(--surface); cursor: pointer; }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--rule); }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* marginal + eval */
+.marg { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.marg article { background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; padding: 12px 14px; font-size: 0.9rem; }
+.marg h3 { font-size: 0.95rem; margin-bottom: 4px; }
+.marg p { color: var(--muted); }
+.marg em, .def em, .cand em { font-style: italic; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; background: var(--surface); border: 1px solid var(--rule); border-radius: 6px; min-width: 420px; }
+th, td { padding: 7px 14px; border-bottom: 1px solid var(--rule); text-align: left; font-size: 0.9rem; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-size: 0.84rem; }
+tr:last-child td { border-bottom: 0; }
+.evalnote { color: var(--muted); font-size: 0.9rem; max-width: 70ch; margin-top: 10px; }
+
+@media (max-width: 720px) {
+  .axis { grid-template-columns: 1fr; gap: 10px; }
+  .def { grid-template-columns: 1fr; gap: 0; }
+  .cand { grid-template-columns: 1fr; gap: 6px; }
+  .act { justify-content: flex-start; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Relation Axes</h1>
+    <p class="lede">The relations a semanticore job can draw between its concepts: a core set on nine axes, each axis one question about two concepts with its answers ordered from one end to the other. Below the core are the candidates it replaced. Add one to an axis and it joins the set.</p>
+    <div class="tally" id="tally"></div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <h2>The set</h2>
+      <p>Solid chips are the core. Dashed ones were added from the candidates below.</p>
+    </div>
+    <div class="axes" id="axes"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Candidates</h2>
+      <p>Relations from the long list that are not in the core. Each says where it folds today: into a core relation as a synonym, with the direction reversed, or nowhere.</p>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Filter relations" aria-label="Filter relations">
+      <label><input type="checkbox" id="unfolded"> only ones with no home</label>
+    </div>
+    <p class="notice" id="notice" hidden></p>
+    <div id="cands"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Marginal cases</h2>
+      <p>Where the core loses something or a fold is doubtful. From <code>relations.md</code> in the semanticore repo.</p>
+    </div>
+    <div class="marg" id="marg"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <h2>Automatic linking, measured</h2>
+      <p>Sonnet proposing links for the semanticore job's 24 concepts in one pass, scored against the links written by hand. Both runs scored after folding into the core set.</p>
+    </div>
+    <div class="tbl"><table>
+      <tr><th></th><th class="num">long list</th><th class="num">core, by axis</th></tr>
+      <tr><td>links proposed</td><td class="num">29</td><td class="num">56</td></tr>
+      <tr><td>match a hand link exactly</td><td class="num">9</td><td class="num">14</td></tr>
+      <tr><td>same pair, other relation</td><td class="num">9</td><td class="num">12</td></tr>
+      <tr><td>pairs the hand links lack</td><td class="num">11</td><td class="num">30</td></tr>
+      <tr><td>hand links missed</td><td class="num">11 / 29</td><td class="num"> 4 / 29</td></tr>
+      <tr><td>tokens in / out</td><td class="num">34k / 31k</td><td class="num">32k / 37k</td></tr>
+    </table></div>
+    <p class="evalnote">The second run also told the model not to skip the time and contrast axes, so the gain is not the smaller set's alone. About nine of its thirty extra links are pairwise exclusions between the four states of <code>pick</code>; the hand links are one model's opinion too, not ground truth.</p>
+  </section>
+</div>
+
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var CORE_AXES = D.axes.map(function (a) { return a.axis; });
+  var added = {};          // slug -> {name, axis}
+  var db = null, writable = false, pending = {};
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function md(s) {
+    return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  }
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+  function candByName(n) { for (var i = 0; i < D.cands.length; i++) if (D.cands[i].name === n) return D.cands[i]; return null; }
+  function addedList() { return Object.keys(added).map(function (k) { return added[k]; }); }
+  function allAxes() {
+    var extra = [];
+    addedList().forEach(function (a) { if (CORE_AXES.indexOf(a.axis) < 0 && extra.indexOf(a.axis) < 0) extra.push(a.axis); });
+    return CORE_AXES.concat(extra.sort());
+  }
+
+  function renderTally() {
+    var n = addedList().length;
+    var core = D.axes.reduce(function (t, a) { return t + a.rels.length; }, 0);
+    document.getElementById('tally').innerHTML =
+      '<span class="key"><span class="dot"></span><b>' + core + '</b> core</span>' +
+      '<span class="key"><span class="dot added"></span><b>' + n + '</b> added</span>' +
+      '<span><b>' + (D.cands.length - n) + '</b> candidates</span>' +
+      '<span><b>' + allAxes().length + '</b> axes</span>';
+  }
+
+  function defRow(r, isAdded) {
+    return '<div class="def' + (isAdded ? ' added' : '') + '"><div class="n">' + esc(r.name) + (r.inv !== r.name ? ' <span class="inv">/ ' + esc(r.inv) + '</span>' : '') + '</div>' +
+      '<div><span class="m">' + md(r.means) + '</span><div class="s">' + md(r.syn) + '</div></div></div>';
+  }
+
+  function renderAxes() {
+    var byAxis = {};
+    addedList().forEach(function (a) { (byAxis[a.axis] = byAxis[a.axis] || []).push(a); });
+    var html = allAxes().map(function (name) {
+      var a = D.axes.filter(function (x) { return x.axis === name; })[0] || { axis: name, span: '', question: 'Added here.', rels: [] };
+      var extra = (byAxis[name] || []).map(function (x) { return candByName(x.name); }).filter(Boolean);
+      var ends = a.span.indexOf(' to ') > 0 ? a.span.split(' to ') : null;
+      var chips = a.rels.map(function (r) { return '<span class="chip">' + esc(r.name) + '</span>'; })
+        .concat(extra.map(function (r) { return '<span class="chip added">' + esc(r.name) + '</span>'; })).join('');
+      return '<div class="axis"><div class="axis-name"><h3>' + esc(name) + '</h3><p>' + md(a.question) + '</p></div>' +
+        '<div class="track">' + (ends ? '<div class="ends"><span>' + esc(ends[0]) + '</span><span>' + esc(ends[1]) + '</span></div>' : (a.span ? '<div class="ends"><span>' + esc(a.span) + '</span></div>' : '')) +
+        '<div class="line' + (a.rels.length + extra.length > 1 ? ' spanned' : '') + '">' + chips + '</div>' +
+        '<div class="defs">' + a.rels.map(function (r) { return defRow(r, false); }).join('') + extra.map(function (r) { return defRow(r, true); }).join('') + '</div></div></div>';
+    }).join('');
+    document.getElementById('axes').innerHTML = html;
+  }
+
+  function axisOptions(sel) {
+    return allAxes().map(function (a) { return '<option value="' + esc(a) + '"' + (a === sel ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') +
+      '<option value="__new">new axis…</option>';
+  }
+  function suggestAxis(c) {
+    if (!c.fold) return CORE_AXES[0];
+    for (var i = 0; i < D.axes.length; i++) for (var j = 0; j < D.axes[i].rels.length; j++) if (D.axes[i].rels[j].name === c.fold) return D.axes[i].axis;
+    return CORE_AXES[0];
+  }
+
+  function renderCands() {
+    var q = document.getElementById('q').value.trim().toLowerCase();
+    var onlyUnfolded = document.getElementById('unfolded').checked;
+    var groups = [];
+    D.cands.forEach(function (c) {
+      if (onlyUnfolded && c.fold) return;
+      if (q && (c.name + ' ' + c.inv + ' ' + c.means + ' ' + c.syn).toLowerCase().indexOf(q) < 0) return;
+      var g = groups.filter(function (x) { return x.name === c.group; })[0];
+      if (!g) groups.push(g = { name: c.group, items: [] });
+      g.items.push(c);
+    });
+    var html = groups.map(function (g) {
+      return '<div class="group-title">' + esc(g.name) + '</div><div class="cands">' + g.items.map(function (c) {
+        var id = slug(c.name), on = added[id], busy = pending[id];
+        var tags = [];
+        if (on) tags.push('<span class="tag on">on ' + esc(on.axis) + '</span>');
+        if (c.fold) tags.push('<span class="tag fold">folds into ' + esc(c.fold) + (c.rev ? ', reversed' : '') + '</span>');
+        else tags.push('<span class="tag">no home</span>');
+        if (c.marginal !== null && c.marginal !== undefined) tags.push('<span class="tag marg">marginal case</span>');
+        var act = on
+          ? '<button class="ghost" data-remove="' + id + '"' + (writable && !busy ? '' : ' disabled') + '>Remove</button>'
+          : '<select id="ax-' + id + '" aria-label="Axis for ' + esc(c.name) + '"' + (writable ? '' : ' disabled') + '>' + axisOptions(suggestAxis(c)) + '</select>' +
+            '<input id="nx-' + id + '" placeholder="axis name" aria-label="New axis name" hidden>' +
+            '<button data-add="' + id + '"' + (writable && !busy ? '' : ' disabled') + '>Add</button>';
+        return '<div class="cand' + (on ? ' is-added' : '') + '"><div><div class="n">' + esc(c.name) + '</div>' + (c.inv !== c.name ? '<div class="inv">' + esc(c.inv) + '</div>' : '') + '</div>' +
+          '<div><div class="m">' + md(c.means) + '</div><div class="s">' + md(c.syn) + '</div><div class="status">' + tags.join('') + '</div></div>' +
+          '<div class="act">' + act + '</div></div>';
+      }).join('') + '</div>';
+    }).join('');
+    document.getElementById('cands').innerHTML = html || '<p class="notice">Nothing matches.</p>';
+  }
+
+  function renderMarg() {
+    document.getElementById('marg').innerHTML = D.marginal.map(function (m) {
+      return '<article><h3>' + md(m.title) + '</h3><p>' + md(m.text) + '</p></article>';
+    }).join('');
+  }
+
+  function render() { renderTally(); renderAxes(); renderCands(); }
+
+  function notice(msg) { var n = document.getElementById('notice'); n.textContent = msg; n.hidden = !msg; }
+
+  document.getElementById('cands').addEventListener('change', function (e) {
+    if (e.target.tagName !== 'SELECT') return;
+    var id = e.target.id.slice(3), nx = document.getElementById('nx-' + id);
+    if (nx) { nx.hidden = e.target.value !== '__new'; if (!nx.hidden) nx.focus(); }
+  });
+  document.getElementById('cands').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !db || !writable) return;
+    var id = b.getAttribute('data-add') || b.getAttribute('data-remove');
+    var ref = db.collection('added').doc(id);
+    pending[id] = true; renderCands();
+    var done = function () { delete pending[id]; renderCands(); };
+    var fail = function (err) {
+      delete pending[id];
+      if (err && (err.code === 'not_granted' || err.code === 'revoked')) { writable = false; notice('This view is read-only: adding is off.'); }
+      else notice('That change did not save (' + (err && err.code || 'error') + '). Try again.');
+      renderCands();
+    };
+    if (b.hasAttribute('data-add')) {
+      var c = D.cands.filter(function (x) { return slug(x.name) === id; })[0];
+      var axis = document.getElementById('ax-' + id).value;
+      if (axis === '__new') axis = document.getElementById('nx-' + id).value.trim().toLowerCase();
+      if (!axis) { delete pending[id]; notice('Name the new axis first.'); renderCands(); return; }
+      notice('');
+      ref.set({ name: c.name, axis: axis, at: new Date().toISOString() }).then(done, fail);
+    } else {
+      ref.delete().then(done, fail);
+    }
+  });
+  document.getElementById('q').addEventListener('input', renderCands);
+  document.getElementById('unfolded').addEventListener('change', renderCands);
+
+  renderMarg();
+  render();
+
+  if (window.claude && window.claude.use) {
+    window.claude.use('db').then(function (d) {
+      if (!d) { notice('Adding relations needs the page open on claude.ai.'); return; }
+      db = d; writable = true; render();
+      db.collection('added').onSnapshot(function (snap) {
+        var next = {};
+        snap.docs.forEach(function (doc) { var v = doc.data(); if (v && v.name && v.axis) next[doc.id] = { name: v.name, axis: v.axis }; });
+        added = next; render();
+      }, function (err) { writable = false; notice('Lost the connection to the saved set (' + err.code + '). Reload to try again.'); render(); });
+    });
+  } else {
+    notice('Adding relations needs the page open on claude.ai.');
+  }
+})();
+</script>

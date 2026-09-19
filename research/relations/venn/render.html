@@ -1,0 +1,11 @@
+<div id="out"></div>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@12/dist/mermaid.esm.min.mjs';
+mermaid.initialize({ startOnLoad: false });
+const srcs = {"t0": "venn-beta\n  title mutually exclusive with\n  set U[\"neither\"]:100\n  set A:11\n  set B:11\n  union U,A:11\n  union U,B:11\n  union A,B:3\n  union U,A,B:3\n  style U fill:#0f6e6a, fill-opacity:0.25, stroke:#16202b, stroke-width:2\n  style A fill:#0f6e6a, fill-opacity:0.85, stroke:#16202b, stroke-width:2\n  style B fill:#0f6e6a, fill-opacity:0.85, stroke:#16202b, stroke-width:2\n  style A,B fill:#ffffff, fill-opacity:1", "t1": "venn-beta\n  title alternative to\n  set U[\"neither\"]:100\n  set A:11\n  set B:11\n  union U,A:11\n  union U,B:11\n  union A,B:3\n  union U,A,B:3\n  style U fill:#ffffff, fill-opacity:1, stroke:#16202b, stroke-width:2\n  style A fill:#0f6e6a, fill-opacity:0.85, stroke:#16202b, stroke-width:2\n  style B fill:#0f6e6a, fill-opacity:0.85, stroke:#16202b, stroke-width:2\n  style A,B fill:#ffffff, fill-opacity:1", "t2": "venn-beta\n  title accompanies\n  set U[\"neither\"]:100\n  set A:11\n  set B:11\n  union U,A:11\n  union U,B:11\n  union A,B:3\n  union U,A,B:3\n  style U fill:#0f6e6a, fill-opacity:0.25, stroke:#16202b, stroke-width:2\n  style A fill:#ffffff, fill-opacity:1, stroke:#16202b, stroke-width:2\n  style B fill:#0f6e6a, fill-opacity:0.85, stroke:#16202b, stroke-width:2\n  style A,B fill:#0f6e6a, fill-opacity:0.85", "t3": "venn-beta\n  title complements\n  set U[\"neither\"]:100\n  set A:11\n  set B:11\n  union U,A:11\n  union U,B:11\n  union A,B:3\n  union U,A,B:3\n  style U fill:#0f6e6a, fill-opacity:0.25, stroke:#16202b, stroke-width:2\n  style A fill:#ffffff, fill-opacity:1, stroke:#16202b, stroke-width:2\n  style B fill:#ffffff, fill-opacity:1, stroke:#16202b, stroke-width:2\n  style A,B fill:#0f6e6a, fill-opacity:0.85"};
+for (const [id, src] of Object.entries(srcs)) {
+  try { const { svg } = await mermaid.render(id, src); document.getElementById('out').insertAdjacentHTML('beforeend', `<div style="width:320px;display:inline-block">${svg}</div>`); }
+  catch (e) { document.getElementById('out').insertAdjacentHTML('beforeend', `<pre>${id}: ${e.message}</pre>`); }
+}
+window.done = true;
+</script>

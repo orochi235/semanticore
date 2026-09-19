@@ -1,0 +1,338 @@
+[
+ {
+  "from": "role",
+  "axis": "composition",
+  "rel": "part of",
+  "to": "job"
+ },
+ {
+  "from": "candidate",
+  "axis": "composition",
+  "rel": "part of",
+  "to": "job"
+ },
+ {
+  "from": "set",
+  "axis": "composition",
+  "rel": "part of",
+  "to": "job"
+ },
+ {
+  "from": "v-build",
+  "axis": "effect",
+  "rel": "reads",
+  "to": "job"
+ },
+ {
+  "from": "gloss",
+  "axis": "reference",
+  "rel": "describes",
+  "to": "role"
+ },
+ {
+  "from": "kind",
+  "axis": "composition",
+  "rel": "attribute of",
+  "to": "role"
+ },
+ {
+  "from": "incumbent",
+  "axis": "composition",
+  "rel": "attribute of",
+  "to": "role"
+ },
+ {
+  "from": "candidate",
+  "axis": "composition",
+  "rel": "member of",
+  "to": "role"
+ },
+ {
+  "from": "field",
+  "axis": "composition",
+  "rel": "part of",
+  "to": "role"
+ },
+ {
+  "from": "pick",
+  "axis": "realization",
+  "rel": "implements",
+  "to": "role"
+ },
+ {
+  "from": "candidate",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "term"
+ },
+ {
+  "from": "pick",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "term"
+ },
+ {
+  "from": "incumbent",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "term"
+ },
+ {
+  "from": "recommended",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "chosen",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "kept",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "writein",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "pick"
+ },
+ {
+  "from": "recommended",
+  "axis": "contrast",
+  "rel": "mutually exclusive with",
+  "to": "chosen"
+ },
+ {
+  "from": "recommended",
+  "axis": "contrast",
+  "rel": "mutually exclusive with",
+  "to": "kept"
+ },
+ {
+  "from": "recommended",
+  "axis": "contrast",
+  "rel": "mutually exclusive with",
+  "to": "writein"
+ },
+ {
+  "from": "chosen",
+  "axis": "contrast",
+  "rel": "mutually exclusive with",
+  "to": "kept"
+ },
+ {
+  "from": "chosen",
+  "axis": "contrast",
+  "rel": "mutually exclusive with",
+  "to": "writein"
+ },
+ {
+  "from": "kept",
+  "axis": "contrast",
+  "rel": "mutually exclusive with",
+  "to": "writein"
+ },
+ {
+  "from": "chosen",
+  "axis": "time",
+  "rel": "supersedes",
+  "to": "recommended"
+ },
+ {
+  "from": "kept",
+  "axis": "time",
+  "rel": "supersedes",
+  "to": "recommended"
+ },
+ {
+  "from": "writein",
+  "axis": "time",
+  "rel": "supersedes",
+  "to": "recommended"
+ },
+ {
+  "from": "enshrined",
+  "axis": "condition",
+  "rel": "state of",
+  "to": "pick"
+ },
+ {
+  "from": "v-enshrine",
+  "axis": "effect",
+  "rel": "produces",
+  "to": "enshrined"
+ },
+ {
+  "from": "v-enshrine",
+  "axis": "effect",
+  "rel": "modifies",
+  "to": "pick"
+ },
+ {
+  "from": "enshrined",
+  "axis": "contrast",
+  "rel": "overrides",
+  "to": "v-reset"
+ },
+ {
+  "from": "v-pick",
+  "axis": "effect",
+  "rel": "reads",
+  "to": "candidate"
+ },
+ {
+  "from": "v-pick",
+  "axis": "effect",
+  "rel": "produces",
+  "to": "chosen"
+ },
+ {
+  "from": "v-pick",
+  "axis": "effect",
+  "rel": "produces",
+  "to": "writein"
+ },
+ {
+  "from": "v-keep",
+  "axis": "classification",
+  "rel": "kind of",
+  "to": "v-pick"
+ },
+ {
+  "from": "v-keep",
+  "axis": "effect",
+  "rel": "reads",
+  "to": "incumbent"
+ },
+ {
+  "from": "v-keep",
+  "axis": "effect",
+  "rel": "produces",
+  "to": "kept"
+ },
+ {
+  "from": "v-star",
+  "axis": "effect",
+  "rel": "modifies",
+  "to": "candidate"
+ },
+ {
+  "from": "v-reset",
+  "axis": "effect",
+  "rel": "produces",
+  "to": "recommended"
+ },
+ {
+  "from": "v-reset",
+  "axis": "time",
+  "rel": "inverts",
+  "to": "v-pick"
+ },
+ {
+  "from": "v-substitute",
+  "axis": "effect",
+  "rel": "reads",
+  "to": "pick"
+ },
+ {
+  "from": "v-substitute",
+  "axis": "effect",
+  "rel": "modifies",
+  "to": "gloss"
+ },
+ {
+  "from": "kind",
+  "axis": "dependence",
+  "rel": "constrains",
+  "to": "v-substitute"
+ },
+ {
+  "from": "v-pick",
+  "axis": "time",
+  "rel": "precedes",
+  "to": "v-substitute"
+ },
+ {
+  "from": "v-pick",
+  "axis": "time",
+  "rel": "precedes",
+  "to": "v-enshrine"
+ },
+ {
+  "from": "candidate",
+  "axis": "dependence",
+  "rel": "constrains",
+  "to": "recommended"
+ },
+ {
+  "from": "recommended",
+  "axis": "dependence",
+  "rel": "derived from",
+  "to": "set"
+ },
+ {
+  "from": "kept",
+  "axis": "dependence",
+  "rel": "derived from",
+  "to": "incumbent"
+ },
+ {
+  "from": "field",
+  "axis": "reference",
+  "rel": "identifies",
+  "to": "set"
+ },
+ {
+  "from": "field",
+  "axis": "composition",
+  "rel": "attribute of",
+  "to": "candidate"
+ },
+ {
+  "from": "candidate",
+  "axis": "composition",
+  "rel": "member of",
+  "to": "set"
+ },
+ {
+  "from": "v-build",
+  "axis": "dependence",
+  "rel": "requires",
+  "to": "candidate"
+ },
+ {
+  "from": "v-build",
+  "axis": "dependence",
+  "rel": "requires",
+  "to": "recommended"
+ },
+ {
+  "from": "informal",
+  "axis": "composition",
+  "rel": "attribute of",
+  "to": "role"
+ },
+ {
+  "from": "important",
+  "axis": "composition",
+  "rel": "attribute of",
+  "to": "role"
+ },
+ {
+  "from": "recommended",
+  "axis": "dependence",
+  "rel": "derived from",
+  "to": "job"
+ },
+ {
+  "from": "incumbent",
+  "axis": "contrast",
+  "rel": "mutually exclusive with",
+  "to": "candidate"
+ }
+]

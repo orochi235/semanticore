@@ -3,3 +3,5 @@ out/
 .playwright-mcp/
 *.picks.json
 *.chat.json
+research/relations/out/
+__pycache__/
