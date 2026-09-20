@@ -163,7 +163,7 @@ each script does).
 
 **Open, each waiting on Mike:**
 
-- *fills*: I recommended one relation, fills / filled by, replacing *role of*, on classification
+- *fulfills*: I recommended one relation, fulfills / fulfilled by, replacing *role of*, on classification
   (not dependence: neither end needs the other). He has not answered.
 - The clustering (`matrix/analyze.py`, groups tab) suggested a lineage axis (derived from, fork of,
   supersedes, overrides) and put agency inside dependence. Tentative: it rests on first-pass scores

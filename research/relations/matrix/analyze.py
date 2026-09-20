@@ -11,10 +11,10 @@ X = np.array([[float(v) if v != '' else 0.0 for v in r[1:len(feats) + 1]] for r 
 keep = X.std(0) > 0; feats = [f for f, k in zip(feats, keep) if k]; X = X[:, keep]
 status = {r[0]: (r[4], r[5] if len(r) > 5 else '') for r in mat}
 # axis for each relation: its own if core; the axis of its fold target if folded
-core_axis = {n: s[1] for n, s in status.items() if s[0] == 'core'}
+core_axis = {n: s[1] for n, s in status.items() if s[0] in ('core', 'provisional')}
 def axis_of(n):
     st, home = status[n]
-    if st == 'core': return home
+    if st in ('core', 'provisional'): return home
     if st == 'folded': return core_axis.get(home.replace(' (reversed)', ''), '')
     return ''
 axes = [axis_of(n) for n in names]
@@ -49,5 +49,5 @@ for k in sorted({9, best}):
         axs = ', '.join(f'{a} {n}' for a, n in sorted(ax.items(), key=lambda x: -x[1]))
         print(f'   group {c:2d} ({len(members):2d}) [{axs}]: {", ".join(members)}')
 lab9 = fcluster(Z, 9, 'maxclust'); labb = fcluster(Z, best, 'maxclust')
-json.dump({'names': names, 'axes': axes, 'status': [status[n][0] for n in names], 'pcs': pcs.tolist(), 'var': var.tolist(), 'k9': lab9.tolist(), 'kbest': labb.tolist(), 'best': int(best), 'feats': feats, 'Vt': Vt[:4].tolist()}, open(OUT / 'analysis.json', 'w'))
+json.dump({'names': names, 'axes': axes, 'status': [status[n][0] for n in names], 'pcs': pcs.tolist(), 'var': var.tolist(), 'k9': lab9.tolist(), 'kbest': labb.tolist(), 'best': int(best), 'feats': feats, 'Vt': Vt[:4].tolist(), 'X': X.tolist()}, open(OUT / 'analysis.json', 'w'))
 print('4/4 saved', flush=True)

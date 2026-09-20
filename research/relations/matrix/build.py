@@ -158,7 +158,7 @@ for sec in long[long.index('### '):].split('### ')[1:]:
     for m in re.finditer(r'^\| \*\*(.+?)\*\* \| (.+?) \| (.+?) \|', sec, re.M):
         order.append((m.group(1), m.group(2), m.group(3), g))
 extra = [('same as','same as','the same thing under another name','classification'),
-         ('fills','filled by','occupies a slot: a term fills a role','classification'),
+         ('fulfills','fulfilled by','occupies a slot: a term fulfills a role','classification'),
          ('jointly exhaustive','jointly exhaustive','at least one of the two always holds','contrast'),
          ('independent of','independent of','knowing one says nothing about the other','contrast')]
 names = [o[0] for o in order] + [e[0] for e in extra]
