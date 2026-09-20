@@ -40,11 +40,12 @@ export function serve(jobPath, { port, model, configDir }) {
     } catch { return []; }
   }
   function rebuild(focus) {
-    let job;
-    try { job = JSON.parse(readFileSync(jobPath, 'utf8')); } catch (e) { return fail([`${basename(jobPath)}: ${e.message}`]); }
+    let text, job;
+    try { text = readFileSync(jobPath, 'utf8'); job = JSON.parse(text); } catch (e) { return fail([`${basename(jobPath)}: ${e.message}`]); }
     const { errors } = validate(job);
     if (errors.length) return fail(errors);
     page = render(job, { served: true });
+    built = text;
     lastErrors = [];
     broadcast('rebuilt', focus ? { focus } : {});
     console.log(`${new Date().toLocaleTimeString()} rebuilt ${basename(jobPath)}`);
@@ -62,19 +63,23 @@ export function serve(jobPath, { port, model, configDir }) {
     for (const res of clients) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   }
 
+  let built = '';
   rebuild();
   let pending = null;
-  let lastText = readFileSync(jobPath, 'utf8');
-  watch(jobPath, () => {
+  // What the page was built from, never what happens to be on disk: an edit made while a chat
+  // turn holds the watcher shut is still pending when the turn ends, whoever made it.
+  function sync() {
+    let text;
+    try { text = readFileSync(jobPath, 'utf8'); } catch { return; }
+    if (text === built) return;
+    rebuild();
+  }
+  // The directory, not the file: an editor that writes by atomic replace gives the job a new
+  // inode, and a watch bound to the old one is dead from then on with no error to say so.
+  watch(dir, (_event, name) => {
+    if (name && name !== basename(jobPath)) return;
     clearTimeout(pending);
-    pending = setTimeout(() => {
-      if (chat.busy) return;
-      let text;
-      try { text = readFileSync(jobPath, 'utf8'); } catch { return; }
-      if (text === lastText) return;
-      lastText = text;
-      rebuild();
-    }, 150);
+    pending = setTimeout(() => { if (!chat.busy) sync(); }, 150);
   });
 
   function readState() {
@@ -221,7 +226,6 @@ Be brief: a few sentences, US English, no headings.`;
     chat.messages.push({ who: 'agent', text: reply });
     saveChat();
     chat.busy = false;
-    lastText = after;
     return after !== before;
   }
 
@@ -276,6 +280,7 @@ Be brief: a few sentences, US English, no headings.`;
       });
       res.end(JSON.stringify({ type: 'done' }) + '\n');
       if (changed) rebuild(roleKeys().find((k) => !keysBefore.has(k)));
+      sync();
       return;
     }
     res.writeHead(404);
