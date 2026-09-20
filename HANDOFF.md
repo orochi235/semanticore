@@ -1,4 +1,4 @@
-# Handoff — semanticore, 2026-09-15
+# Handoff — semanticore, 2026-09-19
 
 **For:** the session that builds semanticore, or the next one that runs the naming process on a
 new subject. **Answers:** what state the repos are in, what the first run of the process taught
@@ -129,7 +129,8 @@ These are about blits but the pattern recurs.
 
 ## Relations between roles (2026-09-18 and 19)
 
-A role can declare typed links to other roles; the page shows them under the gloss lead. The list,
+A role can declare typed links to other roles; the page shows them under the gloss lead. Twenty-four
+relations on nine axes; the list,
 its nine axes and the open cases are in `relations.md`; the code is `src/relations.js`, checked by
 `test/relations.test.js`. The research behind it is in `research/relations/` (its README says what
 each script does).
@@ -194,5 +195,5 @@ each script does).
   says "table"; it is the document the rename lands on.
 - `was` on verb roles holds the signature, duplicating `signature`; the generator shows the
   signature beside a verb and the bare key in the picks table, so `was` on verbs is unused.
-- `relations.md` has an uncommitted stray "d" in its title ("# dRelations"), left for Mike to
-  revert or keep.
+- The working tree is clean through 2026-09-19; the last three commits are the relation set, the
+  folds down to 24, and the matrix sheet scripts.
