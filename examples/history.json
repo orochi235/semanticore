@@ -1642,7 +1642,7 @@
    },
    "links": [
     {
-     "rel": "reads",
+     "rel": "consumes",
      "to": "edit"
     },
     {
@@ -1784,7 +1784,7 @@
    },
    "links": [
     {
-     "rel": "reads",
+     "rel": "consumes",
      "to": "edit"
     },
     {

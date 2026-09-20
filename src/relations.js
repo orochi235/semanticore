@@ -3,11 +3,11 @@
 // either role. relations.md explains each, the names folded into them, and the cases still open.
 export const AXES = [
   ['classification', 'general to specific', [['kind of', 'has kind'], ['instance of', 'has instance'], ['same as', 'same as']]],
-  ['composition', 'tight to loose', [['part of', 'comprises'], ['attribute of', 'has attribute'], ['member of', 'has member'], ['contained in', 'contains']]],
+  ['composition', 'tight to loose', [['part of', 'comprises'], ['attribute of', 'has attribute'], ['member of', 'has member']]],
   ['condition', '', [['state of', 'has state']]],
   ['reference', 'exact to loose', [['identifies', 'identified by'], ['describes', 'described by']]],
   ['dependence', 'hard to soft', [['requires', 'required by'], ['derived from', 'derives'], ['constrains', 'constrained by'], ['overrides', 'overridden by']]],
-  ['effect', 'creates, reads, changes, destroys', [['produces', 'produced by'], ['reads', 'read by'], ['modifies', 'modified by'], ['consumes', 'consumed by']]],
+  ['effect', 'creates, changes, consumes', [['produces', 'produced by'], ['modifies', 'modified by'], ['consumes', 'consumed by']]],
   ['time', 'order, replacement, undoing', [['precedes', 'follows'], ['supersedes', 'superseded by'], ['inverts', 'inverts']]],
   ['contrast', 'apart to together', [['mutually exclusive with', 'mutually exclusive with'], ['alternative to', 'alternative to'], ['accompanies', 'accompanied by'], ['complements', 'complements']]],
   ['realization', '', [['implements', 'implemented by']]],

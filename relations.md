@@ -25,7 +25,7 @@ itself. The list lives in `src/relations.js`; a test keeps it and this page in s
 
 ## The relations
 
-Twenty-six relations on nine axes. Each axis is one question you can ask about two roles, and its
+Twenty-four relations on nine axes. Each axis is one question you can ask about two roles, and its
 relations run from one end of the possible answers to the other, so picking a link is two steps:
 which question, then where on it. Most of the longer list this replaced folds into one of these as
 a synonym; the rest are under *Marginal cases*.
@@ -54,8 +54,7 @@ that merely sits inside another.
 |---|---|---|---|---|
 | **part of** | comprises | a piece the other is built from | **component**, piece, portion, layer, step of; **whole** from the other end; meronym, RO `part_of`, UML composition | attempt is part of job |
 | **attribute of** | has attribute | a named value the other carries | **property**, field, facet, aspect, measure, unit; UML attribute | kind is an attribute of role |
-| **member of** | has member | one item of a collection | **element of**, entry in, one of; **collection** from the other end; `skos:member`, UML aggregation | batch is a member of history |
-| **contained in** | contains | inside the other without being made from it | **inside**, within, during; **container** from the other end; RO `located_in` | *a file is contained in a folder* |
+| **member of** | has member | one item of a collection, or anything held inside the other without being made from it | **element of**, entry in, one of, contained in, inside, within; **collection** and **container** from the other end; `skos:member`, UML aggregation, RO `located_in` | batch is a member of history |
 
 ### Condition
 
@@ -85,16 +84,15 @@ What does it need? From cannot exist without, to is shaped by, to is outranked b
 | **constrains** | constrained by | limits or sets how the other behaves | **restricts**, governs, configures, limit of, parameter of, schedules, prevents | checkpoint constrains squash |
 | **overrides** | overridden by | wins when the two disagree; says nothing about whether they can occur together | **takes precedence over**, shadows, trumps | enshrined overrides reset |
 
-### Effect: creates, reads, changes, destroys
+### Effect: creates, changes, consumes
 
-What does it do to the other? The four ends of a thing's life, in order.
+What does it do to the other? Make it, change it, or take it in.
 
 | relation | read from the other role | means | synonyms | example |
 |---|---|---|---|---|
 | **produces** | produced by | its result is the other | **outputs**, creates, makes, yields, emits; RO `has_output` | record produces edit |
-| **reads** | read by | uses the other without changing it | **inspects**, observes, queries, takes as input | compose reads edit |
 | **modifies** | modified by | changes the other in place | **mutates**, updates, transforms, extends | push modifies queue |
-| **consumes** | consumed by | uses the other up; it is gone or over afterward | **uses up**, ends, merges; RO `has_input`, loosely | ack consumes lease |
+| **consumes** | consumed by | takes the other as input, whether or not it survives | **takes as input**, reads, inspects, queries, uses up, ends, merges; RO `has_input` | ack consumes lease |
 
 ### Time: order, replacement, undoing
 
@@ -244,7 +242,7 @@ links it cost in `examples/` are named so the loss can be weighed.
 - **restores, reverts.** *Inverts* reads the same from both ends, so *undo inverts batch* would
   also say *batch inverts undo*. *Undo reverts batch* and *redo restores batch* were dropped. A
   one-way *undoes* / *undone by* would carry them.
-- **acts on.** Split between *reads* and *modifies*. *Star acts on candidate* became *modifies*,
+- **acts on.** Split between *consumes* and *modifies*. *Star acts on candidate* became *modifies*,
   a stretch; *keep acts on incumbent* was dropped. The plain "is the object of" has no home.
 - **role of.** Plays a part without being a kind of it: *a candidate plays recommended*. The
   automatic run found two of these and they were among its best links. Classification has no
@@ -252,7 +250,13 @@ links it cost in `examples/` are named so the loss can be weighed.
 - **refers to, represents.** The loose end of reference, beyond *describes*. Nothing in the
   example jobs needs it yet.
 - **starts, ends.** *Ends* folded into *consumes*, which fits a lease, which is over once acked.
-  It does not fit where the ended thing survives.
+- **contained in.** Folded into *member of*: in software a thing inside a container, like a file in
+  a folder, is an item in a collection. The time sense left with it.
+- **during.** Folded into *contained in* until it was folded away. It belongs on the time axis,
+  which has no relation for one span inside another; nothing in the example jobs needs one yet.
+- **reads.** Folded into *consumes*: in software, consuming means taking as input. Whether the
+  input survives is not in the relation; *compose consumes edit* and *squash consumes batch* read
+  alike, and the verb's gloss says which one keeps its input.
 - **sibling of.** Two kinds of one parent. Computable from two *kind of* links, so not declared;
   whether the page should show it is open. *Chosen sibling of kept* was dropped.
 - **determines, enables.** Both fold with the direction reversed: *a key determines a row* is *row

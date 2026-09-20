@@ -8,7 +8,7 @@ const FOLD = { 'special case of': 'kind of', 'variant of': 'kind of', 'synonym o
   'snapshot of': 'derived from', 'copy of': 'derived from', 'version of': 'derived from', 'fork of': 'derived from', 'encoding of': 'implements',
   'depends on': 'requires', 'configures': 'constrains', 'parameter of': 'constrains', 'schedules': 'constrains', 'prevents': 'constrains',
   'transforms': 'modifies', 'extends': 'modifies', 'ends': 'consumes', 'merges': 'consumes', 'deprecates': 'supersedes', 'successor of': 'precedes',
-  'opposite of': 'mutually exclusive with', 'fallback for': 'alternative to', 'realizes': 'implements', 'wraps': 'implements', 'adapter for': 'implements', 'shorthand for': 'same as' };
+  'opposite of': 'mutually exclusive with', 'fallback for': 'alternative to', 'realizes': 'implements', 'wraps': 'implements', 'adapter for': 'implements', 'shorthand for': 'same as', 'reads': 'consumes', 'contained in': 'member of' };
 const job = JSON.parse(readFileSync(jobPath, 'utf8'));
 const pk = (r) => (r.kind === 'verb' || r.kind === 'operation' ? `v-${r.key}` : r.key);
 const truth = [...job.roles, ...(job.verbs || [])].flatMap((r) => (r.links || []).map((l) => ({ from: pk(r), rel: l.rel, to: l.to })));
