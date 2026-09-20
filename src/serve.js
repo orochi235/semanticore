@@ -76,7 +76,7 @@ export function serve(jobPath, { port, model, configDir }) {
   }
   // The directory, not the file: an editor that writes by atomic replace gives the job a new
   // inode, and a watch bound to the old one is dead from then on with no error to say so.
-  watch(dir, (_event, name) => {
+  const watcher = watch(dir, (_event, name) => {
     if (name && name !== basename(jobPath)) return;
     clearTimeout(pending);
     pending = setTimeout(() => { if (!chat.busy) sync(); }, 150);
@@ -289,7 +289,22 @@ Be brief: a few sentences, US English, no headings.`;
   // A chat turn can run for minutes; Node's default request timeout would cut it off.
   server.requestTimeout = 0;
   server.headersTimeout = 0;
-  server.listen(port, '::', () => {
-    console.log(`semanticore: http://localhost:${port}/  (${basename(jobPath)}, chat model ${model}${existsSync(statePath) ? `, picks from ${basename(statePath)}` : ''})`);
+  // Resolves with the port actually bound, so a caller may pass 0 and ask afterwards.
+  const ready = new Promise((ok) => {
+    server.listen(port, '::', () => {
+      const bound = server.address().port;
+      console.log(`semanticore: http://localhost:${bound}/  (${basename(jobPath)}, chat model ${model}${existsSync(statePath) ? `, picks from ${basename(statePath)}` : ''})`);
+      ok(bound);
+    });
   });
+
+  function close() {
+    clearTimeout(pending);
+    watcher.close();
+    for (const c of children) c.kill('SIGTERM');
+    server.closeAllConnections?.();
+    return new Promise((ok) => server.close(ok));
+  }
+
+  return { server, ready, close };
 }
