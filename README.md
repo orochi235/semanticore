@@ -452,6 +452,11 @@ From the feature list of 2026-09-16, what is not built yet:
 - **Semantic web diagrams** of how roles relate, drawn from the relations.
 - **Iterating on source fields**: asking the agent for a whole new field's column across every role,
   and tracking which fields have been tried.
+- **Synonyms as a first-class mark.** A role can have one pick and other words that name the same
+  thing, such as blits's `projection` with `image` beside it. Today a synonym shows only when a role
+  is both informal and enshrined, as its other starred words. Wanted: mark any candidate or write-in
+  as a synonym of the pick on any role, show them beside it in the section and the reader's set,
+  and let the page's prose accept either word when it substitutes.
 
 ## Tests
 
