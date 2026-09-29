@@ -142,10 +142,9 @@ li > b, p > b { font-weight: 500; }
 .w.picked.chosen { box-shadow: inset 0 0 0 2px var(--paper); }
 .vocab td.picked { box-shadow: inset 0 0 0 1px var(--pick); background: var(--pick); color: var(--pick-ink); font-weight: 500; border-radius: 3px; padding-left: 6px; padding-right: 6px; }
 .vocab td.picked.chosen { box-shadow: inset 0 0 0 1px var(--pick), inset 0 0 0 3px var(--paper); }
-.r.sub.default, .vb.sub.default { border: none; padding: 0; margin: 0; text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
-.r.sub.default { text-decoration-color: var(--accent); }
-.vb.sub.default { text-decoration-color: var(--verb); }
-nav.toc .r.sub.default, nav.toc .vb.sub.default { text-decoration: none; }
+/* An unsettled term is always outlined: dashed while unpicked or the default, solid once chosen, none once enshrined. */
+.r.sub.default, .vb.sub.default, a.r.sub.default, a.vb.sub.default { border-style: dashed; text-decoration: none; }
+a.r:not(.sub):not(.informal), a.vb:not(.sub):not(.informal) { border: 1px dashed var(--muted); border-radius: 3px; padding: 0 0.28em; margin: 0 0.04em; text-decoration: none; }
 .w.picked.star::after, .w.picked.mystar::after { color: var(--pick-ink); }
 .legend { font-size: 0.86rem; color: var(--muted); margin: 0 0 20px; font-family: 'Instrument Sans', sans-serif; }
 .legend .star { color: var(--accent); }
