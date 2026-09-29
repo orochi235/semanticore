@@ -195,5 +195,8 @@ each script does).
   says "table"; it is the document the rename lands on.
 - `was` on verb roles holds the signature, duplicating `signature`; the generator shows the
   signature beside a verb and the bare key in the picks table, so `was` on verbs is unused.
-- The working tree is clean through 2026-09-19; the last three commits are the relation set, the
-  folds down to 24, and the matrix sheet scripts.
+- **Uncommitted work from 2026-09-20 sits in the working tree** (found 2026-09-29, owner unknown):
+  a header redesign (`render.js`, `page.css`), a fix in `page.js` that stops a browser posting its
+  recommended set over the saved picks file before it has read it, a test for that in
+  `test/serve.test.js`, and edits to the examples and the reference JSON. Commit or drop it as one
+  decision; later commits have been staged around it, hunk by hunk.
