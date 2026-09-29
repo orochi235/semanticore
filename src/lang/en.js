@@ -79,7 +79,7 @@ export function makeLang(extraIrregular) {
   function capitalize(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
 
   var strings = {
-    keep: 'keep', incumbent: 'provisional', writeIn: 'write-in', writeInPlaceholder: 'your own word', was: 'was', fixed: 'fixed',
+    keep: 'keep', incumbent: 'provisional', writeIn: 'write-in', writeInPlaceholder: 'your own word', added: 'added', synonyms: 'also', was: 'was', fixed: 'fixed',
     yours: 'yours', role: 'role', terms: 'Terms', concepts: 'concepts', verbs: 'Verbs', operations: 'Operations', notes: 'Notes', yourSet: 'Your set',
     reset: 'Reset to recommended', clear: 'Clear all', undo: 'Undo', redo: 'Redo',
     snapshots: 'Snapshots', saveSnapshot: 'Save snapshot', snapshotName: 'name this set', restore: 'restore', remove: 'delete', noSnapshots: 'None saved yet.',

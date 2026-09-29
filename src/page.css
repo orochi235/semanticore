@@ -118,6 +118,7 @@ li > b, p > b { font-weight: 500; }
 .term-head h3 { margin: 0; font-size: 1.15rem; }
 .term-head .now { color: var(--muted); font-size: 0.86rem; }
 .term-head .now code { font-size: 0.8rem; }
+.sc-synonyms { color: var(--muted); font-size: 0.9rem; font-style: italic; margin: 0 0 8px; }
 .gloss { color: var(--muted); font-size: 0.95rem; margin: 0 0 12px; }
 .gloss p { margin: 0 0 4px; color: var(--ink); }
 .gloss p.links { color: var(--muted); font-family: 'Instrument Sans', sans-serif; font-size: 0.85rem; margin: 0 0 6px; }

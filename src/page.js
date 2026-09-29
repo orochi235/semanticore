@@ -29,6 +29,8 @@
   var struck = {};
   // Candidates the reader starred, per role. The job's own stars are drawn hollow; these are filled.
   var starred = {};
+  // Words the reader added to a role's bank by pressing Enter in its write-in, per role, in order.
+  var added = {};
   // Roles filed under the sidebar's informal section at the last update. Ticking informal alone
   // does not move a role; update does.
   var filed = readJSON(KEY + '-filed', []);
@@ -50,12 +52,13 @@
     informal = readJSON(KEY + '-informal', {});
     struck = readJSON(KEY + '-struck', {});
     starred = readJSON(KEY + '-starred', {});
+    added = readJSON(KEY + '-added', {});
     important = readJSON(KEY + '-important', important);
     pos = Object.assign({}, CFG.pos, readJSON(KEY + '-pos', {}));
     notes = readJSON(KEY + '-notes', {});
   })();
   var served = /^https?:$/.test(location.protocol) && CFG.served;
-  function state() { return { picks: picks, chosen: chosen, written: written, locked: locked, informal: informal, struck: struck, important: important, pos: pos, notes: notes, starred: starred }; }
+  function state() { return { picks: picks, chosen: chosen, written: written, locked: locked, informal: informal, struck: struck, important: important, pos: pos, notes: notes, starred: starred, added: added }; }
   function save() {
     writeJSON(KEY, picks);
     writeJSON(KEY + '-chosen', chosen);
@@ -67,6 +70,7 @@
     writeJSON(KEY + '-pos', pos);
     writeJSON(KEY + '-notes', notes);
     writeJSON(KEY + '-starred', starred);
+    writeJSON(KEY + '-added', added);
     if (served) {
       try { fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state()) }).catch(function () {}); } catch (e) {}
     }
@@ -77,7 +81,7 @@
       if (picks[term] !== DEFAULTS[term]) chosen[term] = true;
       var sec = document.querySelector('.term[data-term="' + term + '"]');
       if (!sec) { delete picks[term]; delete chosen[term]; delete written[term]; delete locked[term]; return; }
-      var onButton = [].some.call(sec.querySelectorAll('.w'), function (b) { return b.textContent.trim() === picks[term]; });
+      var onButton = [].some.call(sec.querySelectorAll('.w'), function (b) { return b.textContent.trim() === picks[term]; }) || (added[term] || []).indexOf(picks[term]) >= 0;
       if (!onButton && written[term] !== picks[term]) { delete picks[term]; delete chosen[term]; delete written[term]; }
     });
     Object.keys(locked).forEach(function (term) { if (!picks[term]) delete locked[term]; });
@@ -175,6 +179,8 @@
   function render() {
     document.querySelectorAll('.term').forEach(function (sec) {
       var term = sec.getAttribute('data-term');
+      renderAdded(sec, term);
+      renderSynonyms(sec, term);
       var pick = picks[term];
       var onButton = false;
       sec.querySelectorAll('.w').forEach(function (b) {
@@ -230,7 +236,8 @@
       });
     });
     document.querySelectorAll('.mine').forEach(function (td) {
-      td.textContent = picks[td.getAttribute('data-for')] || '';
+      var syn = synonymsOf(td.getAttribute('data-for'));
+      td.textContent = (picks[td.getAttribute('data-for')] || '') + (syn.length ? ' (' + syn.join(', ') + ')' : '');
       td.classList.toggle('locked', !!locked[td.getAttribute('data-for')]);
       td.classList.toggle('informal', !!informal[td.getAttribute('data-for')]);
       td.parentElement.classList.toggle('important', !!important[td.getAttribute('data-for')]);
@@ -396,11 +403,11 @@
     var n = document.querySelectorAll('.term .w.struck').length;
     b.textContent = n ? S.updateCount.replace('{n}', n) : S.update;
   }
-  function restore(s) { picks = s.picks || {}; chosen = s.chosen || {}; written = s.written || {}; locked = s.locked || {}; informal = s.informal || {}; struck = s.struck || {}; important = s.important || important; pos = s.pos || pos; notes = s.notes || {}; starred = s.starred || {}; }
+  function restore(s) { picks = s.picks || {}; chosen = s.chosen || {}; written = s.written || {}; locked = s.locked || {}; informal = s.informal || {}; struck = s.struck || {}; important = s.important || important; pos = s.pos || pos; notes = s.notes || {}; starred = s.starred || {}; added = s.added || {}; }
   function changedTerms(a, b) {
     var keys = {};
-    [a.picks, b.picks, a.chosen, b.chosen, a.locked || {}, b.locked || {}, a.informal || {}, b.informal || {}, a.struck || {}, b.struck || {}, a.important || {}, b.important || {}, a.pos || {}, b.pos || {}, a.notes || {}, b.notes || {}, a.written || {}, b.written || {}, a.starred || {}, b.starred || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
-    return Object.keys(keys).filter(function (k)  { return a.picks[k] !== b.picks[k] || JSON.stringify((a.starred || {})[k] || {}) !== JSON.stringify((b.starred || {})[k] || {}) || (a.written || {})[k] !== (b.written || {})[k] || JSON.stringify((a.struck || {})[k] || {}) !== JSON.stringify((b.struck || {})[k] || {}) || !!a.chosen[k] !== !!b.chosen[k] || !!(a.locked || {})[k] !== !!(b.locked || {})[k] || !!(a.informal || {})[k] !== !!(b.informal || {})[k] || !!(a.important || {})[k] !== !!(b.important || {})[k] || (a.pos || {})[k] !== (b.pos || {})[k] || ((a.notes || {})[k] || '') !== ((b.notes || {})[k] || ''); });
+    [a.picks, b.picks, a.chosen, b.chosen, a.locked || {}, b.locked || {}, a.informal || {}, b.informal || {}, a.struck || {}, b.struck || {}, a.important || {}, b.important || {}, a.pos || {}, b.pos || {}, a.notes || {}, b.notes || {}, a.written || {}, b.written || {}, a.starred || {}, b.starred || {}, a.added || {}, b.added || {}].forEach(function (o) { Object.keys(o).forEach(function (k) { keys[k] = 1; }); });
+    return Object.keys(keys).filter(function (k)  { return a.picks[k] !== b.picks[k] || JSON.stringify((a.starred || {})[k] || {}) !== JSON.stringify((b.starred || {})[k] || {}) || JSON.stringify((a.added || {})[k] || []) !== JSON.stringify((b.added || {})[k] || []) || (a.written || {})[k] !== (b.written || {})[k] || JSON.stringify((a.struck || {})[k] || {}) !== JSON.stringify((b.struck || {})[k] || {}) || !!a.chosen[k] !== !!b.chosen[k] || !!(a.locked || {})[k] !== !!(b.locked || {})[k] || !!(a.informal || {})[k] !== !!(b.informal || {})[k] || !!(a.important || {})[k] !== !!(b.important || {})[k] || (a.pos || {})[k] !== (b.pos || {})[k] || ((a.notes || {})[k] || '') !== ((b.notes || {})[k] || ''); });
   }
   function change(mutate, coalesceKey) {
     var before = copy(state());
@@ -442,6 +449,55 @@
       document.querySelectorAll('#mine td.mine[data-for="' + t + '"]').forEach(function (td) { flash(td.parentElement); });
     });
   }
+  // The reader's own words sit in a row of their own above the write-in, as buttons like the rest.
+  function renderAdded(sec, term) {
+    var wi = sec.querySelector('.wi');
+    if (!wi) return;
+    var words = added[term] || [];
+    var row = sec.querySelector('.words.sc-added');
+    if (!words.length) {
+      if (row) { row.previousElementSibling.remove(); row.remove(); }
+      return;
+    }
+    if (!row) {
+      var field = document.createElement('div');
+      field.className = 'field';
+      field.textContent = S.added;
+      row = document.createElement('div');
+      row.className = 'words sc-added';
+      var at = wi.closest('.words').previousElementSibling;
+      at.parentNode.insertBefore(field, at);
+      at.parentNode.insertBefore(row, at);
+    }
+    if (row.getAttribute('data-words') === words.join('\n')) return;
+    row.setAttribute('data-words', words.join('\n'));
+    row.textContent = '';
+    words.forEach(function (w) {
+      var b = document.createElement('button');
+      b.className = 'w';
+      b.textContent = w;
+      row.appendChild(b);
+    });
+  }
+
+  // An informal role that is enshrined has settled on a word; the others the reader starred read
+  // as its synonyms, under the heading and in the reader's set.
+  function synonymsOf(term) {
+    if (!informal[term] || !locked[term]) return [];
+    return Object.keys(starred[term] || {}).filter(function (w) { return starred[term][w] && w !== picks[term]; });
+  }
+  function renderSynonyms(sec, term) {
+    var list = synonymsOf(term);
+    var line = sec.querySelector('.sc-synonyms');
+    if (!list.length) { if (line) line.remove(); return; }
+    if (!line) {
+      line = document.createElement('p');
+      line.className = 'sc-synonyms';
+      sec.querySelector('.term-head').insertAdjacentElement('afterend', line);
+    }
+    line.textContent = S.synonyms + ' ' + list.join(', ');
+  }
+
   function renderHistory() {
     var u = document.getElementById('undo'), r = document.getElementById('redo');
     if (u) u.disabled = !past.length;
@@ -528,7 +584,20 @@
         typing = null;
         fitWriteIns();
       });
-      wi.addEventListener('keydown', function (e) { if (e.key === 'Enter') wi.blur(); });
+      wi.addEventListener('keydown', function (e) {
+        if (e.key !== 'Enter' || locked[term]) return;
+        var v = wi.value.trim().toLowerCase();
+        var there = v && [].some.call(sec.querySelectorAll('.w'), function (b) { return b.textContent.trim() === v; });
+        if (v && !there) {
+          change(function () {
+            added = Object.assign({}, added);
+            added[term] = (added[term] || []).concat(v);
+            picks[term] = v; chosen[term] = true; delete written[term];
+          }, 'wi-' + term);
+          wi.value = '';
+        }
+        wi.blur();
+      });
     }
   });
 
@@ -637,7 +706,7 @@
       r.addEventListener('click', function () {
         var terms;
         var before = copy(state());
-        change(function () { restore(copy({ picks: s.picks, chosen: s.chosen, written: s.written, locked: s.locked || {}, informal: s.informal || {}, struck: s.struck || {}, important: s.important, pos: s.pos, notes: s.notes || {}, starred: s.starred || {} })); });
+        change(function () { restore(copy({ picks: s.picks, chosen: s.chosen, written: s.written, locked: s.locked || {}, informal: s.informal || {}, struck: s.struck || {}, important: s.important, pos: s.pos, notes: s.notes || {}, starred: s.starred || {}, added: s.added || {} })); });
         terms = changedTerms(before, state());
         if (terms.length) reveal(terms);
       });
@@ -657,7 +726,7 @@
     var input = document.getElementById('snap-name');
     var name = (input && input.value.trim()) || fmtTime(new Date().toISOString());
     var all = snapshots();
-    all.unshift({ name: name, at: new Date().toISOString(), picks: copy(picks), chosen: copy(chosen), written: copy(written), locked: copy(locked), informal: copy(informal), struck: copy(struck), important: copy(important), pos: copy(pos), notes: copy(notes), starred: copy(starred) });
+    all.unshift({ name: name, at: new Date().toISOString(), picks: copy(picks), chosen: copy(chosen), written: copy(written), locked: copy(locked), informal: copy(informal), struck: copy(struck), important: copy(important), pos: copy(pos), notes: copy(notes), starred: copy(starred), added: copy(added) });
     writeJSON(SNAP_KEY, all);
     if (input) input.value = '';
     renderSnapshots();
