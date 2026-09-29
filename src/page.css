@@ -144,7 +144,7 @@ li > b, p > b { font-weight: 500; }
 .vocab td.picked.chosen { box-shadow: inset 0 0 0 1px var(--pick), inset 0 0 0 3px var(--paper); }
 /* An unsettled term is always outlined: dashed while unpicked or the default, solid once chosen, none once enshrined. */
 .r.sub.default, .vb.sub.default, a.r.sub.default, a.vb.sub.default { border-style: dashed; text-decoration: none; }
-a.r:not(.sub):not(.informal), a.vb:not(.sub):not(.informal) { border: 1px dashed var(--muted); border-radius: 3px; padding: 0 0.28em; margin: 0 0.04em; text-decoration: none; }
+.r:not(.sub):not(.informal), .vb:not(.sub):not(.informal) { border: 1px dashed var(--muted); border-radius: 3px; padding: 0 0.28em; margin: 0 0.04em; text-decoration: none; }
 .w.picked.star::after, .w.picked.mystar::after { color: var(--pick-ink); }
 .legend { font-size: 0.86rem; color: var(--muted); margin: 0 0 20px; font-family: 'Instrument Sans', sans-serif; }
 .legend .star { color: var(--accent); }
