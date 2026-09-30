@@ -150,7 +150,7 @@ is Basic Formal Ontology; PROV is the W3C provenance model; `dcterms` is Dublin 
 | **opposite of** | opposite of | an antonym | **antonym**, contrary, reverse, converse | *open is the opposite of closed* |
 | **inverts** | inverts | undoes the other | inverse, undoes, **cancels**, reverses; `owl:inverseOf`, loosely | undo inverts redo |
 | **mutually exclusive with** | mutually exclusive with | never both at once; stronger than *alternative to* | **disjoint**, incompatible, exclusive; `owl:disjointWith` | informal is mutually exclusive with important |
-| **overrides** | overridden by | wins when the two disagree | **takes precedence over**, wins over, shadows, trumps | enshrined overrides reset |
+| **overrides** | overridden by | wins when the two disagree | **takes precedence over**, wins over, shadows, trumps | settled overrides reset |
 | **identity for** | has identity | combining it with anything changes nothing | **neutral element**, no-op, unit element | *the empty edit is the identity for compose* |
 | **dual of** | dual of | the same structure with the arrows turned around | **mirror**, counterpart under duality | *union is the dual of intersection* |
 | **commutes with** | commutes with | order between the two does not matter | **order-independent**, interchangeable with | *scale commutes with rotate* |

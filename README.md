@@ -135,7 +135,7 @@ the blits sheet and is the contract.
 ### Layout
 
 A sticky left nav listing every section and every role, grouped: Shape, Schema, Behavior, Terms,
-Verbs, Operations, Notes, with a triangle beside the section in view, drawn inside the scrolling box. The main column runs: header with status badge; "Why *was*" (why the incumbent was
+Verbs, Operations, Notes, with a triangle beside the section in view, drawn inside the scrolling box. The main column runs: the name in large type, the job in a line under it, and the status badge; "Why *was*" (why the incumbent was
 what it was); relations; algebra; consistent sets; "Your set" (the picks table); Terms; Verbs;
 notes and the recommendation.
 
@@ -211,7 +211,7 @@ unchanged, and the four jobs in `examples/` are written to the same shape. TypeS
 ```ts
 interface Job {
   title: string;                    // "blits vocabulary"
-  subject: string;                  // one line for the header
+  name: string;                     // what is being named: "blits"; the page's headline
   status: string;                   // "Naming open · nothing built · 2026-09-15"
   date: string;                     // ISO date
   fields: string[];                 // column order of the consistent-sets table
@@ -223,7 +223,7 @@ interface Job {
   algebra: { key: string; body: string }[];          // body is HTML
   prose: Record<string, { title: string; body: string } | null>;
   // why, relations, algebraIntro, sets, terms, verbs, operations, recommendation; any other key is a note
-  header?: { eyebrow?: string; heading?: string; lede?: string; meta?: string };   // HTML
+  header?: { heading?: string };    // the line under the name: "naming the undo history"; HTML
   written?: string[];               // default keys whose word is a write-in rather than a button
   important?: string[];             // pick keys the page ticks as important on load; inferred when absent
   irregular?: Record<string, [string, string, string, string]>;   // job-specific verb forms: 3sg, past, participle, -ing
@@ -288,12 +288,12 @@ CSS and script inside, so it can be committed into the consuming repo and opened
   text fields. Every pick, keep, write-in (coalesced per focus), reset, clear and snapshot restore
   is one step. Undoing scrolls to what changed and flashes it: the role's block when one role
   changed, the picks table with each changed row flashed when several did.
-- **Enshrined.** A fifth state after chosen, kept and written in: the **enshrine** button beside a
+- **Settled.** A fifth state after chosen, kept and written in: the **settle** button beside a
   role's heading locks its pick in. The role's other words dim and ignore clicks, its write-in is
   disabled, and reset and clear leave it alone. Pressing
-  the button again releases it. Enshrining a recommended word makes it chosen. Locking is an undo
-  step and is saved in snapshots; the chat agent sees enshrined picks and is told not to reopen
-  them. "Enshrine" is the incumbent; `examples/semanticore.json` has it up for naming.
+  the button again releases it. Settling a recommended word makes it chosen. Locking is an undo
+  step and is saved in snapshots; the chat agent sees settled picks and is told not to reopen
+  them. "Settle" is the incumbent; `examples/semanticore.json` has it up for naming.
 - **Informal.** A checkbox beside each role's heading: "this is what I would call it, but it does not
   need a formal definition". The word shows in italic with a dashed underline and no box, in every
   state. Independent of the pick; reset and clear leave it alone.
@@ -320,7 +320,7 @@ CSS and script inside, so it can be committed into the consuming repo and opened
   The chat agent reads them as instructions for that role.
 - **Find.** `/` outside a text field, then the start of a role's current word, scrolls to that role
   and flashes it. Escape, Enter or a two-second pause ends it.
-- **Enshrined roles lose their border** everywhere but keep their color.
+- **Settled roles lose their border** everywhere but keep their color.
 - **Snapshots.** Under *Your set*: name the current set and save it; restore is itself undoable.
   Kept in `localStorage` beside the picks.
 - **Build stamp.** The page ends with `semanticore build <hash>`, a hash of the job and the page
@@ -454,7 +454,7 @@ From the feature list of 2026-09-16, what is not built yet:
   and tracking which fields have been tried.
 - **Synonyms as a first-class mark.** A role can have one pick and other words that name the same
   thing, such as blits's `projection` with `image` beside it. Today a synonym shows only when a role
-  is both informal and enshrined, as its other starred words. Wanted: mark any candidate or write-in
+  is both informal and settled, as its other starred words. Wanted: mark any candidate or write-in
   as a synonym of the pick on any role, show them beside it in the section and the reader's set,
   and let the page's prose accept either word when it substitutes.
 

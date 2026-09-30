@@ -128,7 +128,7 @@ test('snapshots save and restore', { skip }, async () => {
   assert.deepEqual(errors, []);
 });
 
-test('an enshrined role ignores clicks, survives reset and clear, and undoes', { skip }, async () => {
+test('an settled role ignores clicks, survives reset and clear, and undoes', { skip }, async () => {
   const { page, errors } = await open(build('queue-lock', load('../examples/queue.json')));
   const words = page.locator('#t-worker .rows .w:not(.keep)');
   await words.nth(0).click();
@@ -250,9 +250,9 @@ test('slash then typing scrolls to the role whose current word matches', { skip 
 test('controls named after a role show that role’s current word', { skip }, async () => {
   const { page, errors } = await open(build('semanticore-ui', load('../examples/semanticore.json')));
   const click = (term, word) => page.locator(`.term[data-term="${term}"] .rows .w`, { hasText: new RegExp(`^${word}`) }).first().click();
-  await click('v-enshrine', 'freeze');
+  await click('v-settle', 'freeze');
   assert.equal(await page.locator('#t-role .sc-lock').textContent(), 'freeze');
-  await click('enshrined', 'frozen');
+  await click('settled', 'frozen');
   await click('role', 'concept');
   await page.click('#t-role .sc-lock');
   assert.equal(await page.locator('#t-role .sc-lock').textContent(), 'frozen');

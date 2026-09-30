@@ -80,7 +80,7 @@ switch (cmd) {
       ...(kind === 'noun' ? {} : { signature: `${key}()` }),
     });
     const job = {
-      title, subject: '', status: `Naming open · ${new Date().toISOString().slice(0, 10)}`, date: new Date().toISOString().slice(0, 10), lang: 'en',
+      title, name: title.replace(/\s+vocabulary$/i, ''), status: `Naming open · ${new Date().toISOString().slice(0, 10)}`, date: new Date().toISOString().slice(0, 10), lang: 'en',
       fields: [],
       roles: keys.filter((k) => !k.startsWith('v-')).map((k) => role(k, 'noun')),
       verbs: keys.filter((k) => k.startsWith('v-')).map((k) => role(k.slice(2), 'verb')),

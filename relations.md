@@ -82,7 +82,7 @@ What does it need? From cannot exist without, to is shaped by, to is outranked b
 | **requires** | required by | cannot happen or exist without the other, and leaves it in place | **prerequisite**, needs, depends on, enabled by; UML dependency | undo requires inverse |
 | **derived from** | derives | computed or copied from the other | **computed from**, based on, view of, snapshot of, copy of, version of, fork of; PROV `wasDerivedFrom` | delay is derived from attempt |
 | **constrains** | constrained by | limits or sets how the other behaves | **restricts**, governs, configures, limit of, parameter of, schedules, prevents | checkpoint constrains squash |
-| **overrides** | overridden by | wins when the two disagree; says nothing about whether they can occur together | **takes precedence over**, shadows, trumps | enshrined overrides reset |
+| **overrides** | overridden by | wins when the two disagree; says nothing about whether they can occur together | **takes precedence over**, shadows, trumps | settled overrides reset |
 
 ### Effect: creates, changes, consumes
 

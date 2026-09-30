@@ -1,14 +1,11 @@
 {
  "title": "palimpsest vocabulary",
- "subject": "palimpsest, a collaborative text editor: the roles of its undo history, the verbs that move through it, and the operations on edits",
+ "name": "palimpsest",
  "status": "Mock job · 2026-09-16",
  "date": "2026-09-16",
  "lang": "en",
  "header": {
-  "eyebrow": "palimpsest · naming",
-  "heading": "Naming the undo history",
-  "lede": "Seven nouns, four verbs and two operations for how palimpsest undoes and redoes, each with twenty candidates and a recommended set.",
-  "meta": "<b>For:</b> whoever names the history API before it ships. <b>Answers:</b> what to call each part of undo, redo and the tree of branches between them."
+  "heading": "naming the undo history"
  },
  "irregular": {
   "undo": [

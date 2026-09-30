@@ -56,15 +56,13 @@ export function render(job, { served = false } = {}) {
   }
 
   const h = job.header || {};
-  const heading = h.heading || cap(`${plural(ix.nouns.length, 'role', 'roles')}${ix.verbs.length ? `, ${plural(ix.verbs.length, 'verb', 'verbs')}` : ''}, twenty words each`);
+  const name = job.name || job.title.replace(/\s+vocabulary$/i, '');
   const out = [];
   const push = (s) => out.push(s);
 
   push(`<header>
-  <div class="eyebrow">${m(h.eyebrow || `${esc(job.title)} · naming`)}</div>
-  <h1>${m(heading)}</h1>
-  ${h.lede ? `<p class="lede">${m(h.lede)}</p>` : job.subject ? `<p class="lede">${esc(job.subject)}</p>` : ''}
-  ${h.meta ? `<p class="meta">${m(h.meta)}</p>` : ''}
+  <h1>${esc(name)}</h1>
+  ${h.heading ? `<p class="sub">${m(h.heading)}</p>` : ''}
   <span class="status">${esc(job.status)}</span>
 </header>`);
 
@@ -96,7 +94,7 @@ ${rows.join('\n')}
     ...ix.verbs.map((v) => `  <tr><td class="mine" data-for="v-${v.key}"></td><td class="role">${vbSpan(v)}</td><td class="now">${esc(v.key)}</td></tr>`),
   ];
   push(`\n<h2 id="pick">${S.yourSet}</h2>
-<p class="legend">Click a word to pick it, write one in, or click the dashed incumbent to keep it. A word you chose, the incumbent included, has a white border inside its edge and is boxed wherever it appears. A word the page recommended has neither: it carries a dashed underline until you click it. <span class="star">☆</span> marks the words the job suggests defending; point at a word and press f to give it your own <span class="star">★</span>. <b>Enshrine</b> a role to lock its pick in: its words stop responding, and reset and clear leave it alone. Tick <i>important</i> for a role the design rests on; the page suggests the ones its prose mentions most. Tick <i>informal</i> for a word you would use without a formal definition; it shows in italic with a dashed underline. Point at a word and press x to cross it off; press x again to restore it. The page opens on the recommended set and remembers your picks in this browser. <button class="clear" id="reset" type="button">${S.reset}</button> <button class="clear" id="clear" type="button">${S.clear}</button></p>
+<p class="legend">Click a word to pick it, write one in, or click the dashed incumbent to keep it. A word you chose, the incumbent included, has a white border inside its edge and is boxed wherever it appears. A word the page recommended has neither: it carries a dashed underline until you click it. <span class="star">☆</span> marks the words the job suggests defending; point at a word and press f to give it your own <span class="star">★</span>. <b>Settle</b> a role to lock its pick in: its words stop responding, and reset and clear leave it alone. Tick <i>important</i> for a role the design rests on; the page suggests the ones its prose mentions most. Tick <i>informal</i> for a word you would use without a formal definition; it shows in italic with a dashed underline. Point at a word and press x to cross it off; press x again to restore it. The page opens on the recommended set and remembers your picks in this browser. <button class="clear" id="reset" type="button">${S.reset}</button> <button class="clear" id="clear" type="button">${S.clear}</button></p>
 <div class="tbl"><table id="mine">
   <tr><th>${S.yours}</th><th>${S.role}</th><th>${S.was}</th></tr>
 ${mineRows.join('\n')}
@@ -152,7 +150,7 @@ ${mineRows.join('\n')}
     }
     const rows = r.groups.map((g) => `    <div class="field">${esc(g.field)}</div><div class="words">${g.words.map((w) => `<button class="w${w.star ? ' star' : ''}">${esc(w.word)}</button>`).join('')}</div>`);
     return `<section class="${cls}" id="t-${key}" data-term="${key}">
-  <div class="term-head"><h3>${title}</h3><span class="now" data-was="${esc((verb ? r.key : r.was).toLowerCase())}">${S.was} <code>${esc(was)}</code></span>${posToggle}<button class="sc-lock" type="button" aria-pressed="false">${S.enshrine}</button>${informal}${ask}<span class="sc-conflict" hidden></span></div>
+  <div class="term-head"><h3>${title}</h3><span class="now" data-was="${esc((verb ? r.key : r.was).toLowerCase())}">${S.was} <code>${esc(was)}</code></span>${posToggle}<button class="sc-lock" type="button" aria-pressed="false">${S.settle}</button>${informal}${ask}<span class="sc-conflict" hidden></span></div>
   ${gloss}
   <div class="bank">
   <div class="rows">
@@ -194,7 +192,7 @@ ${rows.join('\n')}
     defaults: job.defaults || {},
     important: job.important || suggestImportant(job, ix),
     // Controls named after one of the job's own roles show that role's current word.
-    ui: Object.fromEntries([['enshrine', 'v-enshrine'], ['enshrined', 'enshrined'], ['informal', 'informal'], ['important', 'important'], ['concepts', 'role'], ['incumbent', 'incumbent']].filter(([, k]) => ix.byPickKey.has(k) && ix.byPickKey.get(k).kind !== 'fixed')),
+    ui: Object.fromEntries([['settle', 'v-settle'], ['settled', 'settled'], ['informal', 'informal'], ['important', 'important'], ['concepts', 'role'], ['incumbent', 'incumbent']].filter(([, k]) => ix.byPickKey.has(k) && ix.byPickKey.get(k).kind !== 'fixed')),
     pos: Object.fromEntries(ix.roles.map((r) => [r.key, r.pos || (ix.lang.looksAdjective(r.key) ? 'adjective' : 'noun')])),
     written: job.written || [],
   };

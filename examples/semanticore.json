@@ -1,14 +1,11 @@
 {
+  "name": "semanticore",
   "title": "semanticore vocabulary",
-  "subject": "semanticore, the naming-page generator: the parts of a naming job, the states of a pick, and what a reader does on the page",
   "status": "Mock job · 2026-09-16",
   "date": "2026-09-16",
   "lang": "en",
   "header": {
-    "eyebrow": "semanticore · naming",
-    "heading": "Naming semanticore’s own parts",
-    "lede": "The words the tool uses for itself: what gets named, the words offered for it, the fields they come from, and the four states a pick can be in. This page is a job of its own, so every mention below changes as you pick@v.",
-    "meta": "<b>For:</b> whoever \\builds semanticore and writes its labels. <b>Answers:</b> which words the spec, the page and the job file use before any of them is typed into code."
+    "heading": "naming its own parts"
   },
   "fields": [
     "math",
@@ -1182,7 +1179,7 @@
               "star": false
             },
             {
-              "word": "settled",
+              "word": "favored",
               "star": false
             },
             {
@@ -1321,9 +1318,9 @@
       ]
     },
     {
-      "key": "enshrined",
-      "title": "Enshrined",
-      "was": "enshrined",
+      "key": "settled",
+      "title": "Settled",
+      "was": "settled",
       "kind": "noun",
       "description": "locked in",
       "gloss": {
@@ -2624,23 +2621,23 @@
       "signature": "page.keep(role)"
     },
     {
-      "key": "enshrine",
-      "title": "enshrine",
-      "was": "page.enshrine(role)",
+      "key": "settle",
+      "title": "settle",
+      "was": "page.settle(role)",
       "kind": "verb",
       "description": "lock a pick in",
-      "signature": "page.enshrine(role)",
+      "signature": "page.settle(role)",
       "gloss": {
         "lead": "Lock a role’s pick in, so nothing on the page changes it by accident.",
         "items": [
           "The button beside the role’s heading; pressing it again releases the role.",
-          "Enshrining a recommended word makes it chosen first."
+          "Settling a recommended word makes it chosen first."
         ]
       },
       "links": [
         {
           "rel": "produces",
-          "to": "enshrined"
+          "to": "settled"
         },
         {
           "rel": "requires",
@@ -2749,7 +2746,7 @@
           "field": "plain",
           "words": [
             {
-              "word": "settle",
+              "word": "enshrine",
               "star": false
             },
             {
@@ -3235,7 +3232,7 @@
       }
     },
     {
-      "role": "enshrined",
+      "role": "settled",
       "words": {
         "math": "constant",
         "linguistics": "lexicalized",
@@ -3325,7 +3322,7 @@
       "gloss": "the ways a role comes to have a word"
     },
     {
-      "formula": "enshrined = pick + lock",
+      "formula": "settled = pick + lock",
       "gloss": "a pick the reader has closed; only they can reopen it"
     },
     {
@@ -3344,7 +3341,7 @@
   "algebra": [
     {
       "key": "pick",
-      "body": "<p>For a role <var>r</var> with incumbent <var>i<sub>r</sub></var>, candidates <var>C<sub>r</sub></var> (|<var>C<sub>r</sub></var>| = 20, <var>i<sub>r</sub></var> ∉ <var>C<sub>r</sub></var>) and an optional recommended word <var>d<sub>r</sub></var> ∈ <var>C<sub>r</sub></var>, the pick is in one of six states:</p>\n    <p class=\"m\">unpicked<br>\n    recommended(<var>d<sub>r</sub></var>)<br>\n    chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    kept@n(<var>i<sub>r</sub></var>)<br>\n    writein(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∉ <var>C<sub>r</sub></var> ∪ {<var>i<sub>r</sub></var>}</span><br>\n    enshrined(<var>w</var>) &nbsp;<span class=\"note\">any picked state, locked</span></p>\n    <p>Moves, each on one role except the last two:</p>\n    <p class=\"m\">load : → recommended(<var>d<sub>r</sub></var>) if <var>d<sub>r</sub></var> exists, else unpicked<br>\n    pick@v(<var>w</var>) : any → chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    pick@v(<var>w</var>) : chosen(<var>w</var>) → unpicked<br>\n    keep(<var>r</var>) : any → kept@n(<var>i<sub>r</sub></var>)<br>\n    type(<var>w</var>) : any → writein(<var>w</var>), or chosen(<var>w</var>) if <var>w</var> ∈ <var>C<sub>r</sub></var><br>\n    enshrine(<var>r</var>) : picked(<var>w</var>) → enshrined(<var>w</var>), and back &nbsp;<span class=\"note\">no other move leaves enshrined</span><br>\n    reset() : any → recommended(<var>d<sub>r</sub></var>) or unpicked, for every <var>r</var> not enshrined<br>\n    clear : any → unpicked, for every <var>r</var> not enshrined</p>\n    <p>On load, a stored pick replays as writein if it was recorded as one, as chosen if it differs from <var>d<sub>r</sub></var>, and is dropped if it is neither a button nor a recorded writein. No move leads from chosen to recommended except reset.</p>"
+      "body": "<p>For a role <var>r</var> with incumbent <var>i<sub>r</sub></var>, candidates <var>C<sub>r</sub></var> (|<var>C<sub>r</sub></var>| = 20, <var>i<sub>r</sub></var> ∉ <var>C<sub>r</sub></var>) and an optional recommended word <var>d<sub>r</sub></var> ∈ <var>C<sub>r</sub></var>, the pick is in one of six states:</p>\n    <p class=\"m\">unpicked<br>\n    recommended(<var>d<sub>r</sub></var>)<br>\n    chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    kept@n(<var>i<sub>r</sub></var>)<br>\n    writein(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∉ <var>C<sub>r</sub></var> ∪ {<var>i<sub>r</sub></var>}</span><br>\n    settled(<var>w</var>) &nbsp;<span class=\"note\">any picked state, locked</span></p>\n    <p>Moves, each on one role except the last two:</p>\n    <p class=\"m\">load : → recommended(<var>d<sub>r</sub></var>) if <var>d<sub>r</sub></var> exists, else unpicked<br>\n    pick@v(<var>w</var>) : any → chosen(<var>w</var>) &nbsp;<span class=\"note\"><var>w</var> ∈ <var>C<sub>r</sub></var></span><br>\n    pick@v(<var>w</var>) : chosen(<var>w</var>) → unpicked<br>\n    keep(<var>r</var>) : any → kept@n(<var>i<sub>r</sub></var>)<br>\n    type(<var>w</var>) : any → writein(<var>w</var>), or chosen(<var>w</var>) if <var>w</var> ∈ <var>C<sub>r</sub></var><br>\n    settle(<var>r</var>) : picked(<var>w</var>) → settled(<var>w</var>), and back &nbsp;<span class=\"note\">no other move leaves settled</span><br>\n    reset() : any → recommended(<var>d<sub>r</sub></var>) or unpicked, for every <var>r</var> not settled<br>\n    clear : any → unpicked, for every <var>r</var> not settled</p>\n    <p>On load, a stored pick replays as writein if it was recorded as one, as chosen if it differs from <var>d<sub>r</sub></var>, and is dropped if it is neither a button nor a recorded writein. No move leads from chosen to recommended except reset.</p>"
     }
   ],
   "prose": {

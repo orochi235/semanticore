@@ -1,14 +1,11 @@
 {
+  "name": "tern",
   "title": "tern vocabulary",
-  "subject": "tern, a background-work library for Node: the parts of its data model, the methods of its API, and the operation that spaces retries",
   "status": "Mock job · 2026-09-16",
   "date": "2026-09-16",
   "lang": "en",
   "header": {
-    "eyebrow": "tern · naming",
-    "heading": "What to call the parts of tern",
-    "lede": "Twenty candidate words for each noun and method in tern’s API, grouped by the trade they come from, with a recommended set already picked.",
-    "meta": "<b>For:</b> whoever writes tern’s public API and docs. <b>Answers:</b> what each part is called before the 1.0 names freeze."
+    "heading": "what to call the parts of its API"
   },
   "fields": [
     "math",

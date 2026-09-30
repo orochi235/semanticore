@@ -72,16 +72,14 @@ body {
 
 h1, h2, h3, nav, .eyebrow, th, .status, .term-head, .field, button { font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; }
 h1, h2, h3, nav.toc ol { font-family: Literata, Georgia, 'Times New Roman', serif; }
-h1 { font-size: 2.4rem; font-weight: 600; letter-spacing: -0.01em; line-height: 1.05; margin: 0 0 8px; text-wrap: balance; }
+h1 { font-size: 4rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1; margin: 0 0 10px; text-wrap: balance; }
 h2 { font-size: 1.35rem; font-weight: 600; margin: 56px 0 12px; padding-top: 16px; border-top: 1px solid var(--rule); text-wrap: balance; }
 h3 { font-size: 1.05rem; font-weight: 600; margin: 28px 0 8px; }
 p { margin: 0 0 14px; }
 header { padding-top: 48px; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; color: var(--accent); font-weight: 600; margin-bottom: 12px; }
 .status { display: inline-block; font-size: 0.78rem; font-weight: 500; color: var(--accent-ink); background: var(--mark); padding: 3px 9px; border-radius: 3px; margin-top: 10px; }
-.lede { font-size: 1.05rem; }
-.meta { color: var(--muted); font-size: 0.95rem; }
-.meta b { color: var(--ink); font-weight: 500; }
+header .sub { font-family: Literata, Georgia, 'Times New Roman', serif; font-size: 1.35rem; color: var(--muted); margin: 0; }
 
 nav.toc ol { list-style: none; margin: 0; padding: 0 0 0 1.2em; font-size: 0.86rem; line-height: 1.4; }
 nav.toc li { margin: 0 0 7px; }
@@ -143,7 +141,7 @@ li > b, p > b { font-weight: 500; }
 .w.picked.chosen { box-shadow: inset 0 0 0 2px var(--paper); }
 .vocab td.picked { box-shadow: inset 0 0 0 1px var(--pick); background: var(--pick); color: var(--pick-ink); font-weight: 500; border-radius: 3px; padding-left: 6px; padding-right: 6px; }
 .vocab td.picked.chosen { box-shadow: inset 0 0 0 1px var(--pick), inset 0 0 0 3px var(--paper); }
-/* An unsettled term is always outlined: dashed while unpicked or the default, solid once chosen, none once enshrined. */
+/* An unsettled term is always outlined: dashed while unpicked or the default, solid once chosen, none once settled. */
 .r.sub.default, .vb.sub.default, a.r.sub.default, a.vb.sub.default { border-style: dashed; text-decoration: none; }
 .r:not(.sub):not(.informal), .vb:not(.sub):not(.informal) { border: 1px dashed var(--muted); border-radius: 3px; padding: 0 0.28em; margin: 0 0.04em; text-decoration: none; }
 .w.picked.star::after, .w.picked.mystar::after { color: var(--pick-ink); }
@@ -245,7 +243,7 @@ td.fixedcell { font-weight: 500; color: var(--muted); }
 .sc-chat textarea:focus { outline: none; border-color: var(--accent); }
 .sc-chat.busy form button { opacity: 0.5; }
 
-/* enshrined: a pick locked in */
+/* settled: a pick locked in */
 .sc-lock { font-family: 'Instrument Sans', sans-serif; font-size: 0.74rem; font-weight: 500; background: none; color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 2px 7px; cursor: pointer; }
 .sc-lock:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
 .sc-lock:disabled { opacity: 0.4; cursor: default; }

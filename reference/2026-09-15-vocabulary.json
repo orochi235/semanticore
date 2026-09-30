@@ -137,7 +137,7 @@
           "field": "learning",
           "words": [
             {
-              "word": "residual",
+              "word": "adjustment",
               "star": true
             }
           ]
@@ -278,7 +278,7 @@
       "was": "table",
       "kind": "noun",
       "gloss": {
-        "lead": "The full list of channels one kind of thing can be moved on, each with its rule.",
+        "lead": "The full list of channels one kind of item can be moved on, each with its rule.",
         "items": [
           "klieg has three: a pose table for a letter, a part table for a tube run or a flake, a lighting table for the whole frame.",
           "A piece writes into one table. A mix runs over one table.",
@@ -328,6 +328,10 @@
           "field": "data",
           "words": [
             {
+              "word": "envelope",
+              "star": true
+            },
+            {
               "word": "schema",
               "star": false
             },
@@ -354,10 +358,6 @@
             {
               "word": "range",
               "star": true
-            },
-            {
-              "word": "template",
-              "star": false
             }
           ]
         },
@@ -522,11 +522,12 @@
       "was": "piece",
       "kind": "noun",
       "gloss": {
-        "lead": "The function an author writes.",
+        "lead": "A reusable rule for how one item moves away from rest over time. A track is one of them playing.",
         "items": [
-          "It is given where a track is in its period, which item is being asked about, and the frame’s context, and it returns an offset.",
-          "The same inputs always give the same offset.",
-          "A piece that needs memory declares a state per item. The mix advances that state once a frame, before asking."
+          "Given where it is in its period and what the item looks like now, it returns an offset: values on the channels it drives, and nothing on the others.",
+          "It declares which channels it writes, so what it may touch is known before it runs.",
+          "It may keep state per item — a strike burning down, a warm-up, a hash walk — advanced by the gap since that item last caught up.",
+          "It knows nothing about the others. Everything it emits is relative to rest, and that is what lets several of them run at once without coordinating."
         ]
       },
       "groups": [
@@ -648,7 +649,8 @@
         "items": [
           "It has its own start time, rate and loop setting, its own weight over time, and its own set of items.",
           "Two tracks of the same piece are two clocks and two weights.",
-          "A track is what a host adds to a mix and later stops."
+          "A track is what a host adds to a mix and later stops.",
+          "What a host passes to <code>add</code> is a track spec; the track is the live thing, holding the clock, the weight and the piece's state per item."
         ]
       },
       "groups": [
@@ -771,6 +773,20 @@
       "description": "playing instance"
     },
     {
+      "key": "spec",
+      "title": "Spec",
+      "was": "spec",
+      "kind": "fixed",
+      "gloss": {
+        "lead": "The plain object of parameters handed to a call.",
+        "items": [
+          "A track spec is what <code>add</code> takes — piece, items, rate, weight, fade. The track is what the mix builds from it, and what the handle points at.",
+          "Fixed, and used the same way everywhere: whatever a call takes as a bag of named parameters is that thing's spec."
+        ]
+      },
+      "description": "parameters passed in"
+    },
+    {
       "key": "mix",
       "title": "Mix",
       "was": "mix",
@@ -820,7 +836,7 @@
               "star": false
             },
             {
-              "word": "system",
+              "word": "session",
               "star": false
             },
             {
@@ -902,11 +918,12 @@
       "was": "signal",
       "kind": "noun",
       "gloss": {
-        "lead": "A number from 0 to 1 that comes from outside the clock, read per item per frame.",
+        "lead": "A function of one item, read once a frame, that yields a number from 0 to 1 from something outside the clock.",
         "items": [
-          "How close the cursor is. How long it has hovered. A level the host writes.",
-          "As a track’s weight, it makes an effect follow the cursor.",
-          "As a selector, it picks a point between alternatives."
+          "Where the number comes from: how close the cursor is, how long it has hovered, a level the host writes, another track’s state.",
+          "They compose, and some of them hold state: peak takes the largest of several, slew follows its input no faster than a rate limit, gate holds its value inside a band.",
+          "It plugs in at two places and nowhere else — as a track’s weight, so an effect follows the cursor, and as the selector blend@v shares weight out by.",
+          "A piece is also a function of one item read once a frame. The difference is what comes back: a piece writes an offset across channels, a signal yields one scalar, and where that scalar is allowed to land is fixed."
         ]
       },
       "groups": [
@@ -1024,17 +1041,159 @@
       "description": "outside input"
     },
     {
+      "key": "source",
+      "title": "Source",
+      "was": "source",
+      "kind": "fixed",
+      "description": "where a track comes from",
+      "gloss": {
+        "lead": "Whatever decided a track should exist: the app side of the call, named but not defined.",
+        "items": [
+          "A score, a handler on an event, a sequence handing over, another system entirely. The package owns none of them and requires nothing of them.",
+          "It is here so the vocabulary can say where a track came from. There is no source type, no interface and nothing to implement: a source calls add@v and gets back a handle."
+        ]
+      }
+    },
+    {
+      "key": "score",
+      "title": "Score",
+      "was": "score",
+      "kind": "noun",
+      "description": "the plan a host keeps",
+      "gloss": {
+        "lead": "The source a host keeps that holds the whole plan: what plays, over what, and when.",
+        "items": [
+          "It supplies the two things the package otherwise takes as given — the timing, and the cast of items that will be driven.",
+          "What it looks like is not knowable here. klieg’s is spread across handlers and a Timeline; another app’s may be a document, a route table, a state machine.",
+          "blits does not read one and does not require one. It names it because every app that orchestrates effects has one or its equivalent, and because a source that is a score, rather than a handler, is the one that can be replayed or seeked.",
+          "Being ahead of time is what distinguishes it: a handler knows only now, a score knows the shape of the whole run."
+        ]
+      },
+      "links": [
+        {
+          "rel": "kind of",
+          "to": "source"
+        }
+      ],
+      "groups": [
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "series",
+              "star": false
+            },
+            {
+              "word": "mapping",
+              "star": false
+            },
+            {
+              "word": "expression",
+              "star": false
+            },
+            {
+              "word": "function",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "stage",
+          "words": [
+            {
+              "word": "script",
+              "star": true
+            },
+            {
+              "word": "promptbook",
+              "star": false
+            },
+            {
+              "word": "plot",
+              "star": true
+            },
+            {
+              "word": "book",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "music",
+          "words": [
+            {
+              "word": "chart",
+              "star": true
+            },
+            {
+              "word": "arrangement",
+              "star": false
+            },
+            {
+              "word": "sheet",
+              "star": false
+            },
+            {
+              "word": "part",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "film",
+          "words": [
+            {
+              "word": "timeline",
+              "star": true
+            },
+            {
+              "word": "storyboard",
+              "star": false
+            },
+            {
+              "word": "breakdown",
+              "star": false
+            },
+            {
+              "word": "schedule",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "plan",
+              "star": true
+            },
+            {
+              "word": "program",
+              "star": false
+            },
+            {
+              "word": "manifest",
+              "star": false
+            },
+            {
+              "word": "recipe",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "signature": ""
+    },
+    {
       "key": "handle",
       "title": "Handle",
       "was": "handle",
       "kind": "noun",
       "gloss": {
-        "lead": "The remote for one track: what add gives back so you can point at that track later.",
+        "lead": "The remote for one track: what add@v gives back, so you can point at that one later.",
         "items": [
-          "You add a flicker. Three seconds on, the cursor leaves and you want <em>that</em> flicker to fade out, not the other twelve tracks. The handle is how you say which one.",
-          "Through it you can set the track’s weight and rate, seek its clock, and stop it. Each lands on the next frame.",
-          "Its <code>done</code> promise resolves when the track has left the mix by any route, so a host can await an effect finishing.",
-          "The same idea as the id <code>setTimeout</code> returns, or the object <code>element.animate()</code> returns, or klieg’s own <code>FireHandle</code>."
+          "Through it you set the track’s weight and rate, seek@v its clock, and stop@v it. Each lands on the next frame, never mid-frame.",
+          "Its done promise resolves once the track has left the mix by any route, so a host can await an effect finishing."
         ]
       },
       "groups": [
@@ -1083,7 +1242,7 @@
               "star": false
             },
             {
-              "word": "fader",
+              "word": "tether",
               "star": true
             }
           ]
@@ -1259,16 +1418,144 @@
       "description": "implementation"
     },
     {
+      "key": "system",
+      "title": "System",
+      "was": "system",
+      "kind": "noun",
+      "gloss": {
+        "lead": "One complete area of driven behavior: a table, the item type it drives, and the mix that runs them.",
+        "items": [
+          "klieg's motion, effects and lighting are three systems in one host; wod's transitions are one.",
+          "A system is what a consumer declares and could do without: dropping one takes its table, its items and its mix with it, and leaves the others standing.",
+          "Two systems never share a mix, so a track belongs to exactly one."
+        ]
+      },
+      "groups": [
+        {
+          "field": "stage",
+          "words": [
+            {
+              "word": "department",
+              "star": true
+            },
+            {
+              "word": "desk",
+              "star": false
+            },
+            {
+              "word": "board",
+              "star": false
+            },
+            {
+              "word": "grid",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "animation",
+          "words": [
+            {
+              "word": "chassis",
+              "star": true
+            },
+            {
+              "word": "harness",
+              "star": false
+            },
+            {
+              "word": "layer",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "software",
+          "words": [
+            {
+              "word": "subsystem",
+              "star": true
+            },
+            {
+              "word": "module",
+              "star": false
+            },
+            {
+              "word": "service",
+              "star": false
+            },
+            {
+              "word": "facility",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "structure",
+              "star": false
+            },
+            {
+              "word": "space",
+              "star": false
+            },
+            {
+              "word": "category",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "audio",
+          "words": [
+            {
+              "word": "rack",
+              "star": false
+            },
+            {
+              "word": "console",
+              "star": false
+            },
+            {
+              "word": "bus",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "anatomy",
+          "words": [
+            {
+              "word": "faculty",
+              "star": true
+            },
+            {
+              "word": "apparatus",
+              "star": false
+            },
+            {
+              "word": "organ",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "complete area"
+    },
+    {
       "key": "host",
       "title": "Host",
       "was": "host",
       "kind": "noun",
       "gloss": {
-        "lead": "The program that owns the frame loop and the things on screen.",
+        "lead": "Whatever meets the package’s three obligations: it owns the frame loop, it draws, and it keeps the items alive.",
         "items": [
-          "klieg, wod, sherpa, magicsmoke.",
-          "It holds a mix, steps it once a frame, samples@v it per item, and writes what comes back onto a mesh, a wedge or a gain node.",
-          "The package never draws anything itself."
+          "Once a frame it steps@v the mix, then samples@v every item it means to draw and writes what comes back onto a mesh, a wedge or a gain node. The package draws nothing itself.",
+          "Items must keep their identity between frames. State is held against the object, so an item rebuilt every frame silently starts over.",
+          "That is the whole contract. Deciding what plays is a source’s job, not this one, and everything else klieg does — laying out letters, holding a timeline, choosing when to strike — is the app, not the host.",
+          "klieg, wod, sherpa and magicsmoke each contain one. None of them is one."
         ]
       },
       "groups": [
@@ -2128,7 +2415,8 @@
         "items": [
           "klieg’s enter, active and exit are one group.",
           "Within a group the weights are capped to sum to at most 1, so a crossfade is always a \\blend of the two and never a pile-up.",
-          "Tracks meant to stack stay out of groups."
+          "Tracks meant to stack stay out of groups.",
+          "Tracks that must run in order belong to a sequence, not a group."
         ]
       },
       "groups": [
@@ -2145,10 +2433,6 @@
             },
             {
               "word": "submix",
-              "star": false
-            },
-            {
-              "word": "aux",
               "star": false
             }
           ]
@@ -2192,10 +2476,6 @@
             {
               "word": "set",
               "star": false
-            },
-            {
-              "word": "cohort",
-              "star": false
             }
           ]
         },
@@ -2234,21 +2514,166 @@
             {
               "word": "band",
               "star": false
+            },
+            {
+              "word": "seat",
+              "star": true
+            },
+            {
+              "word": "choke",
+              "star": false
             }
           ]
         }
       ],
       "description": "capped set"
+    },
+    {
+      "key": "sequence",
+      "title": "Sequence",
+      "was": "sequence",
+      "kind": "noun",
+      "gloss": {
+        "lead": "An ordered chain of tracks that hand over, one to the next.",
+        "items": [
+          "klieg's enter, active and exit, in that order: each track's exit is the next one's cue.",
+          "A group only caps what is on at once. A sequence also says what comes next, and when the whole thing is done.",
+          "It finishes, which a group never does — a handle for the sequence resolves once the last track has left."
+        ]
+      },
+      "groups": [
+        {
+          "field": "narrative",
+          "words": [
+            {
+              "word": "arc",
+              "star": true
+            },
+            {
+              "word": "act",
+              "star": false
+            },
+            {
+              "word": "beat",
+              "star": false
+            },
+            {
+              "word": "chapter",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "music",
+          "words": [
+            {
+              "word": "movement",
+              "star": true
+            },
+            {
+              "word": "phrase",
+              "star": false
+            },
+            {
+              "word": "suite",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "DAW",
+          "words": [
+            {
+              "word": "arrangement",
+              "star": false
+            },
+            {
+              "word": "timeline",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "stage",
+          "words": [
+            {
+              "word": "cuelist",
+              "star": false
+            },
+            {
+              "word": "rundown",
+              "star": false
+            },
+            {
+              "word": "chase",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "film",
+          "words": [
+            {
+              "word": "reel",
+              "star": false
+            },
+            {
+              "word": "montage",
+              "star": false
+            },
+            {
+              "word": "storyboard",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "math",
+          "words": [
+            {
+              "word": "composition",
+              "star": true
+            },
+            {
+              "word": "chain",
+              "star": false
+            },
+            {
+              "word": "order",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "physics",
+          "words": [
+            {
+              "word": "trajectory",
+              "star": false
+            }
+          ]
+        },
+        {
+          "field": "learning",
+          "words": [
+            {
+              "word": "curriculum",
+              "star": false
+            }
+          ]
+        }
+      ],
+      "description": "ordered chain"
     }
   ],
   "verbs": [
     {
       "key": "add",
       "title": "add",
-      "was": "mix.add(track)",
+      "was": "mix.add(spec)",
       "kind": "verb",
       "gloss": {
-        "lead": "Put a track into the mix.",
+        "lead": "Put a track into the mix, built from a spec.",
         "items": [
           "It begins on the next frame unless its start time says otherwise.",
           "Returns the handle."
@@ -2361,7 +2786,7 @@
           ]
         }
       ],
-      "signature": "mix.add(track)",
+      "signature": "mix.add(spec)",
       "description": "add"
     },
     {
@@ -2372,7 +2797,7 @@
       "gloss": {
         "lead": "Take a track out of the mix.",
         "items": [
-          "Its weight ramps down over its fade first.",
+          "Its weight ramps to 0 over the track’s fade first — a number of milliseconds, set when the track was added or passed here.",
           "Or, if asked, it waits per item until the track is at rest and leaves without a fade."
         ]
       },
@@ -2492,10 +2917,13 @@
       "was": "mix.step(now)",
       "kind": "verb",
       "gloss": {
-        "lead": "Move the mix to a frame.",
+        "lead": "The host tells the mix what time it is: one \\clock reading, once a \\frame.",
         "items": [
-          "Every track’s clock, weight and piece state advances once, keyed by the frame’s time.",
-          "Asking twice for the same time changes nothing."
+          "It takes an absolute reading on a monotonic \\clock, never an amount elapsed. klieg passes its own <code>Clock.now()</code>, wod passes <code>performance.now()</code>, a test passes integers.",
+          "Nothing advances at the call. It publishes the reading, and each item catches up the first time it is sampled@v afterward, by the gap since that item last caught up.",
+          "The gap is never subdivided. An item left unasked for three \\frames catches up once, by the whole gap, not three times: nothing is lost and nothing is replayed.",
+          "The same reading twice changes nothing, and every sample between readings answers from the one \\frame.",
+          "The reading only ever goes forward. A piece’s state is an accumulation with no inverse, so no reading un-burns a strike or un-slews a value. Moving a track within its period is seek@v’s job, and that moves phase, not this."
         ]
       },
       "groups": [
@@ -2503,19 +2931,19 @@
           "field": "math",
           "words": [
             {
-              "word": "iterate",
-              "star": false
+              "word": "evaluate",
+              "star": true
             },
             {
-              "word": "evolve",
-              "star": false
-            },
-            {
-              "word": "propagate",
+              "word": "index",
               "star": false
             },
             {
               "word": "advance",
+              "star": false
+            },
+            {
+              "word": "iterate",
               "star": false
             }
           ]
@@ -2524,19 +2952,19 @@
           "field": "physics",
           "words": [
             {
+              "word": "observe",
+              "star": true
+            },
+            {
               "word": "integrate",
-              "star": true
-            },
-            {
-              "word": "tick",
-              "star": true
-            },
-            {
-              "word": "pulse",
               "star": false
             },
             {
-              "word": "march",
+              "word": "measure",
+              "star": false
+            },
+            {
+              "word": "time",
               "star": false
             }
           ]
@@ -2545,19 +2973,19 @@
           "field": "DAW",
           "words": [
             {
+              "word": "sync",
+              "star": true
+            },
+            {
               "word": "clock",
               "star": true
             },
             {
-              "word": "beat",
-              "star": true
-            },
-            {
-              "word": "run",
+              "word": "transport",
               "star": false
             },
             {
-              "word": "frame",
+              "word": "run",
               "star": false
             }
           ]
@@ -2566,15 +2994,15 @@
           "field": "lighting",
           "words": [
             {
-              "word": "sweep",
-              "star": true
-            },
-            {
-              "word": "cycle",
+              "word": "call",
               "star": true
             },
             {
               "word": "go",
+              "star": false
+            },
+            {
+              "word": "sweep",
               "star": false
             }
           ]
@@ -2583,23 +3011,23 @@
           "field": "software",
           "words": [
             {
+              "word": "now",
+              "star": true
+            },
+            {
+              "word": "mark",
+              "star": false
+            },
+            {
+              "word": "tick",
+              "star": false
+            },
+            {
               "word": "update",
               "star": false
             },
             {
-              "word": "turn",
-              "star": false
-            },
-            {
-              "word": "tock",
-              "star": false
-            },
-            {
-              "word": "progress",
-              "star": false
-            },
-            {
-              "word": "move",
+              "word": "drive",
               "star": false
             }
           ]
@@ -2851,12 +3279,13 @@
     {
       "key": "blend",
       "title": "blend",
-      "was": "mix.blend(pieces, by)",
+      "was": "mix.blend(specs, by)",
       "kind": "verb",
       "gloss": {
         "lead": "Put several tracks in at once whose weights are shared out by one signal.",
         "items": [
-          "As the signal runs from 0 to 1, the result moves from the first piece to the last."
+          "As the signal runs from 0 to 1, the result moves from the first piece to the last.",
+          "The same as adding each of them, with one signal sharing the weights out."
         ]
       },
       "groups": [
@@ -2966,8 +3395,14 @@
           ]
         }
       ],
-      "signature": "mix.blend(pieces, by)",
-      "description": "blend"
+      "signature": "mix.blend(specs, by)",
+      "description": "blend",
+      "links": [
+        {
+          "rel": "derived from",
+          "to": "v-add"
+        }
+      ]
     },
     {
       "key": "clear",
@@ -2975,8 +3410,11 @@
       "was": "mix.clear()",
       "kind": "verb",
       "gloss": {
-        "lead": "Stop every track in the mix, with the given fade.",
-        "items": []
+        "lead": "Stop every track in the mix at once.",
+        "items": [
+          "Takes a fade in milliseconds: every weight ramps to 0 over it, and the tracks leave when they get there. Without one they leave on the next frame.",
+          "The same as stopping each track through its handle, with one fade for all of them."
+        ]
       },
       "groups": [
         {
@@ -3086,7 +3524,13 @@
         }
       ],
       "signature": "mix.clear()",
-      "description": "clear"
+      "description": "clear",
+      "links": [
+        {
+          "rel": "derived from",
+          "to": "v-stop"
+        }
+      ]
     },
     {
       "key": "forget",
@@ -3340,7 +3784,8 @@
         "lead": "Pull a value toward its channel’s rest by a weight from 0 to 1.",
         "items": [
           "At 1 the value is untouched. At 0 it is rest.",
-          "Only a channel that has a rest can do this."
+          "Only a channel that has a rest can do this.",
+          "lerp with one end pinned to rest: scale(v, w) is lerp(rest, v, w). That is the whole reason a channel without a rest cannot do it."
         ]
       },
       "groups": [
@@ -3451,7 +3896,13 @@
         }
       ],
       "signature": "scale(v, w)",
-      "description": "scale"
+      "description": "scale",
+      "links": [
+        {
+          "rel": "derived from",
+          "to": "v-lerp"
+        }
+      ]
     },
     {
       "key": "lerp",
@@ -3579,7 +4030,8 @@
         "lead": "Merge every contribution reaching one item into one resolved record.",
         "items": [
           "Channel by channel, starting from rest.",
-          "What Σ stands for in the relations, and what an engine exists to compute."
+          "What Σ stands for in the relations, and what an engine exists to compute.",
+          "join, taken down the list two at a time, from rest. The channel's rule does the work; fold only supplies the order and the starting value."
         ]
       },
       "groups": [
@@ -3695,7 +4147,13 @@
         }
       ],
       "signature": "fold(contributions)",
-      "description": "fold"
+      "description": "fold",
+      "links": [
+        {
+          "rel": "derived from",
+          "to": "v-join"
+        }
+      ]
     }
   ],
   "sets": [
@@ -3707,7 +4165,7 @@
         "animation rig": "delta",
         "algebra": "term",
         "physics": "vector",
-        "learning": "residual"
+        "learning": "adjustment"
       }
     },
     {
@@ -3772,7 +4230,7 @@
         "stage lighting": "universe",
         "animation rig": "mixer",
         "algebra": "sum",
-        "physics": "system",
+        "physics": "configuration",
         "learning": "ensemble"
       }
     },
@@ -3790,8 +4248,8 @@
     {
       "role": "handle",
       "words": {
-        "DAW": "fader",
-        "stage lighting": "fader",
+        "DAW": "tether",
+        "stage lighting": "tether",
         "animation rig": "handle",
         "algebra": "binding",
         "physics": "lever",
@@ -3896,13 +4354,38 @@
         "physics": "constraint",
         "learning": "softmax"
       }
+    },
+    {
+      "role": "system",
+      "words": {
+        "DAW": "rack",
+        "stage lighting": "department",
+        "animation rig": "chassis",
+        "algebra": "structure",
+        "physics": "apparatus",
+        "learning": "module"
+      }
+    },
+    {
+      "role": "sequence",
+      "words": {
+        "DAW": "arrangement",
+        "stage lighting": "cuelist",
+        "animation rig": "timeline",
+        "algebra": "composition",
+        "physics": "trajectory",
+        "learning": "curriculum"
+      }
     }
   ],
   "defaults": {
-    "table": "domain",
+    "table": "envelope",
     "channel": "axis",
     "offset": "term",
-    "piece": "curve"
+    "piece": "pattern",
+    "sequence": "arc",
+    "group": "seat",
+    "track": "voice"
   },
   "relations": [
     {
@@ -3930,7 +4413,7 @@
       "gloss": "an effect given a start, a speed, a volume, a set of things"
     },
     {
-      "formula": "weight = envelope(now) &nbsp;or&nbsp; signal(item)",
+      "formula": "weight = ramp(now) &nbsp;or&nbsp; signal(item)",
       "gloss": "how much of a track is on: a ramp in time, or an outside reading"
     },
     {
@@ -3944,6 +4427,14 @@
     {
       "formula": "mix = { track₁ … trackₘ } over one table",
       "gloss": "what a host holds and steps"
+    },
+    {
+      "formula": "sequence = [track₁ … trackₙ] in order",
+      "gloss": "a chain that hands over and finishes; a group only caps what is on at once"
+    },
+    {
+      "formula": "system = table + item + mix",
+      "gloss": "one complete area a host drives: what can be moved, what is moved, and what is moving it"
     },
     {
       "formula": "handle → track.(start, rate, weight)",
@@ -3977,11 +4468,11 @@
     },
     {
       "key": "signal",
-      "body": "<p class=\"m\">σ : <var>I</var> × Ctx → [0, 1]</p><p>The same shape as a piece with one channel on [0, 1] and no period. Combinators are pointwise: peak = max, gate = \\step function, ease = a stateful σ.</p>"
+      "body": "<p class=\"m\">σ : <var>I</var> × Ctx → [0, 1]</p><p>The same shape as a piece with one channel on [0, 1] and no period. Combinators are pointwise: peak = max, gate = \\step function, slew = a stateful σ.</p>"
     },
     {
       "key": "track",
-      "body": "<p>A tuple <var>k</var> = (<var>p</var>, <var>s</var>, <var>r</var>, <var>w</var>, <var>on</var>): a piece, a start time, a rate, a weight function, and a target predicate <var>I</var> → {0, 1}. Its own clock and its contribution on an item at time <var>τ</var>:</p>\n    <p class=\"m\">elapsed<sub>k</sub>(τ) = (τ − <var>s</var>) · <var>r</var><br>\n    <var>t</var> = (elapsed mod <var>d<sub>p</sub></var>) / <var>d<sub>p</sub></var><br>\n    <var>w<sub>k</sub></var> : ℝ → [0, 1] &nbsp;<span class=\"note\">an envelope in τ, or σ(<var>i</var>, ctx)</span><br>\n    contrib<sub>k</sub>(<var>i</var>, τ) = <var>w<sub>k</sub></var>(τ) ⊙ <var>p</var>(<var>t</var>, <var>i</var>, ctx) &nbsp;&nbsp;where <var>w</var> ⊙ δ = (scale<sub>c</sub>(δ<sub>c</sub>, <var>w</var>))<sub>c</sub></p>\n    <p>On a channel with no rest, ⊙ is a gate: δ<sub>c</sub> if <var>w</var> &gt; ε, else ⊥. Two tracks of one piece are two tuples; they share <var>p</var> and nothing else.</p>"
+      "body": "<p>A tuple <var>k</var> = (<var>p</var>, <var>s</var>, <var>r</var>, <var>w</var>, <var>on</var>): a piece, a start time, a rate, a weight function, and a target predicate <var>I</var> → {0, 1}. Its own clock and its contribution on an item at time <var>τ</var>:</p>\n    <p class=\"m\">elapsed<sub>k</sub>(τ) = (τ − <var>s</var>) · <var>r</var><br>\n    <var>t</var> = (elapsed mod <var>d<sub>p</sub></var>) / <var>d<sub>p</sub></var><br>\n    <var>w<sub>k</sub></var> : ℝ → [0, 1] &nbsp;<span class=\"note\">a ramp in τ, or σ(<var>i</var>, ctx)</span><br>\n    contrib<sub>k</sub>(<var>i</var>, τ) = <var>w<sub>k</sub></var>(τ) ⊙ <var>p</var>(<var>t</var>, <var>i</var>, ctx) &nbsp;&nbsp;where <var>w</var> ⊙ δ = (scale<sub>c</sub>(δ<sub>c</sub>, <var>w</var>))<sub>c</sub></p>\n    <p>On a channel with no rest, ⊙ is a gate: δ<sub>c</sub> if <var>w</var> &gt; ε, else ⊥. Two tracks of one piece are two tuples; they share <var>p</var> and nothing else.</p>"
     },
     {
       "key": "mix",
@@ -4011,34 +4502,15 @@
     },
     "sets": {
       "title": "Six consistent sets",
-      "body": "<p>Six fields each give a complete vocabulary for the whole pipeline. The learning column lands on the same three roles the geometry does, with the same split: <em>feature</em> for one coordinate, <em>feature space</em> for all of them, <em>feature vector</em> for one point; and it gives <em>residual</em>, <em>ensemble</em> and <em>epoch</em>, each exact. The physics column is the one that says what the mix <em>is</em>: forces from independent sources superposing on a body into one resultant, with a field assigning one to every point. Its cost is that forces \\add and half the channels multiply, and that <code>force</code> is a flag and a physics-engine word in the same codebases. Any one column reads as a system; mixing columns reads as arbitrary, with one exception: the algebra column is strong exactly where the arithmetic lives (domain, axis, term, curve) and strained where the host lives, so a set that is mathematical on the left of the fold and plain on the right matches what each part is.</p>\n<div class=\"tbl\"><table class=\"vocab\">\n  <tr><th>yours</th><th>role</th><th>DAW</th><th>stage lighting</th><th>animation rig</th><th>algebra</th><th>physics</th><th>learning</th></tr>\n  <tr data-role=\"offset\"><td class=\"mine\" data-for=\"offset\"></td><td class=\"role\">emitted value</td><td>send</td><td>level</td><td>delta</td><td>term</td><td>vector</td><td>residual</td></tr>\n  <tr data-role=\"channel\"><td class=\"mine\" data-for=\"channel\"></td><td class=\"role\">one field</td><td>lane</td><td>circuit</td><td>axis</td><td>axis</td><td>component</td><td>feature</td></tr>\n  <tr data-role=\"table\"><td class=\"mine\" data-for=\"table\"></td><td class=\"role\">channel set</td><td>desk</td><td>fixture</td><td>rig</td><td>domain</td><td>space</td><td>feature space</td></tr>\n  <tr data-role=\"item\"><td class=\"mine\" data-for=\"item\"></td><td class=\"role\">driven thing</td><td>note</td><td>lamp</td><td>actor</td><td>index</td><td>body</td><td>example</td></tr>\n  <tr data-role=\"piece\"><td class=\"mine\" data-for=\"piece\"></td><td class=\"role\">function of time</td><td>clip</td><td>chase</td><td>gesture</td><td>curve</td><td>field</td><td>extractor</td></tr>\n  <tr data-role=\"track\"><td class=\"mine\" data-for=\"track\"></td><td class=\"role\">playing instance</td><td>voice</td><td>submaster</td><td>action</td><td>operand</td><td>force</td><td>member</td></tr>\n  <tr data-role=\"mix\"><td class=\"mine\" data-for=\"mix\"></td><td class=\"role\">live set</td><td>mix</td><td>universe</td><td>mixer</td><td>sum</td><td>system</td><td>ensemble</td></tr>\n  <tr data-role=\"signal\"><td class=\"mine\" data-for=\"signal\"></td><td class=\"role\">outside input</td><td>sidechain</td><td>fader</td><td>driver</td><td>parameter</td><td>potential</td><td>parameter</td></tr>\n  <tr data-role=\"handle\"><td class=\"mine\" data-for=\"handle\"></td><td class=\"role\">live controls</td><td>fader</td><td>fader</td><td>handle</td><td>binding</td><td>lever</td><td>—</td></tr>\n  <tr data-role=\"engine\"><td class=\"mine\" data-for=\"engine\"></td><td class=\"role\">implementation</td><td>backend</td><td>desk</td><td>runtime</td><td>model</td><td>solver</td><td>backend</td></tr>\n  <tr data-role=\"host\"><td class=\"mine\" data-for=\"host\"></td><td class=\"role\">owner of the loop</td><td>daw</td><td>house</td><td>player</td><td>integrator</td><td>integrator</td><td>pipeline</td></tr>\n  <tr data-role=\"rest\"><td class=\"mine\" data-for=\"rest\"></td><td class=\"role\">the identity</td><td>unity</td><td>blackout</td><td>base</td><td>origin</td><td>equilibrium</td><td>baseline</td></tr>\n  <tr data-role=\"weight\"><td class=\"mine\" data-for=\"weight\"></td><td class=\"role\">how much is on</td><td>fader</td><td>intensity</td><td>influence</td><td>coefficient</td><td>magnitude</td><td>weight</td></tr>\n  <tr data-role=\"sample\"><td class=\"mine\" data-for=\"sample\"></td><td class=\"role\">the resolved value</td><td>output</td><td>output</td><td>pose</td><td>point</td><td>resultant</td><td>feature vector</td></tr>\n  <tr data-role=\"contribution\"><td class=\"mine\" data-for=\"contribution\"></td><td class=\"role\">one track's share</td><td>send</td><td>—</td><td>layer</td><td>summand</td><td>impulse</td><td>activation</td></tr>\n  <tr data-role=\"context\"><td class=\"mine\" data-for=\"context\"></td><td class=\"role\">what a piece is handed</td><td>—</td><td>cue</td><td>frame</td><td>environment</td><td>state</td><td>context</td></tr>\n  <tr data-role=\"period\"><td class=\"mine\" data-for=\"period\"></td><td class=\"role\">one pass</td><td>bar</td><td>chase</td><td>pass</td><td>period</td><td>period</td><td>epoch</td></tr>\n  <tr data-role=\"group\"><td class=\"mine\" data-for=\"group\"></td><td class=\"role\">capped set</td><td>bus</td><td>submaster</td><td>layer</td><td>partition</td><td>constraint</td><td>softmax</td></tr>\n</table></div>"
-    },
-    "terms": {
-      "title": "",
-      "body": "<p>Each role, what it is, and twenty words for it \\grouped by where they come from. Synonyms of the current word were left out on purpose; these are the words other fields use for the same job.</p>"
-    },
-    "verbs": {
-      "title": "",
-      "body": "<p>The eight methods on a mix and a handle, the words that get typed all day. A verb gets said as often as written, so brevity is syllables, not characters: one-syllable words are starred where they carry the meaning. A pick substitutes wherever the page uses the verb in its API sense, conjugated to match: <em>stepped</em> becomes <em>ticked</em>. English uses of the same words stay.</p>"
-    },
-    "operations": {
-      "title": "",
-      "body": "<p>The four operations the schema itself performs: three a channel declares beside its rest, and the one the mix runs over them. They are not on the API line, since a host never calls them, but they are named in every definition and the algebra, and they conjugate like any verb.</p>"
+      "body": "<p>Six fields each give a complete vocabulary for the whole pipeline. The learning column lands on the same three roles the geometry does, with the same split: <em>feature</em> for one coordinate, <em>feature space</em> for all of them, <em>feature vector</em> for one point; and it gives <em>adjustment</em>, <em>ensemble</em> and <em>epoch</em>. The physics column is the one that says what the mix <em>is</em>: forces from independent sources superposing on a body into one resultant, with a field assigning one to every point. Its cost is that forces \\add and half the channels multiply, and that <code>force</code> is a flag and a physics-engine word in the same codebases. Any one column reads as a system; mixing columns reads as arbitrary, with one exception: the algebra column is strong exactly where the arithmetic lives (domain, axis, term, curve) and strained where the host lives, so a set that is mathematical on the left of the fold and plain on the right matches what each part is.</p>\n<div class=\"tbl\"><table class=\"vocab\">\n  <tr><th>yours</th><th>role</th><th>DAW</th><th>stage lighting</th><th>animation rig</th><th>algebra</th><th>physics</th><th>learning</th></tr>\n  <tr data-role=\"offset\"><td class=\"mine\" data-for=\"offset\"></td><td class=\"role\">emitted value</td><td>send</td><td>level</td><td>delta</td><td>term</td><td>vector</td><td>adjustment</td></tr>\n  <tr data-role=\"channel\"><td class=\"mine\" data-for=\"channel\"></td><td class=\"role\">one field</td><td>lane</td><td>circuit</td><td>axis</td><td>axis</td><td>component</td><td>feature</td></tr>\n  <tr data-role=\"table\"><td class=\"mine\" data-for=\"table\"></td><td class=\"role\">channel set</td><td>desk</td><td>fixture</td><td>rig</td><td>domain</td><td>space</td><td>feature space</td></tr>\n  <tr data-role=\"item\"><td class=\"mine\" data-for=\"item\"></td><td class=\"role\">driven thing</td><td>note</td><td>lamp</td><td>actor</td><td>index</td><td>body</td><td>example</td></tr>\n  <tr data-role=\"piece\"><td class=\"mine\" data-for=\"piece\"></td><td class=\"role\">function of time</td><td>clip</td><td>chase</td><td>gesture</td><td>curve</td><td>field</td><td>extractor</td></tr>\n  <tr data-role=\"track\"><td class=\"mine\" data-for=\"track\"></td><td class=\"role\">playing instance</td><td>voice</td><td>submaster</td><td>action</td><td>operand</td><td>force</td><td>member</td></tr>\n  <tr data-role=\"mix\"><td class=\"mine\" data-for=\"mix\"></td><td class=\"role\">live set</td><td>mix</td><td>universe</td><td>mixer</td><td>sum</td><td>configuration</td><td>ensemble</td></tr>\n  <tr data-role=\"signal\"><td class=\"mine\" data-for=\"signal\"></td><td class=\"role\">outside input</td><td>sidechain</td><td>fader</td><td>driver</td><td>parameter</td><td>potential</td><td>parameter</td></tr>\n  <tr data-role=\"handle\"><td class=\"mine\" data-for=\"handle\"></td><td class=\"role\">live controls</td><td>tether</td><td>tether</td><td>handle</td><td>binding</td><td>lever</td><td>—</td></tr>\n  <tr data-role=\"engine\"><td class=\"mine\" data-for=\"engine\"></td><td class=\"role\">implementation</td><td>backend</td><td>desk</td><td>runtime</td><td>model</td><td>solver</td><td>backend</td></tr>\n  <tr data-role=\"host\"><td class=\"mine\" data-for=\"host\"></td><td class=\"role\">owner of the loop</td><td>daw</td><td>house</td><td>player</td><td>integrator</td><td>integrator</td><td>pipeline</td></tr>\n  <tr data-role=\"rest\"><td class=\"mine\" data-for=\"rest\"></td><td class=\"role\">the identity</td><td>unity</td><td>blackout</td><td>base</td><td>origin</td><td>equilibrium</td><td>baseline</td></tr>\n  <tr data-role=\"weight\"><td class=\"mine\" data-for=\"weight\"></td><td class=\"role\">how much is on</td><td>fader</td><td>intensity</td><td>influence</td><td>coefficient</td><td>magnitude</td><td>weight</td></tr>\n  <tr data-role=\"sample\"><td class=\"mine\" data-for=\"sample\"></td><td class=\"role\">the resolved value</td><td>output</td><td>output</td><td>pose</td><td>point</td><td>resultant</td><td>feature vector</td></tr>\n  <tr data-role=\"contribution\"><td class=\"mine\" data-for=\"contribution\"></td><td class=\"role\">one track's share</td><td>send</td><td>—</td><td>layer</td><td>summand</td><td>impulse</td><td>activation</td></tr>\n  <tr data-role=\"context\"><td class=\"mine\" data-for=\"context\"></td><td class=\"role\">what a piece is handed</td><td>—</td><td>cue</td><td>frame</td><td>environment</td><td>state</td><td>context</td></tr>\n  <tr data-role=\"period\"><td class=\"mine\" data-for=\"period\"></td><td class=\"role\">one pass</td><td>bar</td><td>chase</td><td>pass</td><td>period</td><td>period</td><td>epoch</td></tr>\n  <tr data-role=\"group\"><td class=\"mine\" data-for=\"group\"></td><td class=\"role\">capped set</td><td>bus</td><td>submaster</td><td>layer</td><td>partition</td><td>constraint</td><td>softmax</td></tr>\n</table></div>"
     },
     "domain": {
-      "title": "On <code>domain</code> for the channel set",
+      "title": "On domain for the channel set",
       "body": "<p><b>Revised.</b> The objection below measured the word against the piece, whose output is the offset space. The table defines join, scale and lerp, and those act <em>on</em> the value space, so for them it is the domain in the strict sense, and so is the mix's fold. The klieg collision is not a constraint: Mike said on 2026-09-15 that klieg changes if it has to, provided blits produces something good, so the gradient's <code>domain</code> renames if this word is taken. <code>domain</code> now ranks with <code>rig</code>: the one for a mathematical register, the other for the puppet.</p>\n<p>The original note, kept for the record. It works as English and has two collisions, one of them in klieg.</p>\n<ul>\n  <li><b>Math puts it at the wrong end.</b> A clip maps time and a target <em>to</em> an offset. The offset space is the codomain; the domain is time. d3 uses the words the same way: <code>domain</code> is input, <code>range</code> is output. Anyone who knows either reads \"the pose domain\" as time.</li>\n  <li><b>klieg already uses it.</b> The gradient's <code>letter</code> domain is the span a color ramp runs over. A second, unrelated <code>domain</code> in the same package's types is a collision a reader hits once and distrusts forever.</li>\n</ul>\n<p>What it gets right is the feel: \"the pose domain\" says <em>the area where pose values live</em>, which is better than <code>table</code>, which says data structure. Two words keep that feel without the collisions. <code>space</code> is the math word for the output side: \"pose space\", \"part space\", \"presence space\" all read as the set of values a thing can take. <code>rig</code> says it from the animation side: the set of controls a thing is driven through.</p>"
     },
     "recommendation": {
       "title": "What I would take",
       "body": "<div class=\"callout\">\n  <div class=\"eyebrow\">recommendation</div>\n  <p>Mathematical where the arithmetic lives, plain where the host lives. <code>domain</code> for the channel set, <code>axis</code> for one channel, <code>term</code> for what a piece returns, <code>curve</code> for the piece itself; with them, <code>origin</code> for rest and <code>coefficient</code> for weight. On the host side the DAW words stay: <code>track</code>, <code>mix</code>, <code>signal</code>, <code>handle</code>, <code>engine</code>, and <code>item</code> for the driven thing until a better one turns up. The page opens on this set.</p>\n</div>\n<p>In one sentence: a curve returns a term; the coefficient scales it toward the origin; the mix folds the terms along each axis of the domain. Every word in it is doing exact work.</p>"
     }
-  },
-  "header": {
-    "eyebrow": "blits · naming",
-    "heading": "Eighteen roles, twelve verbs, twenty words each",
-    "lede": "The vocabulary in the schema draft is klieg's, kept because it was there. This sheet puts every role beside twenty alternatives drawn from the fields that already have a word for it, so the right one can be recognized rather than argued for.",
-    "meta": "<b>For:</b> choosing the names before anything is typed. <b>Answers:</b> what each role is, what other fields call it, and which set holds together. Reads with <a href=\"2026-09-15-schema.html\">the schema draft</a>."
-  },
-  "lang": "en"
+  }
 }

@@ -20,7 +20,7 @@
   // Words that came from a write-in box. A stored pick that is neither a button nor one of these
   // is a button that has since been removed from the list, and is dropped on load.
   var written = Object.assign({}, DEFAULT_WRITTEN);
-  // Roles the reader has enshrined: the pick is locked in until released.
+  // Roles the reader has settled: the pick is locked in until released.
   var locked = {};
   // Roles the reader names without wanting a formal definition: shown italic, never boxed.
   var informal = {};
@@ -46,8 +46,10 @@
     try { var v = localStorage.getItem(k); return v === null ? fallback : (JSON.parse(v) || fallback); } catch (e) { return fallback; }
   }
   function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var hadStored = false;
   (function load() {
     var stored = readJSON(KEY, null);
+    hadStored = !!stored;
     if (stored) { picks = stored; chosen = readJSON(KEY + '-chosen', {}); written = readJSON(KEY + '-written', {}); locked = readJSON(KEY + '-locked', {}); }
     informal = readJSON(KEY + '-informal', {});
     struck = readJSON(KEY + '-struck', {});
@@ -58,6 +60,7 @@
     notes = readJSON(KEY + '-notes', {});
   })();
   var served = /^https?:$/.test(location.protocol) && CFG.served;
+  var synced = false;
   function state() { return { picks: picks, chosen: chosen, written: written, locked: locked, informal: informal, struck: struck, important: important, pos: pos, notes: notes, starred: starred, added: added }; }
   function save() {
     writeJSON(KEY, picks);
@@ -71,7 +74,9 @@
     writeJSON(KEY + '-notes', notes);
     writeJSON(KEY + '-starred', starred);
     writeJSON(KEY + '-added', added);
-    if (served) {
+    // Until the page has read what the server holds, posting would overwrite the reader's saved
+    // picks with this browser's recommended set: the file is the only copy a new browser has.
+    if (served && synced) {
       try { fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state()) }).catch(function () {}); } catch (e) {}
     }
   }
@@ -210,7 +215,7 @@
       }
       var lock = sec.querySelector('.sc-lock');
       if (lock) {
-        lock.textContent = locked[term] ? uiWord('enshrined') : uiWord('enshrine');
+        lock.textContent = locked[term] ? uiWord('settled') : uiWord('settle');
         lock.setAttribute('aria-pressed', locked[term] ? 'true' : 'false');
         lock.disabled = !pick;
       }
@@ -323,7 +328,7 @@
   }
   function uiWord(name) {
     var key = CFG.ui[name];
-    if (!key && name === 'enshrined' && CFG.ui.enshrine) return L.conjugate(uiWord('enshrine'), 3);
+    if (!key && name === 'settled' && CFG.ui.settle) return L.conjugate(uiWord('settle'), 3);
     if (!key) return S[name];
     var word = picks[key] || (key.indexOf('v-') === 0 ? VERBS[key] : key);
     return name === 'concepts' ? L.plural(word) : word;
@@ -480,7 +485,7 @@
     });
   }
 
-  // An informal role that is enshrined has settled on a word; the others the reader starred read
+  // An informal role that is settled has its word; the others the reader starred read
   // as its synonyms, under the heading and in the reader's set.
   function synonymsOf(term) {
     if (!informal[term] || !locked[term]) return [];
@@ -602,7 +607,7 @@
   });
 
   function on(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
-  // Reset and clear leave enshrined roles as they are.
+  // Reset and clear leave settled roles as they are.
   function keepLocked(next) {
     Object.keys(locked).forEach(function (t) {
       next.picks[t] = picks[t]; next.chosen[t] = true;
@@ -778,14 +783,16 @@
     var y = sessionStorage.getItem(SCROLL_KEY);
     if (y !== null) { sessionStorage.removeItem(SCROLL_KEY); window.scrollTo(0, parseInt(y, 10)); }
   } catch (e) {}
+  // The browser writes the picks file and nothing else does, so this browser's own picks win.
+  // The file is what a browser that has none reads: a new window, a cleared profile, another machine.
   fetch('api/state').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-    if (!s || !s.picks) return;
-    if (JSON.stringify(s) === JSON.stringify(state())) return;
-    restore(s);
-    dropStale();
-    writeJSON(KEY, picks); writeJSON(KEY + '-chosen', chosen); writeJSON(KEY + '-written', written); writeJSON(KEY + '-locked', locked); writeJSON(KEY + '-informal', informal); writeJSON(KEY + '-struck', struck); writeJSON(KEY + '-important', important); writeJSON(KEY + '-pos', pos); writeJSON(KEY + '-notes', notes); writeJSON(KEY + '-starred', starred);
-    render();
-  }).catch(function () {});
+    if (s && s.picks && !hadStored && JSON.stringify(s) !== JSON.stringify(state())) {
+      restore(s);
+      dropStale();
+      writeJSON(KEY, picks); writeJSON(KEY + '-chosen', chosen); writeJSON(KEY + '-written', written); writeJSON(KEY + '-locked', locked); writeJSON(KEY + '-informal', informal); writeJSON(KEY + '-struck', struck); writeJSON(KEY + '-important', important); writeJSON(KEY + '-pos', pos); writeJSON(KEY + '-notes', notes); writeJSON(KEY + '-starred', starred);
+      render();
+    }
+  }).catch(function () {}).then(function () { synced = true; save(); });
   var es = new EventSource('api/events');
   var FOCUS_KEY = KEY + '-focus';
   try {
