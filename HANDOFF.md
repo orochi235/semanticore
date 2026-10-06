@@ -11,7 +11,7 @@ that the spec does not say, and what to do next. The spec itself is `README.md`;
   of the tool* describes it. `examples/` holds three mock jobs (tern, a job queue; palimpsest, an
   editor's undo history; semanticore's own vocabulary). `reference/` holds the blits sheet, its
   export and the extractor.
-- **blits** (`~/src/blits`, `main`, no remote): `docs/2026-09-15-schema.html` is the effects-schema
+- **blits** (`~/src/blits`, `main`, remote `orochi235/blits`): `docs/2026-09-15-schema.html` is the effects-schema
   design, `docs/2026-09-15-vocabulary.html` is the live naming sheet, `docs/2026-09-15-vocabulary.json`
   its export, `docs/export-vocabulary.py` regenerates it. Latest commit `96a6d8c`. The sheet is
   ahead of the reference copy here whenever Mike has been picking words; re-copy before lifting.
@@ -189,7 +189,6 @@ each script does).
 
 ## Loose ends
 
-- blits has no remote.
 - Mike's picks exist only in his browser. A "copy set" export was discussed and not built.
 - The schema draft (`blits/docs/2026-09-15-schema.html`) still speaks in the incumbent words and
   says "table"; it is the document the rename lands on.

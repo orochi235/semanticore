@@ -287,7 +287,8 @@ test('a written word already on the list clears the box and picks the button', {
   assert.notEqual(await page.locator('#mine td.mine[data-for="worker"]').textContent(), word);
   await page.fill('#write-worker', 'zzyzx');
   await page.press('#write-worker', 'Enter');
-  assert.equal(await page.locator('#write-worker').inputValue(), 'zzyzx');
+  assert.equal(await page.locator('#write-worker').inputValue(), '');
+  assert.equal((await page.locator('#t-worker .w.picked').textContent()).trim(), 'zzyzx');
   assert.deepEqual(errors, []);
 });
 
@@ -396,7 +397,7 @@ test('a filled write-in shrinks to a button when left and grows back on focus', 
   const width = () => wi.evaluate((e) => e.getBoundingClientRect().width);
   await wi.fill('pal');
   const typing = await width();
-  await wi.press('Enter');
+  await wi.blur();
   await page.waitForTimeout(400);
   assert.ok(await wi.evaluate((e) => e.classList.contains('compact')));
   assert.ok((await width()) < typing, 'narrower once left');
