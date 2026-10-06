@@ -6,8 +6,8 @@ that the spec does not say, and what to do next. The spec itself is `README.md`;
 
 ## Where things are
 
-- **semanticore** (`~/src/semanticore`, `main`, private remote `orochi235/semanticore`, nothing
-  pushed): v1 built 2026-09-16 — `build`, `check`, `serve` (with chat), `new`; the README's *Shape
+- **semanticore** (`~/src/semanticore`, `main`, private remote `orochi235/semanticore`, pushed;
+  on the onto fleet): v1 built 2026-09-16 — `build`, `check`, `serve` (with chat), `new`; the README's *Shape
   of the tool* describes it. `examples/` holds three mock jobs (tern, a job queue; palimpsest, an
   editor's undo history; semanticore's own vocabulary). `reference/` holds the blits sheet, its
   export and the extractor.
@@ -189,7 +189,7 @@ each script does).
 
 ## Loose ends
 
-- blits has no remote. semanticore's remote has never been pushed to.
+- blits has no remote.
 - Mike's picks exist only in his browser. A "copy set" export was discussed and not built.
 - The schema draft (`blits/docs/2026-09-15-schema.html`) still speaks in the incumbent words and
   says "table"; it is the document the rename lands on.
