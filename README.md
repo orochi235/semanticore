@@ -85,8 +85,9 @@ Exactly twenty per role, grouped by the field they come from, each group a row. 
 - **Star the defensible ones.** Two to four per role. The star means "I would argue for this",
   not "this is the answer".
 - **No duplicates within a role**, and a word that is itself another role's key does not appear
-  as a candidate anywhere. blits had `host` under item until `host` became a role, then found
-  eleven more of these once it checked. The generator enforces it.
+  as a candidate anywhere unless you mean it: picking it reads as that role. blits had `host`
+  under item until `host` became a role, then found eleven more of these once it checked. The
+  generator warns on one, and on a candidate that repeats its own role's incumbent.
 - **The incumbent is not among the twenty.** It gets its own place (see *keep*).
 
 ### 3. Consistent sets
@@ -466,7 +467,7 @@ page tests in headless Chromium against pages opened from `file://`. The page te
 
 
 - Validation: a role with nineteen or twenty-one words fails; a duplicate within a role fails; a
-  candidate equal to another role's key fails; a default absent from its role's words fails
+  candidate equal to a role key warns; a default absent from its role's words fails
   unless flagged; a `@v` mark on a non-verb fails.
 - Generation: the output is a single file with no external `<script src>`, opens from `file://`,
   and contains one anchor per role word occurrence outside the exclusions.

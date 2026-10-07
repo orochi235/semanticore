@@ -122,7 +122,7 @@ These are about blits but the pattern recurs.
 - Where a blits name collides with a klieg name, klieg renames, provided blits earns it. This
   is also in the harness memory.
 - Exactly 20 alternatives per role, plus the incumbent on its own keep row; every role has a math
-  group; no candidate may equal another role's key. The extractor exits non-zero on 20-violations.
+  group; a candidate equal to a role key is a warning, not a failure. The extractor exits non-zero on 20-violations.
 - Verbs substitute page-wide with conjugation; nouns amber, verbs and operations lime.
 - Both tables lead with the reader's pick, and the sets table also marks the pick in the field
   column it came from.
