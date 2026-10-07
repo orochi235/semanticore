@@ -194,7 +194,9 @@ wraps each occurrence of a role word in an anchor that links to that role's bloc
 Three keys in `localStorage`, per browser: the picks, which of them the reader chose (as opposed
 to defaults), and which came from write-ins. On load, a stored pick that is neither a current
 button nor a recorded write-in is a button that has since been removed, and is dropped. A stored pick that is not the recommended word counts as chosen, since only the reader could have made it. Every
-read and write is in try/catch, and the page renders correctly with storage unavailable.
+read and write is in try/catch, and the page renders correctly with storage unavailable. Tabs on
+the same page re-read storage when another one writes it, so a tab left open does not write an old
+set back.
 
 ### Accents
 
@@ -331,7 +333,9 @@ CSS and script inside, so it can be committed into the consuming repo and opened
 
 `serve` renders the page in memory, rebuilds when the job file changes and reloads open pages over
 server-sent events (scroll position kept), and saves the picks to `<job>.picks.json` beside the job
-so they leave the browser and the agent can see them.
+so they leave the browser and the agent can see them. The file is the truth: a page loads its picks
+from it, posts only the roles a change touched, and takes every other tab's changes as they land.
+Undo reverts only the roles of its own step. A page finding no file seeds it with its own picks.
 
 When served, an **ask** button opens a chat panel, and each role heading gets an **ask** link that
 prefixes the message with `@<role>`, which adds that role's candidates to the prompt. Each message

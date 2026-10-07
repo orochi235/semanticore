@@ -408,3 +408,20 @@ test('a filled write-in shrinks to a button when left and grows back on focus', 
   assert.ok(Math.abs((await width()) - typing) <= 1, 'back to typing width');
   assert.deepEqual(errors, []);
 });
+
+test('a tab opened from file:// keeps another tab’s pick when it picks', { skip }, async () => {
+  const url = build('two-tabs', load('../examples/history.json'));
+  const ctx = await browser.newContext();
+  const open = async () => { const p = await ctx.newPage(); await p.goto(url); return p; };
+  const click = (page, term, word) => page.locator(`.term[data-term="${term}"] .w`, { hasText: new RegExp(`^${word}$`) }).first().click();
+  const stale = await open();
+  const fresh = await open();
+  await click(fresh, 'history', 'trace');
+  await click(stale, 'cursor', 'pointer');
+  const picks = (page) => page.evaluate(() => [...document.querySelectorAll('.term .w.picked')].map((b) => `${b.closest('.term').dataset.term}:${b.textContent.trim()}`).sort());
+  const reopened = await open();
+  const stored = Object.fromEntries((await picks(reopened)).map((p) => p.split(':')));
+  await ctx.close();
+  assert.equal(stored.history, 'trace');
+  assert.equal(stored.cursor, 'pointer');
+});

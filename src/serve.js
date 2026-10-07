@@ -255,8 +255,20 @@ Be brief: a few sentences, US English, no headings.`;
     }
     if (url.pathname === '/api/state') {
       if (req.method === 'GET') return json(200, readState() || {});
-      const s = await body();
-      if (s && s.picks) writeFileSync(statePath, JSON.stringify(s, null, 2) + '\n');
+      // A page posts only the roles one change touched, so a tab holding an old copy cannot drop
+      // another tab's picks. Each role carries every field; null deletes it.
+      const { patch, from } = await body();
+      if (!patch || typeof patch !== 'object') return json(400, { error: 'expected { patch }' });
+      const s = readState() || {};
+      s.picks ||= {};
+      for (const [term, fields] of Object.entries(patch)) {
+        for (const [field, value] of Object.entries(fields || {})) {
+          if (value === null) { if (s[field]) delete s[field][term]; }
+          else (s[field] ||= {})[term] = value;
+        }
+      }
+      writeFileSync(statePath, JSON.stringify(s, null, 2) + '\n');
+      broadcast('state', { state: s, from });
       return json(200, { ok: true });
     }
     if (url.pathname === '/api/chat' && req.method === 'GET') return json(200, { messages: chat.messages, busy: chat.busy, usage: chat.usage });

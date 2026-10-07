@@ -186,11 +186,6 @@ each script does).
 5. **Chat is verified only on haiku, from curl and headless Chromium.** One "what about X?" edit
    (stagehand onto tern's worker list, swapping out a weak word) landed valid and rebuilt the page.
    Not yet tried: sonnet, a long session, an edit that fails validation and triggers the repair turn.
-6. **A tab with old picks in localStorage overwrites the picks file on every pick.** The page
-   treats its own localStorage as the truth and posts the whole set, so one stale tab drops picks
-   made since it loaded them: blits lost `transport`, `coast`, `scale`, `lerp`, `fold` and
-   `duration` twice on 2026-10-07, both restored from git. The server should be the truth: load
-   picks from it, and post only the change a click made.
 
 ## Loose ends
 

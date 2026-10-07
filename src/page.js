@@ -46,10 +46,8 @@
     try { var v = localStorage.getItem(k); return v === null ? fallback : (JSON.parse(v) || fallback); } catch (e) { return fallback; }
   }
   function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var hadStored = false;
-  (function load() {
+  function readLocal() {
     var stored = readJSON(KEY, null);
-    hadStored = !!stored;
     if (stored) { picks = stored; chosen = readJSON(KEY + '-chosen', {}); written = readJSON(KEY + '-written', {}); locked = readJSON(KEY + '-locked', {}); }
     informal = readJSON(KEY + '-informal', {});
     struck = readJSON(KEY + '-struck', {});
@@ -58,11 +56,29 @@
     important = readJSON(KEY + '-important', important);
     pos = Object.assign({}, CFG.pos, readJSON(KEY + '-pos', {}));
     notes = readJSON(KEY + '-notes', {});
-  })();
+  }
+  readLocal();
   var served = /^https?:$/.test(location.protocol) && CFG.served;
   var synced = false;
   function state() { return { picks: picks, chosen: chosen, written: written, locked: locked, informal: informal, struck: struck, important: important, pos: pos, notes: notes, starred: starred, added: added }; }
-  function save() {
+  var FIELDS = Object.keys(state());
+  var TAB = Math.random().toString(36).slice(2);
+  // Every field of each term, null where it has none: what the server and undo apply.
+  function slices(s, terms) {
+    var out = {};
+    terms.forEach(function (t) {
+      out[t] = {};
+      FIELDS.forEach(function (f) { var v = (s[f] || {})[t]; out[t][f] = v === undefined ? null : JSON.parse(JSON.stringify(v)); });
+    });
+    return out;
+  }
+  function applySlices(sl) {
+    var s = state();
+    Object.keys(sl).forEach(function (t) {
+      FIELDS.forEach(function (f) { if (sl[t][f] === null) delete s[f][t]; else s[f][t] = sl[t][f]; });
+    });
+  }
+  function writeLocal() {
     writeJSON(KEY, picks);
     writeJSON(KEY + '-chosen', chosen);
     writeJSON(KEY + '-written', written);
@@ -74,10 +90,13 @@
     writeJSON(KEY + '-notes', notes);
     writeJSON(KEY + '-starred', starred);
     writeJSON(KEY + '-added', added);
-    // Until the page has read what the server holds, posting would overwrite the reader's saved
-    // picks with this browser's recommended set: the file is the only copy a new browser has.
-    if (served && synced) {
-      try { fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(state()) }).catch(function () {}); } catch (e) {}
+  }
+  // Until the page has read what the server holds, posting would overwrite the reader's saved
+  // picks with this browser's recommended set: the file is the only copy a new browser has.
+  function save(terms) {
+    writeLocal();
+    if (served && synced && terms && terms.length) {
+      try { fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: slices(state(), terms), from: TAB }) }).catch(function () {}); } catch (e) {}
     }
   }
   function dropStale() {
@@ -423,19 +442,19 @@
       past.push({ state: before, terms: terms, coalesce: coalesceKey || null });
     }
     future = [];
-    save();
+    save(terms);
     render();
   }
   function travel(from, to) {
     if (!from.length) return;
     var entry = from.pop();
-    var now = copy(state());
-    to.push({ state: now, terms: changedTerms(now, entry.state), coalesce: null });
-    restore(entry.state);
+    // Only the entry's own terms: anything else differing came from another tab since.
+    to.push({ state: copy(state()), terms: entry.terms, coalesce: null });
+    applySlices(slices(entry.state, entry.terms));
     typing = null;
-    save();
+    save(entry.terms);
     render();
-    reveal(to[to.length - 1].terms);
+    reveal(entry.terms);
   }
   function undo() { travel(past, future); }
   function redo() { travel(future, past); }
@@ -775,6 +794,14 @@
   var updateButton = document.querySelector('.sc-learn');
   if (updateButton) updateButton.addEventListener('click', fileInformal);
 
+  // Without a server, localStorage is the truth, and another tab on this page writes it too.
+  var rereading = false;
+  if (!served) window.addEventListener('storage', function (e) {
+    if (rereading || !e.key || e.key.indexOf(KEY) !== 0) return;
+    rereading = true;
+    setTimeout(function () { rereading = false; readLocal(); dropStale(); render(); }, 0);
+  });
+
   // Served by `semanticore serve`: the server holds the picks too, rebuilds on job edits, and
   // relays chat to Claude Code.
   if (!served) return;
@@ -783,16 +810,22 @@
     var y = sessionStorage.getItem(SCROLL_KEY);
     if (y !== null) { sessionStorage.removeItem(SCROLL_KEY); window.scrollTo(0, parseInt(y, 10)); }
   } catch (e) {}
-  // The browser writes the picks file and nothing else does, so this browser's own picks win.
-  // The file is what a browser that has none reads: a new window, a cleared profile, another machine.
+  // The picks file is the truth; this browser's copy may be older than it. With no file yet,
+  // this browser's picks seed it.
+  function adopt(s) {
+    restore(s);
+    pos = Object.assign({}, CFG.pos, pos);
+    dropStale();
+    writeLocal();
+    render();
+  }
+  var seed = false;
   fetch('api/state').then(function (r) { return r.ok ? r.json() : null; }).then(function (s) {
-    if (s && s.picks && !hadStored && JSON.stringify(s) !== JSON.stringify(state())) {
-      restore(s);
-      dropStale();
-      writeJSON(KEY, picks); writeJSON(KEY + '-chosen', chosen); writeJSON(KEY + '-written', written); writeJSON(KEY + '-locked', locked); writeJSON(KEY + '-informal', informal); writeJSON(KEY + '-struck', struck); writeJSON(KEY + '-important', important); writeJSON(KEY + '-pos', pos); writeJSON(KEY + '-notes', notes); writeJSON(KEY + '-starred', starred);
-      render();
-    }
-  }).catch(function () {}).then(function () { synced = true; save(); });
+    if (s && s.picks) adopt(s); else seed = true;
+  }).catch(function () {}).then(function () {
+    synced = true;
+    if (seed) save(changedTerms({ picks: {}, chosen: {} }, state()));
+  });
   var es = new EventSource('api/events');
   var FOCUS_KEY = KEY + '-focus';
   try {
@@ -807,6 +840,10 @@
       if (data.focus) sessionStorage.setItem(FOCUS_KEY, data.focus);
     } catch (err) {}
     location.reload();
+  });
+  es.addEventListener('state', function (e) {
+    var data = JSON.parse(e.data || '{}');
+    if (data.from !== TAB && data.state) adopt(data.state);
   });
   es.addEventListener('invalid', function (e) { chatNotice(JSON.parse(e.data).errors.join('\n'), 'error'); });
 

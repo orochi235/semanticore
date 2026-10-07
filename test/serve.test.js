@@ -88,7 +88,9 @@ test('a browser with no picks of its own adopts the saved set rather than overwr
   assert.equal(await page.evaluate(() => document.querySelector('.term[data-term="edit"] .w.picked')?.textContent.trim()), 'delta');
 });
 
-test('a browser with picks of its own writes them back over a stale file', { skip }, async (t) => {
+// The file is the truth: a browser's own copy of the picks can be older than it, because another tab,
+// another browser, or a restore from git wrote it since.
+test('a browser with picks of its own adopts the file rather than writing over it', { skip }, async (t) => {
   const { url, state } = await servedWithPicks(t, READER);
   const profile = mkdtempSync(join(tmpdir(), 'semanticore-profile-'));
   const ctx = await chromium.launchPersistentContext(profile, {});
@@ -96,10 +98,34 @@ test('a browser with picks of its own writes them back over a stale file', { ski
   const page = await ctx.newPage();
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
-  writeFileSync(state, JSON.stringify({ ...READER, picks: { edit: 'patch' }, chosen: {}, locked: {} }, null, 2));
+  const restored = { ...READER, picks: { ...READER.picks, cursor: 'pointer' }, chosen: { ...READER.chosen, cursor: true } };
+  writeFileSync(state, JSON.stringify(restored, null, 2));
   await page.reload({ waitUntil: 'networkidle' });
   await page.waitForTimeout(800);
-  const after = JSON.parse(readFileSync(state, 'utf8'));
-  assert.deepEqual(after.picks, READER.picks);
-  assert.deepEqual(after.chosen, READER.chosen);
+  assert.deepEqual(JSON.parse(readFileSync(state, 'utf8')).picks, restored.picks);
+  assert.equal(await page.evaluate(() => document.querySelector('.term[data-term="cursor"] .w.picked')?.textContent.trim()), 'pointer');
+});
+
+// A tab left open since before another one picked must not drop that pick when it picks too.
+test('a stale tab posts only the role it changed, and its undo reverts only that', { skip }, async (t) => {
+  const { url, state } = await servedWithPicks(t, READER);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const ctx = await browser.newContext();
+  const open = async () => { const p = await ctx.newPage(); await p.goto(url, { waitUntil: 'networkidle' }); await p.waitForTimeout(500); return p; };
+  const click = (page, term, word) => page.locator(`.term[data-term="${term}"] .w`, { hasText: new RegExp(`^${word}$`) }).first().click();
+  const picks = () => JSON.parse(readFileSync(state, 'utf8')).picks;
+  const stale = await open();
+  const fresh = await open();
+  await click(fresh, 'history', 'trace');
+  await fresh.waitForTimeout(300);
+  await click(stale, 'cursor', 'pointer');
+  await stale.waitForTimeout(300);
+  assert.equal(picks().history, 'trace', 'the stale tab kept the other tab\'s pick');
+  assert.equal(picks().cursor, 'pointer');
+  assert.equal(await stale.evaluate(() => document.querySelector('.term[data-term="history"] .w.picked')?.textContent.trim()), 'trace', 'the stale tab shows the other tab\'s pick');
+  await stale.locator('#undo').click();
+  await stale.waitForTimeout(300);
+  assert.equal(picks().cursor, undefined);
+  assert.equal(picks().history, 'trace', 'undo left the other tab\'s pick alone');
 });
