@@ -31,11 +31,15 @@ test('a duplicate within a role fails', () => {
   assert.match(errorsOf(job).join('\n'), /appears twice/);
 });
 
-test('a candidate equal to another key fails', () => {
+test('a candidate equal to a role key warns and does not fail', () => {
   const job = fixture();
   const [a, b] = job.roles.filter((r) => r.kind === 'noun');
   a.groups[0].words[0] = { word: b.key, star: false };
-  assert.match(errorsOf(job).join('\n'), new RegExp(`candidate "${b.key}" is a role key`));
+  a.groups[0].words[1] = { word: a.key, star: false };
+  const { errors, warnings } = validate(job);
+  assert.deepEqual(errors, []);
+  assert.match(warnings.join('\n'), new RegExp(`candidate "${b.key}" is another role's key`));
+  assert.match(warnings.join('\n'), new RegExp(`candidate "${a.key}" repeats its own incumbent`));
 });
 
 test('a role with no math group fails', () => {
