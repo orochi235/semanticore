@@ -16,7 +16,7 @@ decides to publish (GitHub Pages can serve the output as-is).
 
 | Path | Content |
 |---|---|
-| `index.html` | One paragraph on what semanticore does, a screenshot of a naming page, a link to the live example, quick start (`npm install`, `semanticore build`), links to the docs |
+| `index.html` | Tagline "Spend less time naming things, and more time worrying about cache invalidation." (Karlton's "two hard things" line), one paragraph on what semanticore does, a screenshot of a naming page, a link to the live example, quick start (`npm install`, `semanticore build`), links to the docs |
 | `docs/process.html` | How a vocabulary gets chosen: roles, candidates, consistent sets, recommendation, relations, verbs. Rewritten for strangers from the README's "The process" |
 | `docs/page.html` | Using a naming page: layout, picking, substitution, persistence, accents |
 | `docs/cli.html` | `build`, `check`, `serve`, `new`, and the `job.json` format |
