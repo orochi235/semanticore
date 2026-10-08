@@ -310,7 +310,7 @@
     document.querySelectorAll('.r').forEach(function (el) {
       var role = el.getAttribute('data-r');
       var word = picks[role];
-      el.textContent = inflect(word || role, el);
+      el.textContent = inflect(word || el.getAttribute('data-title') || role, el);
       el.classList.toggle('sub', !!word);
       el.classList.toggle('default', !!word && !chosen[role]);
       el.classList.toggle('kept', word === role);

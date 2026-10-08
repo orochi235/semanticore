@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { render } from '../src/render.js';
+import { render, slug } from '../src/render.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const dir = mkdtempSync(join(tmpdir(), 'semanticore-'));
@@ -424,4 +424,24 @@ test('a tab opened from file:// keeps another tab’s pick when it picks', { ski
   await ctx.close();
   assert.equal(stored.history, 'trace');
   assert.equal(stored.cursor, 'pointer');
+});
+
+// A role whose title is not its key used to render its heading and nav entry as bare text, so it
+// showed neither its pick nor whether it was settled, and looked settled beside the ones that did.
+test('every role heading and nav entry is live: shows its pick and its status', { skip }, async () => {
+  const job = load('../examples/history.json');
+  const role = job.roles.find((r) => r.kind !== 'fixed');
+  job.roles.push({ ...role, key: 'zzlate', title: 'Latecomer', was: 'latecomer' });
+  const word = role.groups[0].words[1].word;
+  const { page, errors } = await open(build('late', job), { storage: { [`semanticore:${slug(job.title)}`]: { [role.key]: word } } });
+  const bare = await page.evaluate(() => [...document.querySelectorAll('.term:not(.fixed)')].flatMap((t) => {
+    const key = t.getAttribute('data-term');
+    const nav = document.querySelector(`nav.toc a[href="#t-${key}"]`);
+    return [[key, 'heading', t.querySelector('.term-head h3 .r, .term-head h3 .vb')], [key, 'nav', nav?.querySelector('.r, .vb')]].filter(([, , el]) => !el).map(([k, w]) => `${k} ${w}`);
+  }));
+  assert.deepEqual(bare, []);
+  const late = await page.evaluate(() => { const el = document.querySelector('.term[data-term="zzlate"] h3 .r'); return [el.textContent, getComputedStyle(el).borderTopStyle]; });
+  assert.deepEqual(late, ['latecomer', 'dashed'], 'an unpicked role shows its title, outlined');
+  assert.equal(await page.evaluate((k) => document.querySelector(`nav.toc a[href="#t-${k}"] .r`).textContent, role.key), word, 'the nav shows the pick');
+  assert.deepEqual(errors, []);
 });

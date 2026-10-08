@@ -32,6 +32,8 @@ export function render(job, { served = false } = {}) {
   const notes = Object.entries(prose).filter(([k, v]) => v && !STANDARD_PROSE.includes(k));
   const pickKey = (r) => (r.kind === 'verb' || r.kind === 'operation' ? `v-${r.key}` : r.key);
   const vbSpan = (v) => `<span class="vb" data-v="v-${v.key}">${esc(v.key)}</span>`;
+  // A role's own name, live: the page shows its current pick and marks whether it is settled.
+  const rSpan = (r) => (r.kind === 'fixed' ? esc(r.title.toLowerCase()) : `<span class="r" data-r="${r.key}" data-plural="" data-cap="" data-title="${esc(r.title.toLowerCase())}">${esc(r.title.toLowerCase())}</span>`);
 
   const nav = [];
   const navItem = (href, label) => nav.push(`    <li><a href="#${href}">${label}</a></li>`);
@@ -41,7 +43,7 @@ export function render(job, { served = false } = {}) {
   if (job.sets?.length) navItem('sets', esc(text(prose.sets?.title || 'Consistent sets')));
   navItem('pick', S.yourSet);
   nav.push(`    <li class="grp"><span data-ui="concepts">${S.concepts}</span></li>`);
-  for (const r of ix.roles) navItem(`t-${r.key}`, esc(r.title.toLowerCase()));
+  for (const r of ix.roles) navItem(`t-${r.key}`, rSpan(r));
   if (ix.host.length) {
     nav.push(`    <li class="grp">${S.verbs}</li>`);
     for (const v of ix.host) navItem(`t-v-${v.key}`, vbSpan(v));
@@ -138,7 +140,7 @@ ${mineRows.join('\n')}
     const verb = r.kind === 'verb' || r.kind === 'operation';
     const key = pickKey(r);
     const cls = ['term', r.kind === 'fixed' && 'fixed', verb && 'verb', r.kind === 'operation' && 'op'].filter(Boolean).join(' ');
-    const title = verb ? vbSpan(r) : esc(r.title.toLowerCase());
+    const title = verb ? vbSpan(r) : rSpan(r);
     const was = verb ? r.signature : r.was;
     const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${linkLine(r)}${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
     const ask = `<button class="sc-ask" type="button" data-for="${key}">${S.ask}</button>`;
