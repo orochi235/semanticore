@@ -13,6 +13,7 @@ npm install                                   # dev only: playwright-core for th
 node bin/semanticore.js build examples/history.json -o out/history.html
 node bin/semanticore.js serve examples/queue.json   # http://localhost:4870, with chat
 npm test
+npm run site -- --serve                       # the project site, http://localhost:4871
 ```
 
 The worked example it generalizes is `reference/2026-09-15-vocabulary.html`, a frozen copy of the blits
@@ -492,5 +493,10 @@ page tests in headless Chromium against pages opened from `file://`. The page te
   `reference/2026-09-15-vocabulary.json`, copied from
   `~/src/blits/docs/2026-09-15-vocabulary.html`. blits is the live copy and may move on; this one
   is frozen as the reference the spec describes. The schema draft it reads with stays in blits.
+- The project site: `site/`. `npm run site` builds it into `site/dist/` (gitignored, deleted
+  and rebuilt every time); `npm run site -- --serve` also previews it at http://localhost:4871.
+  `site/build.js` wraps the fragments in `site/pages/` in one template and renders
+  `examples/queue.json` as the live example; `site/shoot.js` retakes `site/img/example.png`.
+  Built for strangers, local only until it is published.
 - The decisions above that are in no file were made in conversation on 2026-09-15 and are
   recorded here so they have a home.
