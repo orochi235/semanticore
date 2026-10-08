@@ -1,0 +1,51 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { build } from '../site/build.js';
+
+const out = mkdtempSync(join(tmpdir(), 'sc-site-'));
+after(() => rmSync(out, { recursive: true, force: true }));
+const written = build(out);
+
+const links = (html) => [...html.matchAll(/\b(?:href|src)="([^"]+)"/g)].map((m) => m[1])
+  .filter((u) => !/^(https?:|mailto:|#|data:)/.test(u));
+
+test('writes every page and the example', () => {
+  for (const p of ['index.html', 'docs/process.html', 'docs/page.html', 'docs/cli.html', 'example/index.html', 'site.css'])
+    assert.ok(written.includes(p) && existsSync(join(out, p)), p);
+});
+
+test('every internal link is relative, names a file, and resolves', () => {
+  for (const p of written.filter((p) => p.endsWith('.html') && !p.startsWith('example/'))) {
+    for (const u of links(readFileSync(join(out, p), 'utf8'))) {
+      const path = u.split('#')[0];
+      assert.ok(!path.startsWith('/'), `${p}: ${u} is absolute`);
+      assert.ok(/\.[a-z]+$/.test(path), `${p}: ${u} names a directory`);
+      assert.ok(existsSync(join(out, dirname(p), path)), `${p}: ${u} does not resolve`);
+    }
+  }
+});
+
+test('homepage carries the tagline', () => {
+  assert.match(readFileSync(join(out, 'index.html'), 'utf8'),
+    /Spend less time naming things, and more time worrying about cache invalidation\./);
+});
+
+test('example page says chat needs serve', () => {
+  assert.match(readFileSync(join(out, 'example/index.html'), 'utf8'), /chat needs <code>semanticore serve<\/code>/);
+});
+
+test('a rebuild removes stale files', () => {
+  mkdirSync(join(out, 'old'), { recursive: true });
+  writeFileSync(join(out, 'old/gone.html'), '');
+  build(out);
+  assert.ok(!existsSync(join(out, 'old/gone.html')));
+});
+
+test('an invalid example job fails the build', () => {
+  const bad = join(out, 'bad.json');
+  writeFileSync(bad, JSON.stringify({ title: 'x', roles: [] }));
+  assert.throws(() => build(join(out, 'b'), { job: bad }), /example job/);
+});

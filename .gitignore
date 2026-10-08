@@ -5,3 +5,4 @@ out/
 *.chat.json
 research/relations/out/
 __pycache__/
+site/dist/
