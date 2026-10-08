@@ -33,6 +33,12 @@ test('homepage carries the tagline', () => {
     /Spend less time naming things, and more time worrying about cache invalidation\./);
 });
 
+test('a stranger can get the code: clone step and a repo link on every page', () => {
+  assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /git clone https:\/\/github\.com\/orochi235\/semanticore\.git/);
+  for (const p of written.filter((p) => p.endsWith('.html') && !p.startsWith('example/')))
+    assert.match(readFileSync(join(out, p), 'utf8'), /<header class="site-nav">.*href="https:\/\/github\.com\/orochi235\/semanticore"/, p);
+});
+
 test('example page says chat needs serve', () => {
   assert.match(readFileSync(join(out, 'example/index.html'), 'utf8'), /chat needs <code>semanticore serve<\/code>/);
 });

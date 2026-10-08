@@ -16,7 +16,8 @@ export const PAGES = [
   { out: 'docs/cli.html', src: 'pages/cli.html', title: 'Command line', nav: 'CLI' },
 ];
 const EXAMPLE = { out: 'example/index.html', nav: 'Example' };
-const DEFAULT_JOB = join(here, '../examples/queue.json');
+const REPO = 'https://github.com/orochi235/semanticore';
+const DEFAULT_JOB =join(here, '../examples/queue.json');
 
 const up = (out) => '../'.repeat(out.split('/').length - 1);
 
@@ -34,7 +35,7 @@ function wrap(p, body) {
 <link rel="stylesheet" href="${root}site.css">
 </head>
 <body>
-<header class="site-nav"><a class="brand" href="${root}index.html">semanticore</a><nav>${nav}</nav></header>
+<header class="site-nav"><a class="brand" href="${root}index.html">semanticore</a><nav>${nav}<a href="${REPO}">GitHub</a></nav></header>
 <main>
 ${body}
 </main>
