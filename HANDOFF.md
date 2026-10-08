@@ -174,6 +174,25 @@ each script does).
 
 ## Next
 
+0. **FIX THE STATUS OUTLINE. FIRST. BEFORE ANYTHING ELSE. Stop fucking around.** The whole page
+   exists so an unsettled word looks unsettled, and it doesn't: roles added after the first batch
+   render as bare text, so `page.css`'s "an unsettled term is always outlined" rule never matches
+   them. On the blits sheet (2026-10-07) `fitreport` and the `hint*` roles had **no pick at all**
+   and looked exactly like the 59 settled words around them, so Mike missed six of them for a
+   release. Their headings also show the job's `title` rather than the live pick (`fitfail` reads
+   "fallback" while its pick is `spill`), so the page names a different word than the one chosen.
+
+   ```
+   table      <h3><a class="r sub locked" data-r="table">kit</a></h3>   tracked, rules apply
+   fitfail    <h3>fallback</h3>                                         bare: no outline, stale word
+   fitreport  <h3>fitted</h3>   nav: <a href="#t-fitreport">fitted</a>  bare
+   ```
+
+   Done means: every role's heading and nav entry is a tracked `.r`/`.vb` showing its current pick,
+   unpicked ones dashed, chosen ones solid, settled ones plain; and a test that renders a job, adds
+   a role, and fails if any role's heading or nav entry is bare. Not another CSS patch over the
+   symptom.
+
 1. **Relations:** when Mike has edited the sheet, rerun `matrix/analyze.py` and
    `matrix/publish_groups.py` and report what moved; settle the open questions above; then sync
    the page's `added` collection and republish the artifact from `page/build.py`.
