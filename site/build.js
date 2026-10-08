@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, statSync, readdirSync, copyFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join, extname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -65,7 +65,11 @@ export function build(outDir, { job = DEFAULT_JOB } = {}) {
     mkdirSync(dirname(join(outDir, rel)), { recursive: true });
     writeFileSync(join(outDir, rel), text);
   }
-  return Object.keys(files);
+  const img = join(here, 'img');
+  const images = existsSync(img) ? readdirSync(img).map((f) => `img/${f}`) : [];
+  if (images.length) mkdirSync(join(outDir, 'img'), { recursive: true });
+  for (const rel of images) copyFileSync(join(here, rel), join(outDir, rel));
+  return [...Object.keys(files), ...images];
 }
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.js': 'text/javascript' };

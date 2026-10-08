@@ -49,3 +49,22 @@ test('an invalid example job fails the build', () => {
   writeFileSync(bad, JSON.stringify({ title: 'x', roles: [] }));
   assert.throws(() => build(join(out, 'b'), { job: bad }), /example job/);
 });
+
+let chromium;
+try { ({ chromium } = await import('playwright-core')); } catch {}
+
+test('homepage image is copied', () => {
+  assert.ok(written.includes('img/example.png') && existsSync(join(out, 'img/example.png')));
+});
+
+test('no page scrolls sideways at 375px', { skip: !chromium && 'playwright-core is not installed' }, async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
+    for (const p of written.filter((p) => p.endsWith('.html') && !p.startsWith('example/'))) {
+      await page.goto('file://' + join(out, p));
+      const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+      assert.ok(sw <= cw, `${p}: scrollWidth ${sw} > ${cw}`);
+    }
+  } finally { await browser.close(); }
+});
