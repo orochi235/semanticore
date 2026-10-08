@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, existsSync, watch } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { dirname, basename, extname, join } from 'node:path';
 import { validate, words } from './validate.js';
-import { render } from './render.js';
+import { render, CODE } from './render.js';
 
 const MAX_FIX_TURNS = 2;
 
@@ -248,7 +248,9 @@ Be brief: a few sentences, US English, no headings.`;
     }
     if (url.pathname === '/api/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
-      res.write(': connected\n\n');
+      // A tab built from other code reloads: older pages send no code and obey only 'rebuilt'.
+      if (url.searchParams.get('code') !== CODE) res.write('event: rebuilt\ndata: {}\n\n');
+      else res.write(`event: hello\ndata: ${JSON.stringify({ code: CODE })}\n\n`);
       clients.add(res);
       req.on('close', () => clients.delete(res));
       return;
@@ -257,7 +259,8 @@ Be brief: a few sentences, US English, no headings.`;
       if (req.method === 'GET') return json(200, readState() || {});
       // A page posts only the roles one change touched, so a tab holding an old copy cannot drop
       // another tab's picks. Each role carries every field; null deletes it.
-      const { patch, from } = await body();
+      const { patch, from, code } = await body();
+      if (code !== CODE) return json(409, { error: 'this tab was built from other code; reload it', code: CODE });
       if (!patch || typeof patch !== 'object') return json(400, { error: 'expected { patch }' });
       const s = readState() || {};
       s.picks ||= {};

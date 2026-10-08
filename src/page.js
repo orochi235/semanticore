@@ -95,10 +95,36 @@
   // picks with this browser's recommended set: the file is the only copy a new browser has.
   function save(terms) {
     writeLocal();
-    if (served && synced && terms && terms.length) {
-      try { fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: slices(state(), terms), from: TAB }) }).catch(function () {}); } catch (e) {}
-    }
+    if (!served || !terms || !terms.length) return;
+    Object.assign(pending, slices(state(), terms));
+    writeJSON(PENDING_KEY, pending);
+    if (synced) flush();
   }
+  // Changes the server has not confirmed. They outlive a reload, which adopts the file, and go
+  // again until a save lands: a rejected one is never just dropped.
+  var PENDING_KEY = KEY + '-pending';
+  var pending = readJSON(PENDING_KEY, {});
+  var unsaved = null;
+  function flush() {
+    var batch = JSON.parse(JSON.stringify(pending));
+    var terms = Object.keys(batch);
+    if (!terms.length) return;
+    function failed(why) {
+      if (unsaved) return;
+      unsaved = chatNotice(S.unsaved.replace('{error}', why), 'error');
+    }
+    try {
+      fetch('api/state', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ patch: batch, from: TAB, code: CFG.code }) }).then(function (r) {
+        if (r.status === 409) return stale();
+        if (!r.ok) return r.text().then(function (t) { failed(r.status + ' ' + t); });
+        terms.forEach(function (t) { if (JSON.stringify(pending[t]) === JSON.stringify(batch[t])) delete pending[t]; });
+        writeJSON(PENDING_KEY, pending);
+        if (unsaved) { unsaved.remove(); unsaved = null; }
+      }, function (e) { failed(String(e && e.message || e)); });
+    } catch (e) { failed(String(e && e.message || e)); }
+  }
+  // A tab built from other code than the server's reloads; what it had not saved goes with it.
+  function stale() { location.reload(); }
   function dropStale() {
     Object.keys(picks).forEach(function (term) {
       // A pick that is not the recommendation can only have come from the reader.
@@ -814,6 +840,7 @@
   // this browser's picks seed it.
   function adopt(s) {
     restore(s);
+    if (Object.keys(pending).length) applySlices(pending);
     pos = Object.assign({}, CFG.pos, pos);
     dropStale();
     writeLocal();
@@ -825,8 +852,10 @@
   }).catch(function () {}).then(function () {
     synced = true;
     if (seed) save(changedTerms({ picks: {}, chosen: {} }, state()));
+    else flush();
   });
-  var es = new EventSource('api/events');
+  var es = new EventSource('api/events?code=' + encodeURIComponent(CFG.code));
+  es.addEventListener('hello', function () { if (synced) flush(); });
   var FOCUS_KEY = KEY + '-focus';
   try {
     var focusTerm = sessionStorage.getItem(FOCUS_KEY);

@@ -335,7 +335,9 @@ CSS and script inside, so it can be committed into the consuming repo and opened
 server-sent events (scroll position kept), and saves the picks to `<job>.picks.json` beside the job
 so they leave the browser and the agent can see them. The file is the truth: a page loads its picks
 from it, posts only the roles a change touched, and takes every other tab's changes as they land.
-Undo reverts only the roles of its own step. A page finding no file seeds it with its own picks.
+Undo reverts only the roles of its own step. A page finding no file seeds it with its own picks. A change the server has not
+confirmed stays in the browser, says so in the chat panel, and goes again when the server answers,
+across a reload too. A tab built from other code than the server's reloads itself.
 
 When served, an **ask** button opens a chat panel, and each role heading gets an **ask** link that
 prefixes the message with `@<role>`, which adds that role's candidates to the prompt. Each message

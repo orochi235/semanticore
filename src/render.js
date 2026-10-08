@@ -8,6 +8,8 @@ import { applyMarks } from './marks.js';
 const here = new URL('.', import.meta.url);
 const CSS = readFileSync(new URL('page.css', here), 'utf8');
 const JS = readFileSync(new URL('page.js', here), 'utf8');
+// What a tab and the server must agree on to talk: a tab built from other code reloads.
+export const CODE = createHash('sha256').update(CSS).update(JS).update(readFileSync(new URL('lang/en.js', here), 'utf8')).digest('hex').slice(0, 10);
 const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500;1,7..72,600&family=JetBrains+Mono:wght@400;500&display=swap';
 const STANDARD_PROSE = ['why', 'relations', 'algebraIntro', 'sets', 'terms', 'verbs', 'operations', 'recommendation'];
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
@@ -186,6 +188,7 @@ ${rows.join('\n')}
   const config = {
     storageKey: `semanticore:${slug(job.title)}`,
     served,
+    code: CODE,
     irregular: job.irregular || null,
     nouns: ix.nouns.map((r) => r.key),
     verbs: Object.fromEntries(ix.verbs.map((v) => [`v-${v.key}`, v.key])),

@@ -129,3 +129,74 @@ test('a stale tab posts only the role it changed, and its undo reverts only that
   assert.equal(picks().cursor, undefined);
   assert.equal(picks().history, 'trace', 'undo left the other tab\'s pick alone');
 });
+
+// A save the server never confirmed has to go again, not vanish behind a catch that ignores it.
+test('a pick made while the server is down lands once it is back', { skip }, async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'semanticore-down-'));
+  const job = join(dir, 'job.json');
+  cpSync(new URL('../examples/history.json', import.meta.url).pathname, job);
+  const state = join(dir, 'job.picks.json');
+  writeFileSync(state, JSON.stringify(READER, null, 2));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  let srv = serve(job, { port: 0, model: 'sonnet' });
+  const port = await srv.ready;
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(`http://localhost:${port}/`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  await srv.close();
+  await page.locator('.term[data-term="cursor"] .w', { hasText: /^pointer$/ }).first().click();
+  await page.waitForTimeout(300);
+  assert.equal(JSON.parse(readFileSync(state, 'utf8')).picks.cursor, undefined);
+  assert.ok(await page.evaluate(() => document.querySelector('.sc-chat')?.textContent.includes('Not saved')), 'the page says the pick did not save');
+  srv = serve(job, { port, model: 'sonnet' });
+  t.after(() => srv.close());
+  await srv.ready;
+  const until = Date.now() + 8000;
+  while (JSON.parse(readFileSync(state, 'utf8')).picks.cursor !== 'pointer' && Date.now() < until) await page.waitForTimeout(200);
+  assert.equal(JSON.parse(readFileSync(state, 'utf8')).picks.cursor, 'pointer');
+  assert.equal(JSON.parse(readFileSync(state, 'utf8')).picks.history, 'chain', 'the resend touched only its own role');
+});
+
+// A tab opened before the server was upgraded speaks an older protocol; its saves used to be refused
+// and dropped without a word.
+test('a tab built from other code reloads, and its unsaved pick lands', { skip }, async (t) => {
+  const { url, state } = await servedWithPicks(t, READER);
+  const browser = await chromium.launch();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.route(url, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: (await res.text()).replace(/"code":"[0-9a-f]+"/, '"code":"0000000000"') });
+  }, { times: 1 });
+  await page.route('**/api/events*', (route) => route.abort(), { times: 1 });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  await page.locator('.term[data-term="cursor"] .w', { hasText: /^pointer$/ }).first().click();
+  const until = Date.now() + 8000;
+  while (JSON.parse(readFileSync(state, 'utf8')).picks.cursor !== 'pointer' && Date.now() < until) await page.waitForTimeout(200);
+  assert.equal(JSON.parse(readFileSync(state, 'utf8')).picks.cursor, 'pointer');
+  assert.equal(await page.evaluate(() => document.querySelector('.term[data-term="cursor"] .w.picked')?.textContent.trim()), 'pointer');
+});
+
+test('a tab that connects with other code is told to reload', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'semanticore-code-'));
+  const job = join(dir, 'job.json');
+  cpSync(JOB, job);
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const { ready, close } = serve(job, { port: 0, model: 'sonnet' });
+  const port = await ready;
+  t.after(() => close());
+  const first = async (path) => {
+    const ac = new AbortController();
+    const res = await fetch(`http://localhost:${port}${path}`, { signal: ac.signal });
+    const reader = res.body.getReader();
+    const { value } = await reader.read();
+    ac.abort();
+    return new TextDecoder().decode(value);
+  };
+  assert.match(await first('/api/events'), /^event: rebuilt/);
+  const post = await fetch(`http://localhost:${port}/api/state`, { method: 'POST', body: JSON.stringify({ picks: {} }) });
+  assert.equal(post.status, 409);
+});
