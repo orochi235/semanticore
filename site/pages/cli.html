@@ -33,7 +33,7 @@ semanticore new &lt;title&gt; &lt;role&gt;... [-o job.json]  scaffold a job from
 <tr><td><code>defaults</code></td><td>role key to the word picked on load</td></tr>
 <tr><td><code>relations</code></td><td>formulas such as <code>job = id + payload</code>, each with a gloss</td></tr>
 <tr><td><code>algebra</code></td><td>the same relations as HTML, with sets and operations explicit</td></tr>
-<tr><td><code>prose</code></td><td>the page's text sections: why, recommendation, notes</td></tr>
+<tr><td><code>prose</code></td><td>the page's text sections, each <code>{ title, body }</code> with an HTML body. The standard keys are why, relations, algebraIntro, sets, terms, verbs, operations and recommendation, and each fills in its section; any other key adds a notes section of its own</td></tr>
 </tbody>
 </table>
 <p>Prose is HTML. Write <code>\word</code> to keep a word as plain English when it would otherwise be read as a role, and <code>word@v</code> or <code>word@n</code> to say which reading a word has when a noun and a verb share it.</p>

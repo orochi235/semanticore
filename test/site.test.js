@@ -39,6 +39,12 @@ test('a stranger can get the code: clone step and a repo link on every page', ()
     assert.match(readFileSync(join(out, p), 'utf8'), /<header class="site-nav">.*href="https:\/\/github\.com\/orochi235\/semanticore"/, p);
 });
 
+test('the job-file table gives prose its shape and standard keys', () => {
+  const row = readFileSync(join(out, 'docs/cli.html'), 'utf8').match(/<tr><td><code>prose<\/code><\/td>.*<\/tr>/)[0];
+  for (const k of ['{ title, body }', 'why', 'relations', 'algebraIntro', 'sets', 'terms', 'verbs', 'operations', 'recommendation', 'any other key'])
+    assert.ok(row.includes(k), k);
+});
+
 test('example page says chat needs serve', () => {
   assert.match(readFileSync(join(out, 'example/index.html'), 'utf8'), /chat needs <code>semanticore serve<\/code>/);
 });
