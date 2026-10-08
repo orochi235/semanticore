@@ -6,7 +6,7 @@ import { RELATIONS, ORDER } from './relations.js';
 import { applyMarks } from './marks.js';
 
 const here = new URL('.', import.meta.url);
-const CSS = readFileSync(new URL('page.css', here), 'utf8');
+const CSS = readFileSync(new URL('tokens.css', here), 'utf8') + readFileSync(new URL('page.css', here), 'utf8');
 const JS = readFileSync(new URL('page.js', here), 'utf8');
 // What a tab and the server must agree on to talk: a tab built from other code reloads.
 export const CODE = createHash('sha256').update(CSS).update(JS).update(readFileSync(new URL('lang/en.js', here), 'utf8')).digest('hex').slice(0, 10);
