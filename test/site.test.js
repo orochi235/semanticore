@@ -61,7 +61,7 @@ test('no page scrolls sideways at 375px', { skip: !chromium && 'playwright-core 
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 375, height: 800 } });
-    for (const p of written.filter((p) => p.endsWith('.html') && !p.startsWith('example/'))) {
+    for (const p of written.filter((p) => p.endsWith('.html'))) {
       await page.goto('file://' + join(out, p));
       const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
       assert.ok(sw <= cw, `${p}: scrollWidth ${sw} > ${cw}`);
