@@ -44,7 +44,7 @@ ${body}
 `;
 }
 
-const BANNER = `<div class="sc-site-banner"><a href="../index.html">semanticore</a> example: picks, undo and snapshots work here; chat needs <code>semanticore serve</code>.</div>
+const BANNER = `<div class="sc-site-banner"><a href="${up(EXAMPLE.out)}index.html">semanticore</a> example: picks, undo and snapshots work here; chat needs <code>semanticore serve</code>.</div>
 <style>.sc-site-banner{background:var(--code-bg);color:var(--muted);font:14px/1.4 system-ui,sans-serif;padding:8px 16px;border-bottom:1px solid var(--rule)}.sc-site-banner a{color:var(--accent-ink)}</style>`;
 
 function example(jobPath) {
