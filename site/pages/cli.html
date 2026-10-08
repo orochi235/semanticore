@@ -1,1 +1,39 @@
 <h1>Command line</h1>
+<p>semanticore needs Node 22 or later and has no runtime dependencies. From a clone of the repository, run it as <code>node bin/semanticore.js</code>.</p>
+<pre><code>semanticore build &lt;job.json&gt; [-o &lt;page.html&gt;]   validate a job and write its page
+semanticore check &lt;job.json&gt;                     validate only
+semanticore serve &lt;job.json&gt; [--port 4870] [--model sonnet] [--config-dir ~/.claude-msb]
+                                                 serve the page with live rebuild and chat
+semanticore new &lt;title&gt; &lt;role&gt;... [-o job.json]  scaffold a job from role keys (verbs as v-&lt;key&gt;)</code></pre>
+
+<h2>new</h2>
+<p>Writes a job file with one empty role per key. Prefix a key with <code>v-</code> to make it a verb. Without <code>-o</code> the job is printed.</p>
+
+<h2>check</h2>
+<p>Validates a job and prints every problem: a role without exactly twenty candidates, a role without a math group, a duplicate word, a default that isn't one of its role's words. A candidate that is also another role's key is a warning, not an error. Exits 1 when the job is invalid.</p>
+
+<h2>build</h2>
+<p>Validates, then writes one self-contained HTML page with its styles and script inside. Without <code>-o</code> the page goes next to the job, with the extension changed to <code>.html</code>.</p>
+
+<h2>serve</h2>
+<p>Serves the page at <code>http://localhost:4870</code>, rebuilds it whenever the job file changes, and reloads open tabs. Picks are saved to <code>&lt;job&gt;.picks.json</code> beside the job. Chat messages run <code>claude -p</code> in the job's directory using your Claude Code login: <code>--model</code> picks the model and <code>--config-dir</code> picks the Claude Code account.</p>
+
+<h2>The job file</h2>
+<p>One JSON file describes the whole page. The repository's <code>examples/queue.json</code> is a complete one.</p>
+<table>
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>title</code></td><td>page title, such as "tern vocabulary"</td></tr>
+<tr><td><code>name</code></td><td>what is being named; the page's headline</td></tr>
+<tr><td><code>status</code>, <code>date</code></td><td>the badge under the headline, and an ISO date</td></tr>
+<tr><td><code>fields</code></td><td>the source fields, in column order</td></tr>
+<tr><td><code>roles</code></td><td>nouns and fixed roles: <code>key</code>, <code>title</code>, <code>was</code> (the incumbent), <code>kind</code>, <code>description</code>, <code>gloss</code>, and <code>groups</code> of candidate words with optional stars</td></tr>
+<tr><td><code>verbs</code></td><td>verb roles, shaped like nouns plus a <code>signature</code> such as <code>queue.push(job)</code></td></tr>
+<tr><td><code>sets</code></td><td>per role, the word each field uses</td></tr>
+<tr><td><code>defaults</code></td><td>role key to the word picked on load</td></tr>
+<tr><td><code>relations</code></td><td>formulas such as <code>job = id + payload</code>, each with a gloss</td></tr>
+<tr><td><code>algebra</code></td><td>the same relations as HTML, with sets and operations explicit</td></tr>
+<tr><td><code>prose</code></td><td>the page's text sections: why, recommendation, notes</td></tr>
+</tbody>
+</table>
+<p>Prose is HTML. Write <code>\word</code> to keep a word as plain English when it would otherwise be read as a role, and <code>word@v</code> or <code>word@n</code> to say which reading a word has when a noun and a verb share it.</p>

@@ -1,1 +1,39 @@
 <h1>Using a naming page</h1>
+<p>A naming page is one HTML file. It opens with a recommended word picked for each role, and every mention of a role on the page shows the current pick. Change a pick and the definitions, formulas and prose all change with it.</p>
+
+<h2>Layout</h2>
+<p>A sidebar lists every section and every role. The main column runs: why the current names are what they are, relations, algebra, the consistent-sets table, <em>Your set</em> (a table of your picks), then each role with its twenty candidates, then the verbs.</p>
+
+<h2>Picking</h2>
+<p>A role's word is always in one of these states:</p>
+<table>
+<thead><tr><th>State</th><th>Meaning</th><th>How it looks</th></tr></thead>
+<tbody>
+<tr><td>incumbent</td><td>the word the role has today</td><td>dashed button in the <em>keep</em> row</td></tr>
+<tr><td>recommended</td><td>picked by the page on load</td><td>filled, no border</td></tr>
+<tr><td>chosen</td><td>you clicked it or wrote it in</td><td>filled, white border inside</td></tr>
+<tr><td>kept</td><td>you chose the incumbent</td><td>boxed in the text color</td></tr>
+<tr><td>settled</td><td>you locked the pick in</td><td>other words dim and ignore clicks</td></tr>
+</tbody>
+</table>
+<ul>
+<li>Click a candidate to pick it. Click a word you chose to unpick it.</li>
+<li>Type in the <strong>write-in</strong> box at the end of a role to use a word that isn't listed.</li>
+<li><strong>Reset to recommended</strong> goes back to the page's picks. <strong>Clear all</strong> removes every pick.</li>
+<li>Point at a word and press <kbd>f</kbd> to star it, or <kbd>x</kbd> to cross it off.</li>
+<li>Press <kbd>/</kbd> and start typing a word to jump to its role.</li>
+</ul>
+
+<h2>Reading the prose</h2>
+<p>Every role word on the page is a link to that role. Nouns are amber and verbs are green. An unpicked word has a dashed underline in gray, a recommended one a dashed underline in its color, and a chosen one a solid box. Plurals, capitals, verb forms, and "a" versus "an" all follow the pick.</p>
+<p>If two roles of the same kind end up with the same word, both get a ⚠ in the sidebar.</p>
+
+<h2>Undo, snapshots and saving</h2>
+<ul>
+<li><strong>Undo and redo</strong> are at the top of the sidebar, or <kbd>⌘Z</kbd> and <kbd>⇧⌘Z</kbd> (<kbd>Ctrl</kbd> elsewhere). Every pick, reset and restore is one step.</li>
+<li><strong>Snapshots</strong>, under <em>Your set</em>, save the current picks under a name so you can compare sets and go back.</li>
+<li>Picks, stars, notes and snapshots are saved in your browser. Under <code>semanticore serve</code> they're also written to <code>&lt;job&gt;.picks.json</code> beside the job file, and every open tab keeps up with the others.</li>
+</ul>
+
+<h2>Chat</h2>
+<p>Under <code>semanticore serve</code>, an <strong>ask</strong> button opens a chat with Claude Code, which can read the job and edit it. Ask "what about X?" about a role, have it replace the words you crossed off, or have it add a whole new role. The page rebuilds after each edit. Chat isn't available on a page opened from disk, including the <a href="../example/index.html">example</a>.</p>

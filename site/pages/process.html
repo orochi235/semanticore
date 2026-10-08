@@ -1,1 +1,50 @@
 <h1>How a vocabulary gets chosen</h1>
+<p>A naming job produces one page, built from one job file. Writing the job file takes the steps below, in order. The examples come from the <a href="../example/index.html">example page</a>, which names the parts of a job queue called tern.</p>
+
+<h2>Shortlists are the problem</h2>
+<p>A shortlist of four names has already made the decision: you can only rank what is in front of you. A good name is usually recognized rather than worked out, and recognizing it needs the whole field in view, wrong entries included. So semanticore gives twenty words per part, and they are not synonyms of the name you already have. They are what other fields call the same thing.</p>
+
+<h2>1. Roles</h2>
+<p>A role is one thing that needs a name. Each role has a stable key used in the data, a one- or two-sentence gloss saying what the thing is, the word it has today (its <em>incumbent</em>), and a kind:</p>
+<ul>
+<li><strong>noun</strong>: a thing, such as tern's <code>job</code>: "one piece of work a caller hands to tern: a payload, an id, and a count of attempts so far."</li>
+<li><strong>verb</strong>: a method name, such as <code>queue.push(job)</code>.</li>
+<li><strong>fixed</strong>: a word that's already decided but still needs its definition on the page, such as tern's <code>id</code>.</li>
+</ul>
+<p>Expect to find roles in two passes. The first names the obvious parts. The second reads the design for words that carry weight and were never named, and those are often the roles that matter most.</p>
+
+<h2>2. Candidates</h2>
+<p>Each role gets exactly twenty candidates, grouped by the field they come from. For tern's <code>job</code>:</p>
+<table>
+<thead><tr><th>Field</th><th>Words</th></tr></thead>
+<tbody>
+<tr><td>math</td><td>element, term, instance, tuple</td></tr>
+<tr><td>OS scheduling</td><td>task ☆, process, thread, unit</td></tr>
+<tr><td>restaurant kitchen</td><td>ticket ☆, order, dish</td></tr>
+<tr><td>postal</td><td>parcel, letter, piece</td></tr>
+<tr><td>telephony</td><td>call, request</td></tr>
+<tr><td>plain</td><td>chore, errand, work, item ☆</td></tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Every role has a math group.</strong> The mathematical word says what the thing <em>is</em> rather than what it resembles, and it's the one a first draft usually leaves out.</li>
+<li><strong>Wrong words stay.</strong> An obviously wrong word shows you where the concept ends.</li>
+<li><strong>Star two to four.</strong> A star means "I would argue for this", not "this is the answer".</li>
+<li><strong>No candidate is another role's key</strong>, or picking it would read as that role. <code>semanticore check</code> warns when one is.</li>
+</ul>
+
+<h2>3. Consistent sets</h2>
+<p>A table with one column per field and one row per role. A column reads as a system: tern's kitchen column says <em>ticket</em> for job. A set mixed across columns reads as arbitrary unless the mix is deliberate, for example mathematical words for the internals and plain words for the parts a caller touches.</p>
+
+<h2>4. Recommendation and defaults</h2>
+<p>Say which set you would take and why. The page opens with those words already picked, so a reader sees the vocabulary in use before doing anything, then confirms or overrides it one role at a time.</p>
+
+<h2>5. Relations and algebra</h2>
+<p>Each role restated as a formula, with a gloss beside it:</p>
+<pre><code>job   = id + payload
+queue = [ job₁ … jobₙ ] by ready time
+lease = job + worker + deadline</code></pre>
+<p>This is where a set gets read as a whole: every formula is rewritten in the words you pick, so a set that doesn't hold together shows up as a line that doesn't make sense. The algebra section states the same relations with their sets and operations explicit, for checking the vocabulary against the math.</p>
+
+<h2>6. Verbs</h2>
+<p>Methods get their own section, headed by the API line, <code>queue.push(job) · worker.lease(queue) · lease.ack() · …</code>. A picked verb is conjugated wherever it appears: pick <em>take</em> for <code>lease</code> and "the worker leased the job" reads "the worker took the job".</p>
