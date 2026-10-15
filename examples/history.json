@@ -515,6 +515,11 @@
      "At the tip of a branch there is nothing to redo."
     ]
    },
+   "illustration": {
+    "src": "img/cursor.svg",
+    "alt": "Four batches in a row: two applied, two undone and drawn dashed, with the cursor between them. Undo moves it left, redo moves it right.",
+    "caption": "Everything left of the cursor is applied; everything right of it could be redone."
+   },
    "links": [
     {
      "rel": "part of",

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" font-family="Instrument Sans, sans-serif" font-size="14" fill="none" stroke="currentColor">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+  <g stroke-width="1.5">
+    <rect x="20" y="70" width="80" height="36" rx="5"/>
+    <rect x="110" y="70" width="80" height="36" rx="5"/>
+    <rect x="250" y="70" width="80" height="36" rx="5" stroke-dasharray="5 4"/>
+    <rect x="340" y="70" width="80" height="36" rx="5" stroke-dasharray="5 4"/>
+    <path d="M220 30 V124" stroke-width="2.5"/>
+    <path d="M212 142 H164" marker-end="url(#head)"/>
+    <path d="M228 142 H276" marker-end="url(#head)"/>
+  </g>
+  <g fill="currentColor" stroke="none" text-anchor="middle">
+    <text x="60" y="93">batch</text>
+    <text x="150" y="93">batch</text>
+    <text x="290" y="93">batch</text>
+    <text x="380" y="93">batch</text>
+    <text x="220" y="20" font-weight="600">cursor</text>
+    <text x="105" y="58">applied</text>
+    <text x="335" y="58">undone</text>
+    <text x="188" y="166">undo</text>
+    <text x="252" y="166">redo</text>
+  </g>
+</svg>
