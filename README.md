@@ -242,6 +242,7 @@ interface Role {
   description: string;              // plain-English row label: "emitted value"
   gloss: { lead: string; items: string[] };   // one lead line, then bullets; HTML allowed
   links?: { rel: string; to: string }[];       // relations to other roles, shown under the lead; see relations.md
+  illustration?: { src: string; alt: string; caption?: string };   // a picture under the lead; see Illustrations
   groups?: { field: string; words: { word: string; star: boolean }[] }[];   // absent on fixed
   signature?: string;               // verbs and operations: "mix.add(track)", "join(a, b)"
 }
@@ -260,6 +261,19 @@ The `relations` and `algebraIntro` prose bodies place their blocks with the lite
 
 Everything else is wrapped automatically by the same walker the page runs. Generating the page
 and running the walker share one word list, so the two cannot disagree.
+
+### Illustrations
+
+A role or verb can carry a picture, shown under its gloss lead. `src` is a path relative to the job
+file: svg, png, jpg, jpeg, webp or gif. `alt` is required, and `caption` is HTML with the same marks
+as prose. The build embeds the file, so the page stays one file.
+
+An SVG goes in as markup, and the walker reads its `<text>` the way it reads prose: a label spelled
+as a role's incumbent rewrites itself with the pick, and `\word` and `word@v` work inside it. A
+label doesn't resize the shape around it, so anchor labels with `text-anchor="middle"` and leave
+room for a longer word. Give the SVG a `viewBox` so it scales to the column; draw with
+`currentColor` so it follows the theme. Its ids are prefixed with the role key, so two
+illustrations can't collide. `examples/img/history.svg` is one.
 
 Two things the export does not carry, by design. The reader's picks live in the browser (and in
 `<job>.picks.json` beside the job when served), not in the job. And the word `sample` is both a noun key and a verb key; the page keeps them apart by
@@ -494,7 +508,8 @@ page tests in headless Chromium against pages opened from `file://`. The page te
 
 - Validation: a role with nineteen or twenty-one words fails; a duplicate within a role fails; a
   candidate equal to a role key warns; a default absent from its role's words fails
-  unless flagged; a `@v` mark on a non-verb fails.
+  unless flagged; a `@v` mark on a non-verb fails; an illustration with a missing file, no alt
+  text or an unsupported type fails.
 - Generation: the output is a single file with no external `<script src>`, opens from `file://`,
   and contains one anchor per role word occurrence outside the exclusions.
 - In a headless browser, against the generated page: picking substitutes the heading, gloss,
@@ -502,7 +517,9 @@ page tests in headless Chromium against pages opened from `file://`. The page te
   each conjugation form substitutes correctly for a regular and an irregular candidate; `a` before a
   vowel-initial pick becomes `an`; a `\word` mark is untouched; a recommended pick has no border until clicked and a white inner border after; a kept incumbent boxes in the text color; reset and clear behave;
   a seeded stale pick is dropped on load and a seeded write-in survives; no nested anchors; no
-  console errors.
+  console errors. Hovering a role link shows its definition in the current pick; an SVG
+  illustration's labels follow the picks.
+- Serve: the page rebuilds when the job or an illustration is written in place or replaced by rename.
 
 ## Where things are
 

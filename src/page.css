@@ -275,3 +275,10 @@ nav.toc .r.sub.informal:not(.default), nav.toc .vb.sub.informal:not(.default) { 
 .sc-tip[hidden] { display: none; }
 .sc-tip b { display: block; font-family: 'Instrument Sans', sans-serif; font-weight: 600; margin-bottom: 2px; }
 .sc-tip p { margin: 0; }
+.illus { margin: 10px 0 12px; }
+.illus svg, .illus img { display: block; max-width: 100%; height: auto; color: var(--ink); }
+.illus svg:not([width]) { width: min(100%, 520px); }
+.illus figcaption { font-family: 'Instrument Sans', sans-serif; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+.illus svg .r.sub { fill: var(--accent-ink); }
+.illus svg .vb.sub { fill: var(--verb-ink); }
+.illus svg .r.sub.kept, .illus svg .vb.sub.kept { fill: var(--ink); }

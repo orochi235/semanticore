@@ -4,6 +4,7 @@ import { makeLang } from './lang/en.js';
 import { indexJob } from './validate.js';
 import { RELATIONS, ORDER } from './relations.js';
 import { applyMarks } from './marks.js';
+import { renderIllustration } from './illustrate.js';
 
 const here = new URL('.', import.meta.url);
 const CSS = readFileSync(new URL('tokens.css', here), 'utf8') + readFileSync(new URL('page.css', here), 'utf8');
@@ -24,8 +25,9 @@ export function slug(s) {
   return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-export function render(job, { served = false } = {}) {
+export function render(job, { served = false, base } = {}) {
   const ix = indexJob(job);
+  if (!base && [...ix.roles, ...ix.verbs].some((r) => r.illustration)) throw new Error('render: the job has illustrations, so it needs the base directory they are relative to');
   const S = ix.lang.strings;
   const m = (html) => applyMarks(html || '', ix);
   const prose = job.prose || {};
@@ -142,7 +144,7 @@ ${mineRows.join('\n')}
     const cls = ['term', r.kind === 'fixed' && 'fixed', verb && 'verb', r.kind === 'operation' && 'op'].filter(Boolean).join(' ');
     const title = verb ? vbSpan(r) : rSpan(r);
     const was = verb ? r.signature : r.was;
-    const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${linkLine(r)}${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
+    const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${r.illustration ? renderIllustration(r.illustration, key, base, ix, m) : ''}${linkLine(r)}${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
     const ask = `<button class="sc-ask" type="button" data-for="${key}">${S.ask}</button>`;
     const posToggle = verb ? '' : `<button class="sc-pos" type="button" title="${S.posHint}">${S.noun}</button>`;
     const informal = `<label class="sc-flag sc-informal" title="${S.informalHint}"><input type="checkbox"><span data-ui="informal">${S.informal}</span></label><label class="sc-flag sc-important" title="${S.importantHint}"><input type="checkbox"><span data-ui="important">${S.important}</span></label>`;

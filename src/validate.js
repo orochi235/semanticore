@@ -1,6 +1,7 @@
 import { makeLang } from './lang/en.js';
 import { findMarks, resolveMark } from './marks.js';
 import { RELATIONS } from './relations.js';
+import { checkIllustration } from './illustrate.js';
 
 const LANGS = { en: makeLang };
 
@@ -34,6 +35,7 @@ function proseStrings(job) {
   for (const r of [...(job.roles || []), ...(job.verbs || [])]) {
     out.push([`${r.key} gloss`, r.gloss?.lead || '']);
     (r.gloss?.items || []).forEach((it, i) => out.push([`${r.key} gloss item ${i + 1}`, it]));
+    if (r.illustration?.caption) out.push([`${r.key} illustration caption`, r.illustration.caption]);
   }
   (job.relations || []).forEach((r, i) => out.push([`relation ${i + 1}`, `${r.formula} ${r.gloss}`]));
   (job.algebra || []).forEach((a) => out.push([`algebra ${a.key}`, a.body]));
@@ -42,7 +44,7 @@ function proseStrings(job) {
   return out;
 }
 
-export function validate(job) {
+export function validate(job, { base } = {}) {
   const errors = [];
   const warnings = [];
   const err = (m) => errors.push(m);
@@ -76,6 +78,11 @@ export function validate(job) {
     const label = `${r.kind === 'noun' || r.kind === 'fixed' ? 'role' : r.kind} ${r.key}`;
     for (const f of ['title', 'was', 'description']) if (!r[f]) err(`${label}: missing ${f}`);
     if (!r.gloss || typeof r.gloss.lead !== 'string') err(`${label}: missing gloss.lead`);
+    if (r.illustration) {
+      const ill = checkIllustration(r.illustration, base, label);
+      ill.errors.forEach(err);
+      warnings.push(...ill.warnings);
+    }
     const self = r.kind === 'verb' || r.kind === 'operation' ? `v-${r.key}` : r.key;
     for (const l of r.links || []) {
       if (!Object.hasOwn(RELATIONS, l.rel)) err(`${label}: "${l.rel}" is not a relation; see relations.md`);

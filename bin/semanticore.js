@@ -42,10 +42,10 @@ switch (cmd) {
     const path = args[0];
     if (!path) { console.error(USAGE); process.exit(2); }
     const job = load(path);
-    if (!report(path, validate(job))) process.exit(1);
+    if (!report(path, validate(job, { base: dirname(resolve(path)) }))) process.exit(1);
     const out = outArg || join(dirname(path), basename(path, extname(path)) + '.html');
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, render(job));
+    writeFileSync(out, render(job, { base: dirname(resolve(path)) }));
     console.log(`${out}: ${job.roles.length} roles, ${(job.verbs || []).length} verbs`);
     break;
   }
@@ -53,7 +53,7 @@ switch (cmd) {
     const path = rest[0];
     if (!path) { console.error(USAGE); process.exit(2); }
     const job = load(path);
-    const ok = report(path, validate(job));
+    const ok = report(path, validate(job, { base: dirname(resolve(path)) }));
     if (ok) console.log(`${path}: ok`);
     process.exit(ok ? 0 : 1);
   }

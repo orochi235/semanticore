@@ -29,14 +29,14 @@ export function resolveMark(word, sense, index) {
 
 const isCap = (w) => w[0] !== w[0].toLowerCase();
 
-export function applyMarks(html, index) {
+export function applyMarks(html, index, tag = 'span') {
   return html
-    .replace(KEEP, (_, w) => `<span class="keep">${w}</span>`)
+    .replace(KEEP, (_, w) => `<${tag} class="keep">${w}</${tag}>`)
     .replace(FORCED, (whole, w, sense) => {
       const hit = resolveMark(w, sense, index);
       if (!hit) return w;
       const cap = isCap(w) ? '1' : '';
-      if (hit.kind === 'verb') return `<span class="vb" data-v="v-${hit.key}" data-form="${hit.form}" data-cap="${cap}">${w}</span>`;
-      return `<span class="r" data-r="${hit.key}" data-plural="${hit.plural ? '1' : ''}" data-cap="${cap}">${w}</span>`;
+      if (hit.kind === 'verb') return `<${tag} class="vb" data-v="v-${hit.key}" data-form="${hit.form}" data-cap="${cap}">${w}</${tag}>`;
+      return `<${tag} class="r" data-r="${hit.key}" data-plural="${hit.plural ? '1' : ''}" data-cap="${cap}">${w}</${tag}>`;
     });
 }

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 210" font-family="Instrument Sans, sans-serif" font-size="14" fill="none" stroke="currentColor">
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="currentColor" stroke="none"/>
+    </marker>
+  </defs>
+  <g stroke-width="1.5">
+    <rect x="20" y="70" width="90" height="36" rx="5"/>
+    <rect x="140" y="70" width="90" height="36" rx="5"/>
+    <rect x="260" y="70" width="90" height="36" rx="5"/>
+    <rect x="260" y="150" width="90" height="36" rx="5" stroke-dasharray="5 4"/>
+    <path d="M110 88 H138" marker-end="url(#head)"/>
+    <path d="M230 88 H258" marker-end="url(#head)"/>
+    <path d="M230 98 C 245 98, 245 168, 258 168" marker-end="url(#head)"/>
+    <path d="M305 30 V66" marker-end="url(#head)"/>
+    <path d="M20 118 V124 H230 V118" stroke-width="1"/>
+  </g>
+  <g fill="currentColor" stroke="none" text-anchor="middle">
+    <text x="65" y="93">edit</text>
+    <text x="185" y="93">edit</text>
+    <text x="305" y="93">edit</text>
+    <text x="305" y="173">edit</text>
+    <text x="305" y="22">cursor</text>
+    <text x="125" y="142">batch</text>
+    <text x="362" y="173" text-anchor="start">branch</text>
+    <text x="20" y="22" text-anchor="start" font-weight="600">history</text>
+  </g>
+</svg>

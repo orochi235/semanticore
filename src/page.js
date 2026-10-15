@@ -140,7 +140,7 @@
 
   // Wrap every role word in the page text once, remembering its inflection, so a pick can be
   // written back in the same case and number.
-  var SKIP = '[data-ui], .words, .field, .legend button, .sc-pos, .sc-flag, .sc-lock, .sc-usage, .sc-dock, .now, .mine, .fixedcell, .vocab td:not(.role), code, button, .keep, .r, .vb, script, style, .sc-chat, .snaps, .hist';
+  var SKIP = '[data-ui], svg title, svg desc, .words, .field, .legend button, .sc-pos, .sc-flag, .sc-lock, .sc-usage, .sc-dock, .now, .mine, .fixedcell, .vocab td:not(.role), code, button, .keep, .r, .vb, script, style, .sc-chat, .snaps, .hist';
   var NOUN_FORMS = {};
   var alts = [];
   NOUNS.forEach(function (r) { NOUN_FORMS[r] = L.nounForms(r); alts = alts.concat(NOUN_FORMS[r]); });
@@ -184,15 +184,17 @@
         var verb = noun ? null : verbOf(lower);
         if (!noun && !verb) continue;
         frag.appendChild(document.createTextNode(text.slice(last, m.index)));
-        var inLink = !!node.parentElement.closest('a');
-        var span = document.createElement(inLink ? 'span' : 'a');
+        // Inside an SVG only SVG elements render, so a label gets a tspan and no link.
+        var inSvg = !!node.parentElement.closest('svg');
+        var inLink = inSvg || !!node.parentElement.closest('a');
+        var span = inSvg ? document.createElementNS('http://www.w3.org/2000/svg', 'tspan') : document.createElement(inLink ? 'span' : 'a');
         if (noun) {
-          span.className = 'r';
+          span.setAttribute('class', 'r');
           span.setAttribute('data-r', noun.key);
           span.setAttribute('data-plural', noun.plural ? '1' : '');
           if (!inLink) span.href = '#t-' + noun.key;
         } else {
-          span.className = 'vb';
+          span.setAttribute('class', 'vb');
           span.setAttribute('data-v', verb.key);
           span.setAttribute('data-form', String(verb.form));
           if (!inLink) span.href = '#t-' + verb.key;

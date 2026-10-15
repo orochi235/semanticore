@@ -7,10 +7,11 @@ import { pathToFileURL } from 'node:url';
 import { render, slug } from '../src/render.js';
 
 const load = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const EXAMPLES = new URL('../examples/', import.meta.url).pathname;
 const dir = mkdtempSync(join(tmpdir(), 'semanticore-'));
 function build(name, job) {
   const path = join(dir, `${name}.html`);
-  writeFileSync(path, render(job));
+  writeFileSync(path, render(job, { base: EXAMPLES }));
   return pathToFileURL(path).href;
 }
 
@@ -34,7 +35,7 @@ async function open(url, { storage } = {}) {
 const skip = !chromium && 'playwright-core is not installed';
 
 test('the generated page is one file with no external scripts', () => {
-  const html = render(load('../examples/history.json'));
+  const html = render(load('../examples/history.json'), { base: EXAMPLES });
   assert.doesNotMatch(html, /<script[^>]+src=/);
   assert.equal((html.match(/<html/g) || []).length, 1);
 });
@@ -495,5 +496,22 @@ test('hovering a linked term shows its current word and the first paragraph of i
   await fixed.hover();
   await tip.waitFor({ state: 'visible' });
   assert.equal(await tip.locator('b').textContent(), 'revision');
+  assert.deepEqual(errors, []);
+});
+
+test('an SVG illustration sits in its definition and its labels follow the picks', { skip }, async () => {
+  const { page, errors } = await open(build('history-illus', load('../examples/history.json')));
+  const svg = page.locator('#t-history .gloss figure.illus svg');
+  assert.equal(await svg.getAttribute('role'), 'img');
+  assert.match(await svg.getAttribute('aria-label'), /^Three edits in a row/);
+  assert.equal(await page.locator('#t-history .gloss > :nth-child(2)').evaluate((e) => e.tagName), 'FIGURE');
+  assert.ok(await page.locator('#sc-history-head').count(), 'internal ids carry the term key');
+
+  const labels = () => svg.locator('tspan.r[data-r="edit"]').allTextContents();
+  assert.deepEqual(await labels(), ['patch', 'patch', 'patch', 'patch']);
+  await page.locator('#t-edit .w', { hasText: /^delta$/ }).first().click();
+  assert.deepEqual(await labels(), ['delta', 'delta', 'delta', 'delta']);
+  assert.equal(await svg.locator('a, span').count(), 0, 'nothing HTML lands inside the SVG');
+  assert.match(await page.locator('#t-history figcaption').textContent(), /starts a \w+ rather than/);
   assert.deepEqual(errors, []);
 });

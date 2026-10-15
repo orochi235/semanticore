@@ -1,9 +1,10 @@
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync, watch } from 'node:fs';
 import { spawn } from 'node:child_process';
-import { dirname, basename, extname, join } from 'node:path';
+import { dirname, basename, extname, join, resolve } from 'node:path';
 import { validate, words } from './validate.js';
 import { render, CODE } from './render.js';
+import { illustrationPath } from './illustrate.js';
 
 const MAX_FIX_TURNS = 2;
 
@@ -42,10 +43,11 @@ export function serve(jobPath, { port, model, configDir }) {
   function rebuild(focus) {
     let text, job;
     try { text = readFileSync(jobPath, 'utf8'); job = JSON.parse(text); } catch (e) { return fail([`${basename(jobPath)}: ${e.message}`]); }
-    const { errors } = validate(job);
+    watchInputs(job);
+    const { errors } = validate(job, { base: dir });
     if (errors.length) return fail(errors);
-    page = render(job, { served: true });
-    built = text;
+    page = render(job, { served: true, base: dir });
+    built = inputs(text);
     lastErrors = [];
     broadcast('rebuilt', focus ? { focus } : {});
     console.log(`${new Date().toLocaleTimeString()} rebuilt ${basename(jobPath)}`);
@@ -63,24 +65,45 @@ export function serve(jobPath, { port, model, configDir }) {
     for (const res of clients) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
   }
 
+  // Everything the page is built from: the job's text, then each illustration file it names.
+  function illustrations(job) {
+    return [...(job?.roles || []), ...(job?.verbs || [])].filter((r) => r.illustration?.src).map((r) => illustrationPath(r.illustration, dir));
+  }
+  function inputs(text) {
+    let job = null;
+    try { job = JSON.parse(text); } catch {}
+    return [text, ...illustrations(job).map((p) => { try { return readFileSync(p, 'utf8'); } catch { return ''; } })].join('\0');
+  }
+
   let built = '';
-  rebuild();
   let pending = null;
+  // Directories, not files: an editor that writes by atomic replace gives a file a new inode, and
+  // a watch bound to the old one is dead from then on with no error to say so.
+  const watchers = new Map();
+  let watched = new Set([jobPath]);
+  function watchInputs(job) {
+    watched = new Set([jobPath, ...illustrations(job)]);
+    const dirs = new Set([...watched].map((p) => dirname(p)));
+    for (const [d, w] of watchers) if (!dirs.has(d)) { w.close(); watchers.delete(d); }
+    for (const d of dirs) {
+      if (watchers.has(d) || !existsSync(d)) continue;
+      watchers.set(d, watch(d, (_event, name) => {
+        if (name && !watched.has(resolve(d, name))) return;
+        clearTimeout(pending);
+        pending = setTimeout(() => { if (!chat.busy) sync(); }, 150);
+      }));
+    }
+  }
+  watchInputs(null);
+  rebuild();
   // What the page was built from, never what happens to be on disk: an edit made while a chat
   // turn holds the watcher shut is still pending when the turn ends, whoever made it.
   function sync() {
     let text;
     try { text = readFileSync(jobPath, 'utf8'); } catch { return; }
-    if (text === built) return;
+    if (inputs(text) === built) return;
     rebuild();
   }
-  // The directory, not the file: an editor that writes by atomic replace gives the job a new
-  // inode, and a watch bound to the old one is dead from then on with no error to say so.
-  const watcher = watch(dir, (_event, name) => {
-    if (name && name !== basename(jobPath)) return;
-    clearTimeout(pending);
-    pending = setTimeout(() => { if (!chat.busy) sync(); }, 150);
-  });
 
   function readState() {
     try { return JSON.parse(readFileSync(statePath, 'utf8')); } catch { return null; }
@@ -215,7 +238,7 @@ Be brief: a few sentences, US English, no headings.`;
     let after = readFileSync(jobPath, 'utf8');
     for (let turn = 0; after !== before && turn < MAX_FIX_TURNS; turn++) {
       let errors;
-      try { errors = validate(JSON.parse(after)).errors; } catch (e) { errors = [e.message]; }
+      try { errors = validate(JSON.parse(after), { base: dir }).errors; } catch (e) { errors = [e.message]; }
       if (!errors.length) break;
       send({ type: 'tool', text: `job invalid, asking for a fix: ${errors[0]}` });
       prompt = `Your edit broke the job file. Fix these and nothing else:\n${errors.join('\n')}`;
@@ -314,7 +337,7 @@ Be brief: a few sentences, US English, no headings.`;
 
   function close() {
     clearTimeout(pending);
-    watcher.close();
+    for (const w of watchers.values()) w.close();
     for (const c of children) c.kill('SIGTERM');
     server.closeAllConnections?.();
     return new Promise((ok) => server.close(ok));

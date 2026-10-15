@@ -9,7 +9,7 @@ const errorsOf = (job) => validate(job).errors;
 const pickable = (job) => job.roles.find((r) => r.kind === 'noun');
 
 for (const f of [...readdirSync(new URL('../examples/', import.meta.url)).filter((f) => f.endsWith('.json') && !f.endsWith('.picks.json') && !f.endsWith('.chat.json')).map((f) => `../examples/${f}`), '../reference/2026-09-15-vocabulary.json']) {
-  test(`${f} validates`, () => assert.deepEqual(errorsOf(load(f)), []));
+  test(`${f} validates`, () => assert.deepEqual(validate(load(f), { base: new URL('.', new URL(f, import.meta.url)).pathname }).errors, []));
 }
 
 test('a duplicate within a role fails', () => {
@@ -60,4 +60,27 @@ test('a link with an unknown relation or target fails', () => {
   assert.match(errors, /"cousin of" is not a relation/);
   assert.match(errors, /link to "nowhere" names no role/);
   assert.match(errors, /links to itself/);
+});
+
+const EXAMPLES = new URL('../examples/', import.meta.url).pathname;
+const illustrated = (illustration) => {
+  const job = fixture();
+  pickable(job).illustration = illustration;
+  return validate(job, { base: EXAMPLES });
+};
+
+test('an illustration whose file is missing fails', () => {
+  assert.match(illustrated({ src: 'img/nowhere.svg', alt: 'x' }).errors.join('\n'), /img\/nowhere\.svg: no such file/);
+});
+
+test('an illustration without alt text fails', () => {
+  assert.match(illustrated({ src: 'img/history.svg', alt: '' }).errors.join('\n'), /illustration: missing alt/);
+});
+
+test('an illustration of an unsupported type fails', () => {
+  assert.match(illustrated({ src: 'history.json', alt: 'x' }).errors.join('\n'), /illustration: history\.json is not svg, png, jpg, jpeg, webp or gif/);
+});
+
+test('an illustration checks out against the job directory', () => {
+  assert.deepEqual(illustrated({ src: 'img/history.svg', alt: 'x' }).errors, []);
 });

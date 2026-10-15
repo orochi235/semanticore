@@ -49,9 +49,9 @@ const BANNER = `<div class="sc-site-banner"><a href="${up(EXAMPLE.out)}index.htm
 
 function example(jobPath) {
   const job = JSON.parse(readFileSync(jobPath, 'utf8'));
-  const { errors } = validate(job);
+  const { errors } = validate(job, { base: dirname(jobPath) });
   if (errors.length) throw new Error(`example job ${jobPath}: ${errors.join('; ')}`);
-  return render(job).replace(/<body[^>]*>/, (m) => m + BANNER);
+  return render(job, { base: dirname(jobPath) }).replace(/<body[^>]*>/, (m) => m + BANNER);
 }
 
 export function build(outDir, { job = DEFAULT_JOB } = {}) {

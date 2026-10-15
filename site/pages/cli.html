@@ -28,6 +28,7 @@ semanticore new &lt;title&gt; &lt;role&gt;... [-o job.json]  scaffold a job from
 <tr><td><code>status</code>, <code>date</code></td><td>the badge under the headline, and an ISO date</td></tr>
 <tr><td><code>fields</code></td><td>the source fields, in column order</td></tr>
 <tr><td><code>roles</code></td><td>nouns and fixed roles: <code>key</code>, <code>title</code>, <code>was</code> (the incumbent), <code>kind</code>, <code>description</code>, <code>gloss</code>, and <code>groups</code> of candidate words with optional stars</td></tr>
+<tr><td><code>illustration</code></td><td>optional, on any role or verb: <code>{ src, alt, caption }</code>, a picture shown under the definition. <code>src</code> is an svg, png, jpg, webp or gif file beside the job. Labels in an SVG change with the picks, like prose</td></tr>
 <tr><td><code>verbs</code></td><td>verb roles, shaped like nouns plus a <code>signature</code> such as <code>queue.push(job)</code></td></tr>
 <tr><td><code>sets</code></td><td>per role, the word each field uses</td></tr>
 <tr><td><code>defaults</code></td><td>role key to the word picked on load</td></tr>

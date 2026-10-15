@@ -67,6 +67,7 @@ async function servedWithPicks(t, picks) {
   const dir = mkdtempSync(join(tmpdir(), 'semanticore-picks-'));
   const job = join(dir, 'job.json');
   cpSync(new URL('../examples/history.json', import.meta.url).pathname, job);
+  cpSync(new URL('../examples/img', import.meta.url).pathname, join(dir, 'img'), { recursive: true });
   const state = join(dir, 'job.picks.json');
   writeFileSync(state, JSON.stringify(picks, null, 2));
   const { ready, close } = serve(job, { port: 0, model: 'sonnet' });
@@ -135,6 +136,7 @@ test('a pick made while the server is down lands once it is back', { skip }, asy
   const dir = mkdtempSync(join(tmpdir(), 'semanticore-down-'));
   const job = join(dir, 'job.json');
   cpSync(new URL('../examples/history.json', import.meta.url).pathname, job);
+  cpSync(new URL('../examples/img', import.meta.url).pathname, join(dir, 'img'), { recursive: true });
   const state = join(dir, 'job.picks.json');
   writeFileSync(state, JSON.stringify(READER, null, 2));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -199,4 +201,25 @@ test('a tab that connects with other code is told to reload', async (t) => {
   assert.match(await first('/api/events'), /^event: rebuilt/);
   const post = await fetch(`http://localhost:${port}/api/state`, { method: 'POST', body: JSON.stringify({ picks: {} }) });
   assert.equal(post.status, 409);
+});
+
+test('the page rebuilds when an illustration changes, even one replaced by rename', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'semanticore-serve-'));
+  const job = join(dir, 'job.json');
+  cpSync(new URL('../examples/history.json', import.meta.url).pathname, job);
+  cpSync(new URL('../examples/img', import.meta.url).pathname, join(dir, 'img'), { recursive: true });
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+
+  const { ready, close } = serve(job, { port: 0, model: 'sonnet' });
+  const port = await ready;
+  t.after(() => close());
+  assert.ok(await pageHas(port, '>batch</text>'), 'serves the illustration at startup');
+
+  const svg = join(dir, 'img', 'history.svg');
+  writeFileSync(svg, readFileSync(svg, 'utf8').replace('>batch<', '>IN-PLACE<'));
+  assert.ok(await pageHas(port, '>IN-PLACE</text>'), 'rebuilds after the image is written in place');
+
+  writeFileSync(`${svg}.tmp`, readFileSync(svg, 'utf8').replace('>IN-PLACE<', '>RENAMED<'));
+  renameSync(`${svg}.tmp`, svg);
+  assert.ok(await pageHas(port, '>RENAMED</text>'), 'rebuilds after the image is replaced');
 });

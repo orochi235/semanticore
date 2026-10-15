@@ -236,6 +236,11 @@
      "Lives in memory for the session; a checkpoint is what survives a reload."
     ]
    },
+   "illustration": {
+    "src": "img/history.svg",
+    "alt": "Three edits in a row, the first two grouped as one batch, a cursor pointing at the third, and another edit branching from the second.",
+    "caption": "Typing after an undo starts a branch rather than discarding what was undone."
+   },
    "groups": [
     {
      "field": "math",
