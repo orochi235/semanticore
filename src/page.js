@@ -785,6 +785,65 @@
   });
   on('snap-name', 'keydown', function (e) { if (e.key === 'Enter') document.getElementById('snap-save').click(); });
 
+  // Pointing at or focusing a link to a term shows its current word and the first paragraph of its
+  // definition. The paragraph is cloned on each show, so it already reads in the current picks.
+  function initTips() {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    var tip = document.createElement('div');
+    tip.className = 'sc-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.id = 'sc-tip';
+    tip.hidden = true;
+    document.body.appendChild(tip);
+    var timer = null, current = null;
+    var linkOf = function (t) {
+      var a = t && t.closest && t.closest('a[href^="#t-"]');
+      if (!a || a.closest('nav.toc') || a.closest('.sc-tip')) return null;
+      var term = document.getElementById(a.getAttribute('href').slice(1));
+      return term && !a.closest('#' + term.id) && term.querySelector('.gloss p') ? a : null;
+    };
+    function show(a) {
+      var term = document.getElementById(a.getAttribute('href').slice(1));
+      var b = document.createElement('b');
+      b.textContent = term.querySelector('h3').textContent;
+      var p = term.querySelector('.gloss p').cloneNode(true);
+      p.querySelectorAll('a').forEach(function (l) { var s = document.createElement('span'); s.className = l.className; while (l.firstChild) s.appendChild(l.firstChild); l.replaceWith(s); });
+      tip.replaceChildren(b, p);
+      tip.hidden = false;
+      a.setAttribute('aria-describedby', tip.id);
+      place(a);
+    }
+    function place(a) {
+      var r = a.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 6;
+      var top = r.bottom + gap + h > window.innerHeight ? r.top - gap - h : r.bottom + gap;
+      var left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8));
+      tip.style.setProperty('--tip-top', Math.max(8, top) + 'px');
+      tip.style.setProperty('--tip-left', left + 'px');
+    }
+    function hide() {
+      clearTimeout(timer);
+      if (current) current.removeAttribute('aria-describedby');
+      current = null;
+      tip.hidden = true;
+    }
+    function enter(e) {
+      var a = linkOf(e.target);
+      if (!a || a === current) return;
+      hide();
+      current = a;
+      timer = setTimeout(function () { show(a); }, e.type === 'focusin' ? 0 : 300);
+    }
+    function leave(e) {
+      if (current && !current.contains(e.relatedTarget)) hide();
+    }
+    document.addEventListener('mouseover', enter);
+    document.addEventListener('mouseout', leave);
+    document.addEventListener('focusin', enter);
+    document.addEventListener('focusout', leave);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    window.addEventListener('scroll', function () { if (!tip.hidden && current) place(current); }, { passive: true });
+  }
+
   // Hand-marked role and verb spans become links to their definition block, like the walker's.
   document.querySelectorAll('span.r[data-r], span.vb[data-v]').forEach(function (el) {
     if (el.closest('.term-head') || el.closest('a')) return;
@@ -796,6 +855,7 @@
     el.parentNode.replaceChild(a, el);
   });
   wrapText(document.querySelector('.page'));
+  initTips();
   dropStale();
   // Informal and important exclude each other; a stored informal outranks a suggested important.
   Object.keys(informal).forEach(function (t) { delete important[t]; });

@@ -323,6 +323,9 @@ CSS and script inside, so it can be committed into the consuming repo and opened
   speech.
 - **Notes.** A text box to the right of each word bank, saved like picks, one undo step per visit.
   The chat agent reads them as instructions for that role.
+- **Definitions on hover.** Pointing at or focusing a link to a role, verb or fixed term shows its
+  current word and the first paragraph of its definition, in the current picks. Not shown inside the
+  term's own block, in the sidebar, or on a device without hover.
 - **Find.** `/` outside a text field, then the start of a role's current word, scrolls to that role
   and flashes it. Escape, Enter or a two-second pause ends it.
 - **Settled roles lose their border** everywhere but keep their color.

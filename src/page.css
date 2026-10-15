@@ -271,3 +271,7 @@ nav.toc .r.sub.informal:not(.default), nav.toc .vb.sub.informal:not(.default) { 
 .sc-add textarea:focus { outline: none; border-color: var(--accent); }
 .sc-add-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .sc-add .sc-add-submit { border-color: var(--accent); color: var(--accent-ink); }
+.sc-tip { position: fixed; top: var(--tip-top, 0); left: var(--tip-left, 0); z-index: 30; max-width: min(360px, calc(100vw - 16px)); box-sizing: border-box; padding: 8px 12px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 6px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); font-size: 0.9rem; line-height: 1.4; pointer-events: none; }
+.sc-tip[hidden] { display: none; }
+.sc-tip b { display: block; font-family: 'Instrument Sans', sans-serif; font-weight: 600; margin-bottom: 2px; }
+.sc-tip p { margin: 0; }

@@ -468,3 +468,32 @@ test('every role heading and nav entry is live: shows its pick and its status', 
   assert.equal(await page.evaluate((k) => document.querySelector(`nav.toc a[href="#t-${k}"] .r`).textContent, role.key), word, 'the nav shows the pick');
   assert.deepEqual(errors, []);
 });
+
+test('hovering a linked term shows its current word and the first paragraph of its definition', { skip }, async () => {
+  const { page, errors } = await open(build('history-tip', load('../examples/history.json')));
+  const tip = page.locator('.sc-tip');
+  const mention = page.locator('a.r[data-r="edit"]').filter({ hasNot: page.locator('xpath=ancestor::*[@id="t-edit"]') }).first();
+  await mention.scrollIntoViewIfNeeded();
+  await mention.hover();
+  await tip.waitFor({ state: 'visible' });
+  assert.equal(await tip.locator('b').textContent(), 'patch');
+  assert.match(await tip.locator('p').textContent(), /cannot be split/);
+  assert.equal(await tip.locator('ul, .links').count(), 0);
+
+  await page.mouse.move(0, 0);
+  await tip.waitFor({ state: 'hidden' });
+
+  await page.locator('#t-edit .w', { hasText: /^delta$/ }).first().click();
+  await mention.hover();
+  await tip.waitFor({ state: 'visible' });
+  assert.equal(await tip.locator('b').textContent(), 'delta');
+
+  // A link to a fixed term gets one too.
+  const fixed = page.locator('.page a[href="#t-revision"]:not(nav a):not(#t-revision a)').first();
+  await page.mouse.move(0, 0);
+  await fixed.scrollIntoViewIfNeeded();
+  await fixed.hover();
+  await tip.waitFor({ state: 'visible' });
+  assert.equal(await tip.locator('b').textContent(), 'revision');
+  assert.deepEqual(errors, []);
+});
