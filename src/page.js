@@ -613,9 +613,10 @@
     }
     var wi = sec.querySelector('.wi');
     if (wi) {
-      wi.addEventListener('focus', function () { typing = null; fitWriteIns(); });
+      wi.addEventListener('focus', function () { typing = null; hovered = null; fitWriteIns(); });
       wi.addEventListener('input', function () {
         var v = wi.value.trim().toLowerCase();
+        hovered = null;
         change(function () {
           if (v) { picks[term] = v; chosen[term] = true; written[term] = v; } else { delete picks[term]; delete chosen[term]; delete written[term]; }
         }, 'wi-' + term);
@@ -672,12 +673,13 @@
     else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); redo(); }
   });
 
-  // x crosses off the word under the pointer; f stars it.
+  // x crosses off the word under the pointer; f stars it. In a write-in box they do only once the
+  // pointer has entered a word since the box was focused or typed in.
   var hovered = null;
   document.addEventListener('mouseover', function (e) { hovered = e.target.closest ? e.target.closest('.term .rows .w') : null; });
   document.addEventListener('keydown', function (e) {
     if ((e.key !== 'x' && e.key !== 'f') || e.metaKey || e.ctrlKey || e.altKey || search !== null || !hovered) return;
-    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]') && !e.target.matches('.wi')) return;
     var term = hovered.closest('.term').getAttribute('data-term');
     if (locked[term]) return;
     e.preventDefault();

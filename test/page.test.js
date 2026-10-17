@@ -369,6 +369,29 @@ test('f over a word stars it with a filled star; the job’s stars are hollow', 
   assert.deepEqual(errors, []);
 });
 
+test('f stars a word while a write-in is picked, with or without the box focused', { skip }, async () => {
+  const { page, errors } = await open(build('queue-stars-writein', load('../examples/queue.json')));
+  const [one, two] = [0, 1].map((i) => page.locator('#t-worker .rows .w:not(.keep):not(.star)').nth(i));
+  const after = (loc) => loc.evaluate((b) => getComputedStyle(b, '::after').content);
+  const wi = page.locator('#write-worker');
+  await wi.fill('pal');
+  await one.hover();
+  await page.keyboard.press('f');
+  assert.equal(await after(one), '" ★"', 'stars while the box has focus');
+  assert.equal(await wi.inputValue(), 'pal', 'the f does not reach the box');
+  await wi.blur();
+  await page.waitForTimeout(400);
+  await two.hover();
+  await page.keyboard.press('f');
+  assert.equal(await after(two), '" ★"', 'stars once the box is left');
+  assert.equal(await wi.inputValue(), 'pal');
+  await wi.focus();
+  await page.keyboard.type('fox');
+  assert.equal(await wi.inputValue(), 'palfox', 'a pointer resting on a word does not take typed keys');
+  assert.equal(await after(two), '" ★"');
+  assert.deepEqual(errors, []);
+});
+
 test('update files informal roles in their own sidebar section, sorted, above notes', { skip }, async () => {
   const { page, errors } = await open(build('history-filed', load('../examples/history.json')));
   for (const t of ['history', 'batch', 'cursor']) await page.locator(`#t-${t} .sc-informal input`).check();
