@@ -88,7 +88,7 @@ export function validate(job) {
       continue;
     }
     const ws = words(r);
-    if (ws.length !== WORDS_PER_ROLE) err(`${label}: ${ws.length} words, expected ${WORDS_PER_ROLE}`);
+    if (ws.length !== WORDS_PER_ROLE) warnings.push(`${label}: ${ws.length} words, expected ${WORDS_PER_ROLE}`);
     const seen = new Set();
     for (const w of ws) {
       if (seen.has(w)) err(`${label}: "${w}" appears twice`);

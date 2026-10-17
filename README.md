@@ -275,9 +275,9 @@ semanticore serve <job.json> [--port 4870] [--model sonnet] [--config-dir <dir>]
 semanticore new <title> <key>... [-o job.json]    scaffold; verbs as v-<key>
 ```
 
-`build` validates the job (twenty words per pickable role, a math group, no duplicates, no
-candidate equal to any key, every default among its role's words or listed in `written`, every
-set entry naming a real role, every `@v`/`@n` naming a real form) and emits one HTML file with its
+`build` validates the job (a math group, no duplicates, every default among its role's words or
+listed in `written`, every set entry naming a real role, every `@v`/`@n` naming a real form; a
+count other than twenty words, or a candidate equal to a key, only warns) and emits one HTML file with its
 CSS and script inside, so it can be committed into the consuming repo and opened from disk.
 
 - `src/validate.js` — the rules above. `src/marks.js` — the inline marks.

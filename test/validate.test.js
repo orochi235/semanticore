@@ -12,16 +12,20 @@ for (const f of [...readdirSync(new URL('../examples/', import.meta.url)).filter
   test(`${f} validates`, () => assert.deepEqual(errorsOf(load(f)), []));
 }
 
-test('nineteen words fails', () => {
+test('nineteen words warns and does not fail', () => {
   const job = fixture();
   pickable(job).groups[0].words.pop();
-  assert.match(errorsOf(job).join('\n'), /19 words, expected 20/);
+  const { errors, warnings } = validate(job);
+  assert.deepEqual(errors, []);
+  assert.match(warnings.join('\n'), /19 words, expected 20/);
 });
 
-test('twenty-one words fails', () => {
+test('twenty-one words warns and does not fail', () => {
   const job = fixture();
   pickable(job).groups[0].words.push({ word: 'zzyzx', star: false });
-  assert.match(errorsOf(job).join('\n'), /21 words, expected 20/);
+  const { errors, warnings } = validate(job);
+  assert.deepEqual(errors, []);
+  assert.match(warnings.join('\n'), /21 words, expected 20/);
 });
 
 test('a duplicate within a role fails', () => {

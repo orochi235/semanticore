@@ -44,7 +44,7 @@ for m in re.finditer(r'<section class="term([^"]*)" id="t-([\w-]+)" data-term="[
         entry['groups'] = groups
         n = sum(len(g['words']) for g in groups)
         if n != 20:
-            sys.exit(f'{key}: {n} words, expected 20')
+            print(f'{key}: warning: {n} words, expected 20', file=sys.stderr)
     (verbs if kind in ('verb', 'operation') else roles).append(entry)
 
 sigs = {}
