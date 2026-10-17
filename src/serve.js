@@ -94,7 +94,6 @@ The job file is ${jobPath}. Read it before answering anything about its contents
 How to answer "what about X?": say which role it fits (often not the one asked about), what it gets right, what it costs, then put it on that role's list, starred or not. Nothing proposed is refused. When the reader proposes a whole field, check the field for words for the other roles too.
 
 Rules the job must keep, or the page will not build:
-- Every non-fixed role and verb has exactly 20 candidate words across its groups. To add one, remove the weakest unstarred word in the same role.
 - Every role has a group with field "math".
 - No duplicate within a role; no candidate may equal any role or verb key; candidates are lowercase single words.
 - Recommended picks live in "defaults" (verbs keyed v-<key>) and must be among the role's words.

@@ -42,9 +42,6 @@ for m in re.finditer(r'<section class="term([^"]*)" id="t-([\w-]+)" data-term="[
     entry = {'key': key[2:] if key.startswith('v-') else key, 'title': title, 'was': was, 'kind': kind, 'gloss': gloss}
     if kind != 'fixed':
         entry['groups'] = groups
-        n = sum(len(g['words']) for g in groups)
-        if n != 20:
-            print(f'{key}: warning: {n} words, expected 20', file=sys.stderr)
     (verbs if kind in ('verb', 'operation') else roles).append(entry)
 
 sigs = {}

@@ -12,22 +12,6 @@ for (const f of [...readdirSync(new URL('../examples/', import.meta.url)).filter
   test(`${f} validates`, () => assert.deepEqual(errorsOf(load(f)), []));
 }
 
-test('nineteen words warns and does not fail', () => {
-  const job = fixture();
-  pickable(job).groups[0].words.pop();
-  const { errors, warnings } = validate(job);
-  assert.deepEqual(errors, []);
-  assert.match(warnings.join('\n'), /19 words, expected 20/);
-});
-
-test('twenty-one words warns and does not fail', () => {
-  const job = fixture();
-  pickable(job).groups[0].words.push({ word: 'zzyzx', star: false });
-  const { errors, warnings } = validate(job);
-  assert.deepEqual(errors, []);
-  assert.match(warnings.join('\n'), /21 words, expected 20/);
-});
-
 test('a duplicate within a role fails', () => {
   const job = fixture();
   const g = pickable(job).groups;

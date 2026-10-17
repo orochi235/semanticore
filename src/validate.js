@@ -3,7 +3,6 @@ import { findMarks, resolveMark } from './marks.js';
 import { RELATIONS } from './relations.js';
 
 const LANGS = { en: makeLang };
-export const WORDS_PER_ROLE = 20;
 
 export function langFor(job) {
   const make = LANGS[job.lang || 'en'];
@@ -88,7 +87,6 @@ export function validate(job) {
       continue;
     }
     const ws = words(r);
-    if (ws.length !== WORDS_PER_ROLE) warnings.push(`${label}: ${ws.length} words, expected ${WORDS_PER_ROLE}`);
     const seen = new Set();
     for (const w of ws) {
       if (seen.has(w)) err(`${label}: "${w}" appears twice`);
