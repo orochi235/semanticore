@@ -11,6 +11,7 @@ semanticore serve <job.json> [--port 4870] [--model sonnet] [--config-dir ~/.cla
 semanticore new <title> <role>... [-o job.json]  scaffold a job from role keys (verbs as v-<key>)`;
 
 const [cmd, ...rest] = process.argv.slice(2);
+if (rest.includes('--help') || rest.includes('-h')) { console.log(USAGE); process.exit(0); }
 
 function flag(args, name, fallback) {
   const i = args.indexOf(name);
