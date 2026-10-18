@@ -52,6 +52,7 @@ export function validate(job, { base } = {}) {
   for (const f of ['title', 'status', 'date']) if (typeof job[f] !== 'string' || !job[f]) err(`job: missing ${f}`);
   if (!Array.isArray(job.roles) || !job.roles.length) { err('job: no roles'); return { errors, warnings }; }
   if (!Array.isArray(job.fields)) err('job: fields must be a list');
+  if (job.diagrams !== undefined && (!Array.isArray(job.diagrams) || job.diagrams.some((d) => !['map', 'roles'].includes(d)))) err('job: diagrams must be a list of "map" and "roles"');
 
   let index;
   try { index = indexJob(job); } catch (e) { err(e.message); return { errors, warnings }; }
@@ -128,9 +129,8 @@ export function validate(job, { base } = {}) {
       if (!resolveMark(m.word, m.sense, index)) err(`${where}: "${m.word}@${m.sense}" names no ${m.sense === 'v' ? 'verb' : 'noun'} form`);
     }
   }
-  for (const key of ['relations', 'algebraIntro']) {
+  for (const [key, token] of [['relations', '<?relations?>'], ['map', '<?map?>'], ['algebraIntro', '<?algebra?>']]) {
     const p = job.prose?.[key];
-    const token = key === 'relations' ? '<?relations?>' : '<?algebra?>';
     if (p && !p.body.includes(token)) warnings.push(`prose ${key}: no ${token} placeholder; the block goes after the body`);
   }
 

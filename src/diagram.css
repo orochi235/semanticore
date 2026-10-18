@@ -1,0 +1,28 @@
+.sc-map { max-height: 400px; overflow: auto; margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+.sc-map .sc-diagram { display: block; margin: 0 auto; }
+.gloss .sc-diagram { display: block; max-width: 100%; height: auto; margin: 6px 0 4px; }
+
+.sc-diagram text { fill: currentColor; font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; text-anchor: middle; dominant-baseline: central; }
+.sc-diagram .sc-rel { font-size: 11px; fill: var(--muted); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.gloss .sc-diagram .sc-rel { stroke: var(--ground); }
+.sc-diagram .sc-edge { fill: none; stroke: var(--muted); stroke-width: 1; opacity: 0.7; marker-end: url(#sc-arrow); }
+.sc-diagram .sc-edge.sym { marker-end: none; }
+.sc-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sc-defs marker path { fill: var(--muted); }
+
+.sc-node { color: var(--ink); text-decoration: none; }
+.sc-node rect { fill: var(--paper); stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 2; }
+.gloss .sc-node rect { fill: var(--ground); }
+.sc-node.self rect { stroke-width: 2; }
+.sc-node.fixed rect { stroke-dasharray: none; fill: var(--code-bg); }
+.sc-node:has(.r.sub) rect { stroke: var(--accent); }
+.sc-node:has(.r.sub:not(.default)) rect { stroke-dasharray: none; fill: var(--mark); }
+.sc-node:has(.r.sub.kept) rect { stroke: var(--ink); }
+.sc-node:has(.vb.sub) rect { stroke: var(--verb); }
+.sc-node:has(.vb.sub:not(.default)) rect { stroke-dasharray: none; }
+.sc-node:has(.locked) rect { stroke-dasharray: none; fill: var(--code-bg); }
+.sc-node:hover rect { stroke-width: 2; }
+.sc-diagram .r.sub { color: var(--accent-ink); }
+.sc-diagram .vb.sub { color: var(--verb-ink); }
+.sc-diagram .r.sub.kept, .sc-diagram .vb.sub.kept { color: var(--ink); }
+.sc-diagram .informal { font-style: italic; text-decoration: none; }

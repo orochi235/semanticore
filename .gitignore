@@ -6,3 +6,4 @@ out/
 research/relations/out/
 __pycache__/
 site/dist/
+.superpowers/

@@ -140,7 +140,7 @@
 
   // Wrap every role word in the page text once, remembering its inflection, so a pick can be
   // written back in the same case and number.
-  var SKIP = '[data-ui], svg title, svg desc, .words, .field, .legend button, .sc-pos, .sc-flag, .sc-lock, .sc-usage, .sc-dock, .now, .mine, .fixedcell, .vocab td:not(.role), code, button, .keep, .r, .vb, script, style, .sc-chat, .snaps, .hist';
+  var SKIP = '[data-ui], svg title, svg desc, .words, .field, .legend button, .sc-pos, .sc-flag, .sc-lock, .sc-usage, .sc-dock, .now, .mine, .fixedcell, .vocab td:not(.role), code, button, .keep, .r, .vb, script, style, .sc-chat, .snaps, .hist, .sc-diagram';
   var NOUN_FORMS = {};
   var alts = [];
   NOUNS.forEach(function (r) { NOUN_FORMS[r] = L.nounForms(r); alts = alts.concat(NOUN_FORMS[r]); });
@@ -321,6 +321,7 @@
       el.classList.toggle('important', !!important[role]);
     });
     fitWriteIns();
+    fitDiagrams();
     document.querySelectorAll('[data-ui]').forEach(function (el) {
       var w = uiWord(el.getAttribute('data-ui'));
       el.textContent = el.closest('h2') ? L.capitalize(w) : w;
@@ -436,6 +437,15 @@
   }
   // Width of a word set in an input's own font, plus the button's padding and border.
   var measure = document.createElement('canvas').getContext('2d');
+  // A diagram box is sized for the role's longest candidate; a longer write-in squeezes to fit it.
+  function fitDiagrams() {
+    document.querySelectorAll('.sc-diagram text[data-fit]').forEach(function (t) {
+      t.removeAttribute('textLength');
+      t.removeAttribute('lengthAdjust');
+      var room = +t.getAttribute('data-fit');
+      if (t.getComputedTextLength() > room) { t.setAttribute('textLength', room); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); }
+    });
+  }
   function fitWriteIns() {
     document.querySelectorAll('.term .wi').forEach(function (wi) {
       var compact = !!wi.value && document.activeElement !== wi;
@@ -447,7 +457,7 @@
       wi.classList.toggle('compact', compact);
     });
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitWriteIns);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fitWriteIns(); fitDiagrams(); });
   function isStruck(term, word) { return !!(struck[term] && struck[term][word]); }
   function renderLearn() {
     var b = document.querySelector('.sc-learn');

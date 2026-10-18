@@ -5,14 +5,15 @@ import { indexJob } from './validate.js';
 import { RELATIONS, ORDER } from './relations.js';
 import { applyMarks } from './marks.js';
 import { renderIllustration } from './illustrate.js';
+import { mapDiagram, roleDiagram, DEFS } from './diagram.js';
 
 const here = new URL('.', import.meta.url);
-const CSS = readFileSync(new URL('tokens.css', here), 'utf8') + readFileSync(new URL('page.css', here), 'utf8');
+const CSS = readFileSync(new URL('tokens.css', here), 'utf8') + readFileSync(new URL('page.css', here), 'utf8') + readFileSync(new URL('diagram.css', here), 'utf8');
 const JS = readFileSync(new URL('page.js', here), 'utf8');
 // What a tab and the server must agree on to talk: a tab built from other code reloads.
 export const CODE = createHash('sha256').update(CSS).update(JS).update(readFileSync(new URL('lang/en.js', here), 'utf8')).digest('hex').slice(0, 10);
 const FONTS = 'https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;1,7..72,400;1,7..72,500;1,7..72,600&family=JetBrains+Mono:wght@400;500&display=swap';
-const STANDARD_PROSE = ['why', 'relations', 'algebraIntro', 'sets', 'terms', 'verbs', 'operations', 'recommendation'];
+const STANDARD_PROSE = ['why', 'relations', 'map', 'algebraIntro', 'sets', 'terms', 'verbs', 'operations', 'recommendation'];
 const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -35,12 +36,16 @@ export function render(job, { served = false, base } = {}) {
   const pickKey = (r) => (r.kind === 'verb' || r.kind === 'operation' ? `v-${r.key}` : r.key);
   const vbSpan = (v) => `<span class="vb" data-v="v-${v.key}">${esc(v.key)}</span>`;
   // A role's own name, live: the page shows its current pick and marks whether it is settled.
+  const diagrams = new Set(job.diagrams || ['map', 'roles']);
+  const relName = (rel) => S.relations?.[rel] || rel;
+  const map = diagrams.has('map') ? mapDiagram(ix, relName) : null;
   const rSpan = (r) => (r.kind === 'fixed' ? esc(r.title.toLowerCase()) : `<span class="r" data-r="${r.key}" data-plural="" data-cap="" data-title="${esc(r.title.toLowerCase())}">${esc(r.title.toLowerCase())}</span>`);
 
   const nav = [];
   const navItem = (href, label) => nav.push(`    <li><a href="#${href}">${label}</a></li>`);
   if (prose.why) navItem('why', esc(text(prose.why.title)));
   if (job.relations?.length) navItem('relations', esc(text(prose.relations?.title || 'The roles, as relations')));
+  if (map) navItem('map', esc(text(prose.map?.title || 'The roles, as a map')));
   if (job.algebra?.length) navItem('algebra', esc(text(prose.algebraIntro?.title || 'The roles, as algebra')));
   if (job.sets?.length) navItem('sets', esc(text(prose.sets?.title || 'Consistent sets')));
   navItem('pick', S.yourSet);
@@ -78,6 +83,7 @@ export function render(job, { served = false, base } = {}) {
     const block = `<div class="rel">\n${job.relations.map((r) => `  <div class="f">${m(r.formula)}</div><div class="g">${m(r.gloss)}</div>`).join('\n')}\n</div>`;
     push(`\n<h2 id="relations">${m(prose.relations?.title || 'The roles, as relations')}</h2>\n${place(m(prose.relations?.body), '<?relations?>', block)}`);
   }
+  if (map) push(`\n<h2 id="map">${m(prose.map?.title || 'The roles, as a map')}</h2>\n${place(m(prose.map?.body), '<?map?>', `<div class="sc-map">${map}</div>`)}`);
   if (job.algebra?.length) {
     const block = `<div class="alg">\n${job.algebra.map((a) => `  <div class="k">${esc(a.key)}</div>\n  <div class="v">${m(a.body)}</div>`).join('\n')}\n</div>`;
     push(`\n<h2 id="algebra">${m(prose.algebraIntro?.title || 'The roles, as algebra')}</h2>\n${place(m(prose.algebraIntro?.body), '<?algebra?>', block)}`);
@@ -144,7 +150,7 @@ ${mineRows.join('\n')}
     const cls = ['term', r.kind === 'fixed' && 'fixed', verb && 'verb', r.kind === 'operation' && 'op'].filter(Boolean).join(' ');
     const title = verb ? vbSpan(r) : rSpan(r);
     const was = verb ? r.signature : r.was;
-    const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${r.illustration ? renderIllustration(r.illustration, key, base, ix, m) : ''}${linkLine(r)}${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
+    const gloss = `<div class="gloss"><p>${m(r.gloss.lead)}</p>${r.illustration ? renderIllustration(r.illustration, key, base, ix, m) : ''}${linkLine(r)}${(diagrams.has('roles') && roleDiagram(ix, key, relName)) || ''}${r.gloss.items?.length ? `<ul>${r.gloss.items.map((i) => `<li>${m(i)}</li>`).join('')}</ul>` : ''}</div>`;
     const ask = `<button class="sc-ask" type="button" data-for="${key}">${S.ask}</button>`;
     const posToggle = verb ? '' : `<button class="sc-pos" type="button" title="${S.posHint}">${S.noun}</button>`;
     const informal = `<label class="sc-flag sc-informal" title="${S.informalHint}"><input type="checkbox"><span data-ui="informal">${S.informal}</span></label><label class="sc-flag sc-important" title="${S.importantHint}"><input type="checkbox"><span data-ui="important">${S.important}</span></label>`;
@@ -246,6 +252,7 @@ ${[['runs', S.usageRuns], ['input', S.usageInput], ['cacheWrite', S.usageCacheWr
 </nav>
 
 <main>
+${DEFS}
 ${out.join('\n')}
 </main>
 </div>

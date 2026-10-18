@@ -515,3 +515,23 @@ test('an SVG illustration sits in its definition and its labels follow the picks
   assert.match(await page.locator('#t-history figcaption').textContent(), /starts a \w+ rather than/);
   assert.deepEqual(errors, []);
 });
+
+test('diagram boxes show the current word, squeeze a long write-in, and link to their role', { skip }, async () => {
+  const { page, errors } = await open(build('queue-diagram', load('../examples/queue.json')));
+  const label = (where) => page.locator(`${where} .sc-node[href="#t-lease"] text`);
+  assert.equal(await label('.sc-map').textContent(), 'hold', 'recommended pick on load');
+  await page.locator('#t-lease .w', { hasText: /^mutex$/ }).click();
+  assert.equal(await label('.sc-map').textContent(), 'mutex');
+  assert.equal(await label('#t-lease .gloss').textContent(), 'mutex', 'the role’s own diagram follows too');
+  assert.ok(await page.evaluate(() => document.querySelector('.sc-map .sc-node[href="#t-lease"]').matches(':has(.r.sub:not(.default))')), 'chosen state reaches the box');
+
+  await page.locator('#write-lease').fill('extraordinarily-long-write-in');
+  await page.locator('#write-lease').blur();
+  const fit = await label('.sc-map').evaluate((t) => [t.getAttribute('textLength'), +t.getAttribute('data-fit'), t.getBBox().width]);
+  assert.equal(+fit[0], fit[1], 'squeezed to the box');
+  assert.ok(fit[2] <= fit[1] + 1);
+
+  await page.locator('.sc-map .sc-node[href="#t-job"]').click();
+  assert.equal(new URL(page.url()).hash, '#t-job');
+  assert.deepEqual(errors, []);
+});

@@ -138,8 +138,23 @@ the blits sheet and is the contract.
 
 A sticky left nav listing every section and every role, grouped: Shape, Schema, Behavior, Terms,
 Verbs, Operations, Notes, with a triangle beside the section in view, drawn inside the scrolling box. The main column runs: the name in large type, the job in a line under it, and the status badge; "Why *was*" (why the incumbent was
-what it was); relations; algebra; consistent sets; "Your set" (the picks table); Terms; Verbs;
+what it was); relations; the map; algebra; consistent sets; "Your set" (the picks table); Terms; Verbs;
 notes and the recommendation.
+
+### Diagrams
+
+The page draws the roles' `links` as boxes and arrows, in two places: the map, every role and
+verb with a link in one diagram after the relations; and under each role's link line, that role
+with everything it links to in either direction. The job's `diagrams` field lists which of the
+two to draw, and both are drawn when it is absent.
+
+The layout is computed at build time (`src/layout.js`). A relation that makes one role a piece
+or kind of another (part of, member of, attribute of, kind of, instance of, state of) puts the
+whole a row above; any other role sits a row below the role it links to most. A link that skips
+rows bends through the rows between; a row wider than the column staggers, every other box half a
+row lower. Each box is as wide as the role's longest candidate, so a pick never moves anything; a
+longer write-in squeezes to fit. Labels are live like every other role word, the box takes the
+word's state, and a box links to its role.
 
 ### Picking
 
@@ -226,9 +241,10 @@ interface Job {
   relations: { formula: string; gloss: string }[];
   algebra: { key: string; body: string }[];          // body is HTML
   prose: Record<string, { title: string; body: string } | null>;
-  // why, relations, algebraIntro, sets, terms, verbs, operations, recommendation; any other key is a note
+  // why, relations, map, algebraIntro, sets, terms, verbs, operations, recommendation; any other key is a note
   header?: { heading?: string };    // the line under the name: "naming the undo history"; HTML
   written?: string[];               // default keys whose word is a write-in rather than a button
+  diagrams?: ('map' | 'roles')[];   // which link diagrams to draw; both when absent
   important?: string[];             // pick keys the page ticks as important on load; inferred when absent
   irregular?: Record<string, [string, string, string, string]>;   // job-specific verb forms: 3sg, past, participle, -ing
   lang?: 'en';                      // morphology and UI strings; see Language
@@ -256,8 +272,8 @@ uses them:
   The conjugated form is what appears; the generator detects the form from the spelling.
 - `word@n` forces the noun reading. Unused so far.
 
-The `relations` and `algebraIntro` prose bodies place their blocks with the literal tokens
-`<?relations?>` and `<?algebra?>`; without one the block follows the body.
+The `relations`, `map` and `algebraIntro` prose bodies place their blocks with the literal tokens
+`<?relations?>`, `<?map?>` and `<?algebra?>`; without one the block follows the body.
 
 Everything else is wrapped automatically by the same walker the page runs. Generating the page
 and running the walker share one word list, so the two cannot disagree.
@@ -298,6 +314,8 @@ CSS and script inside, so it can be committed into the consuming repo and opened
 - `src/validate.js` — the rules above. `src/marks.js` — the inline marks.
 - `src/render.js` — Job to HTML. `src/page.css`, `src/page.js` — lifted from the blits sheet;
   `src/tokens.css` — the color tokens, shared with the project site.
+- `src/layout.js` — the diagram layout. `src/diagram.js`, `src/diagram.css` — the link diagrams (see *Diagrams*).
+  `scripts/diagram-shots.mjs` screenshots each example's diagrams into `out/shots/`, replacing the last set.
 - `src/lang/en.js` — English morphology and UI strings (see *Language*).
 - `src/serve.js` — the local server and chat relay.
 
@@ -513,6 +531,9 @@ page tests in headless Chromium against pages opened from `file://`. The page te
   candidate equal to a role key warns; a default absent from its role's words fails
   unless flagged; a `@v` mark on a non-verb fails; an illustration with a missing file, no alt
   text or an unsupported type fails.
+- Diagrams: no two boxes overlap, a whole sits above its parts, and the same job lays out the
+  same way every time, for every example; `diagrams` adds and removes each kind. In the browser,
+  a pick relabels the boxes, a long write-in squeezes to fit, and a box links to its role.
 - Generation: the output is a single file with no external `<script src>`, opens from `file://`,
   and contains one anchor per role word occurrence outside the exclusions.
 - In a headless browser, against the generated page: picking substitutes the heading, gloss,
