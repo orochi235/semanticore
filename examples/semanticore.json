@@ -3296,7 +3296,7 @@
     }
   ],
   "defaults": {
-    "role": "concept",
+    "role": "role",
     "set": "slate",
     "field": "register",
     "pick": "headword",

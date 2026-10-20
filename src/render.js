@@ -44,7 +44,7 @@ export function render(job, { served = false, base } = {}) {
   if (job.algebra?.length) navItem('algebra', esc(text(prose.algebraIntro?.title || 'The roles, as algebra')));
   if (job.sets?.length) navItem('sets', esc(text(prose.sets?.title || 'Consistent sets')));
   navItem('pick', S.yourSet);
-  nav.push(`    <li class="grp"><span data-ui="concepts">${S.concepts}</span></li>`);
+  nav.push(`    <li class="grp"><span data-ui="roles">${S.roles}</span></li>`);
   for (const r of ix.roles) navItem(`t-${r.key}`, rSpan(r));
   if (ix.host.length) {
     nav.push(`    <li class="grp">${S.verbs}</li>`);
@@ -169,7 +169,7 @@ ${rows.join('\n')}
 </section>`;
   };
 
-  push(`\n<h2 id="concepts"><span data-ui="concepts">${cap(S.concepts)}</span></h2>\n${prose.terms ? m(prose.terms.body) : '<p>Each role, what it is, and twenty words for it from the fields that already have one.</p>'}`);
+  push(`\n<h2 id="roles"><span data-ui="roles">${cap(S.roles)}</span></h2>\n${prose.terms ? m(prose.terms.body) : '<p>Each role, what it is, and twenty words for it from the fields that already have one.</p>'}`);
   for (const r of ix.roles) push('\n' + term(r));
 
   const api = (vs) => `<p class="api">${vs.map((v) => `<code>${signature(v)}</code>`).join(' · ')}</p>`;
@@ -199,13 +199,13 @@ ${rows.join('\n')}
     defaults: job.defaults || {},
     important: job.important || suggestImportant(job, ix),
     // Controls named after one of the job's own roles show that role's current word.
-    ui: Object.fromEntries([['settle', 'v-settle'], ['settled', 'settled'], ['informal', 'informal'], ['important', 'important'], ['concepts', 'role'], ['incumbent', 'incumbent']].filter(([, k]) => ix.byPickKey.has(k) && ix.byPickKey.get(k).kind !== 'fixed')),
+    ui: Object.fromEntries([['settle', 'v-settle'], ['settled', 'settled'], ['informal', 'informal'], ['important', 'important'], ['roles', 'role'], ['incumbent', 'incumbent']].filter(([, k]) => ix.byPickKey.has(k) && ix.byPickKey.get(k).kind !== 'fixed')),
     pos: Object.fromEntries(ix.roles.map((r) => [r.key, r.pos || (ix.lang.looksAdjective(r.key) ? 'adjective' : 'noun')])),
     written: job.written || [],
   };
 
   const chat = `<div class="sc-dock"><button class="sc-learn" type="button" title="${S.updateHint}">${S.update}</button><button id="sc-chat-toggle" type="button" aria-expanded="false">${S.ask}</button></div>
-<dialog class="sc-add" aria-label="${S.addConcept}">
+<dialog class="sc-add" aria-label="${S.addRole}">
   <form><label>${S.addPrompt}<textarea rows="5"></textarea></label>
   <div class="sc-add-actions"><button class="clear sc-add-cancel" type="button">${S.cancel}</button><button class="clear sc-add-submit" type="submit">${S.addSubmit}</button></div></form>
 </dialog>
@@ -236,7 +236,7 @@ ${CSS}</style>
   <ol>
 ${nav.join('\n')}
   </ol>
-  <button class="clear sc-add-open" type="button">${S.addConcept}</button>
+  <button class="clear sc-add-open" type="button">${S.addRole}</button>
   <div class="sc-usage" hidden>
     <div class="sc-usage-head">${S.usage}</div>
     <table>

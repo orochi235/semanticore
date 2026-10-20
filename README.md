@@ -372,7 +372,7 @@ runs `claude -p` in the job's directory:
 - The transcript, session id and token counts persist in `<job>.chat.json` beside the job; **new**
   clears all three. Token counts (runs, fresh input, cache write, cache read, output) come from
   each run's result event and show under the sidebar while served.
-- **add concept**, at the foot of the sidebar, opens a dialog for a description; the agent adds a
+- **add role**, at the foot of the sidebar, opens a dialog for a description; the agent adds a
   complete role (key, gloss, part of speech, twenty candidates, a sets row) and the page scrolls to
   it after the rebuild.
 - Anything that goes wrong (the job failing to build, a chat run erroring, a script error on the
@@ -441,6 +441,9 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
   boxed in the text color.
 - Two accents, nouns amber and verbs lime.
 - One HTML file per naming job, committed into the consuming repo, rather than a hosted app.
+- The thing being named is a **role**: one concept in the design that needs a name, verbs included.
+  "Concept" was the naming job's recommendation and was turned down; the UI, the docs and the job
+  file all say role.
 
 ## Decided against
 

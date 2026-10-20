@@ -378,7 +378,7 @@
     if (!key && name === 'settled' && CFG.ui.settle) return L.conjugate(uiWord('settle'), 3);
     if (!key) return S[name];
     var word = picks[key] || (key.indexOf('v-') === 0 ? VERBS[key] : key);
-    return name === 'concepts' ? L.plural(word) : word;
+    return name === 'roles' ? L.plural(word) : word;
   }
   // Toggle a word in one of the per-role word sets (struck, starred). Crossing off the current pick unpicks it.
   function toggleIn(which, term, word) {

@@ -263,15 +263,15 @@ test('controls named after a role show that role’s current word', { skip }, as
   assert.deepEqual(errors, []);
 });
 
-test('the concepts heading follows the role role’s word', { skip }, async () => {
-  const { page, errors } = await open(build('semanticore-concepts', load('../examples/semanticore.json')));
-  assert.equal(await page.locator('nav.toc .grp [data-ui="concepts"]').textContent(), 'concepts');
+test('the roles heading follows the role role’s word', { skip }, async () => {
+  const { page, errors } = await open(build('semanticore-roles', load('../examples/semanticore.json')));
+  assert.equal(await page.locator('nav.toc .grp [data-ui="roles"]').textContent(), 'roles');
   await page.locator('#t-role .rows .w', { hasText: /^slot/ }).first().click();
-  assert.equal(await page.locator('nav.toc .grp [data-ui="concepts"]').textContent(), 'slots');
+  assert.equal(await page.locator('nav.toc .grp [data-ui="roles"]').textContent(), 'slots');
   await page.locator('#t-role .rows .w', { hasText: /^concept/ }).first().click();
-  assert.equal(await page.locator('h2#concepts').textContent(), 'Concepts');
-  const q = await open(build('queue-concepts', load('../examples/queue.json')));
-  assert.equal(await q.page.locator('nav.toc .grp [data-ui="concepts"]').textContent(), 'concepts');
+  assert.equal(await page.locator('h2#roles').textContent(), 'Concepts');
+  const q = await open(build('queue-roles', load('../examples/queue.json')));
+  assert.equal(await q.page.locator('nav.toc .grp [data-ui="roles"]').textContent(), 'roles');
   assert.deepEqual([...errors, ...q.errors], []);
 });
 
