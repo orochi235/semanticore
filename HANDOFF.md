@@ -1,4 +1,4 @@
-# Handoff — semanticore, 2026-09-19
+# Handoff — semanticore, 2026-09-19, updated 2026-10-20
 
 **For:** the session that builds semanticore, or the next one that runs the naming process on a
 new subject. **Answers:** what state the repos are in, what the first run of the process taught
@@ -6,14 +6,14 @@ that the spec does not say, and what to do next. The spec itself is `README.md`;
 
 ## Where things are
 
-- **semanticore** (`~/src/semanticore`, `main`, private remote `orochi235/semanticore`, pushed;
+- **semanticore** (`~/src/semanticore`, `main`, private remote `orochi235/semanticore`;
   on the onto fleet): v1 built 2026-09-16 — `build`, `check`, `serve` (with chat), `new`; the README's *Shape
   of the tool* describes it. `examples/` holds three mock jobs (tern, a job queue; palimpsest, an
   editor's undo history; semanticore's own vocabulary). `reference/` holds the blits sheet, its
   export and the extractor.
 - **blits** (`~/src/blits`, `main`, remote `orochi235/blits`): `docs/2026-09-15-schema.html` is the effects-schema
   design, `docs/2026-09-15-vocabulary.html` is the live naming sheet, `docs/2026-09-15-vocabulary.json`
-  its export, `docs/export-vocabulary.py` regenerates it. Latest commit `96a6d8c`. The sheet is
+  its export, `docs/export-vocabulary.py` regenerates it. Latest commit `26970f1` (2026-10-13). The sheet is
   ahead of the reference copy here whenever Mike has been picking words; re-copy before lifting.
 - The blits naming is **not settled**. Mike's picks live in his browser's localStorage; the last
   ones seen were frame, dimension, image, target, curve, voice, identity, coefficient for nouns and
@@ -121,8 +121,9 @@ These are about blits but the pattern recurs.
   considered and passed over; the reasons are in the README's opening.
 - Where a blits name collides with a klieg name, klieg renames, provided blits earns it. This
   is also in the harness memory.
-- Exactly 20 alternatives per role, plus the incumbent on its own keep row; every role has a math
-  group; a candidate equal to a role key is a warning, not a failure. The extractor exits non-zero on 20-violations.
+- The incumbent sits on its own keep row; every role has a math group; a candidate equal to a role
+  key is a warning, not a failure. The count of candidates is not checked anywhere: the 20-per-role
+  rule was dropped from validation, the extractor, and the consultant prompt (2026-10-20).
 - Verbs substitute page-wide with conjugation; nouns amber, verbs and operations lime.
 - Both tables lead with the reader's pick, and the sets table also marks the pick in the field
   column it came from.
@@ -172,11 +173,24 @@ each script does).
 - Whether Typora renders the Mermaid Venn diagrams inside the HTML table in `relations.md`'s
   contrast section. The fallback is pre-rendered SVGs.
 
+## Link diagrams (2026-10-20)
+
+Built: every page draws its roles' links as a map after the relations and as a small diagram under
+each role's link line; the README's *Diagrams* section is the reference. `scripts/diagram-shots.mjs`
+screenshots them light and dark into `out/shots/`.
+
+**Decided in conversation:** draw only the links the job already declares, nothing inferred; build
+both kinds and let the job's `diagrams` field choose, with the default left at both until Mike says
+which pages want which; lay out at build time (ranked rows, no layout library).
+
+**Open:** semanticore's own map is crowded around *headword*, which has nine links, and wider than
+the column, so its pane scrolls sideways. Tern's and palimpsest's maps fit.
+
 ## Next
 
-1. **Relations:** when Mike has edited the sheet, rerun `matrix/analyze.py` and
-   `matrix/publish_groups.py` and report what moved; settle the open questions above; then sync
-   the page's `added` collection and republish the artifact from `page/build.py`.
+1. **Relations:** when Mike has edited the sheet, rerun `research/relations/matrix/analyze.py` and
+   `publish_groups.py` and report what moved; settle the open questions above; then sync
+   the page's `added` collection and republish the artifact from `research/relations/page/build.py`.
 2. **Run the process on semanticore's own vocabulary** with `serve examples/semanticore.json`: its
    roles include incumbent, recommended, chosen, kept, the words that cost an hour on blits. The
    job was drafted by an agent and has not been read by a person.
