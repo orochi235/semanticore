@@ -14,7 +14,7 @@ cd semanticore
 node bin/semanticore.js new "tern vocabulary" job queue worker v-push -o tern.json
 node bin/semanticore.js build examples/queue.json -o out/queue.html
 node bin/semanticore.js serve examples/queue.json</code></pre>
-<p><code>new</code> starts a job file for you to fill in; it won't build until each role has its twenty words, so the next two lines use the finished example instead. <code>build</code> writes one HTML page you can open from disk or commit, and <code>serve</code> shows the page at <code>http://localhost:4870</code>, rebuilds it as you edit the job, and adds a chat panel backed by Claude Code.</p>
+<p><code>new</code> starts a job file for you to fill in; it won't build until you fill it in, so the next two lines use the finished example instead. <code>build</code> writes one HTML page you can open from disk or commit, and <code>serve</code> shows the page at <code>http://localhost:4870</code>, rebuilds it as you edit the job, and adds a chat panel backed by Claude Code.</p>
 
 <h2>Read more</h2>
 <ul>

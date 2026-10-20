@@ -509,7 +509,7 @@ page tests in headless Chromium against pages opened from `file://`. The page te
 `playwright-core` is not installed.
 
 
-- Validation: a role with nineteen or twenty-one words fails; a duplicate within a role fails; a
+- Validation: a duplicate within a role fails; a
   candidate equal to a role key warns; a default absent from its role's words fails
   unless flagged; a `@v` mark on a non-verb fails; an illustration with a missing file, no alt
   text or an unsupported type fails.
