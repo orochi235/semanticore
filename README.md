@@ -150,9 +150,12 @@ two to draw, and both are drawn when it is absent.
 
 The layout is computed at build time (`src/layout.js`). A relation that makes one role a piece
 or kind of another (part of, member of, attribute of, kind of, instance of, state of) puts the
-whole a row above; any other role sits a row below the role it links to most. A link that skips
-rows bends through the rows between; a row wider than the column staggers, every other box half a
-row lower. Each box is as wide as the role's longest candidate, so a pick never moves anything; a
+whole a row above; any other role sits a row below the role it links to most, or lower when that
+row is already too wide to stagger into the column. A row wider than the column staggers, every
+other box half a row lower. A link that skips rows bends through the rows between, through a gap in
+each tier of a staggered row. Three or more links into one role by the same relation from the same
+side join into one trunk with one label, and the arrows meeting a side of a box spread along it.
+Each box is as wide as the role's longest candidate, so a pick never moves anything; a
 longer write-in squeezes to fit. Labels are live like every other role word, the box takes the
 word's state, and a box links to its role.
 
@@ -314,7 +317,7 @@ CSS and script inside, so it can be committed into the consuming repo and opened
 - `src/validate.js` — the rules above. `src/marks.js` — the inline marks.
 - `src/render.js` — Job to HTML. `src/page.css`, `src/page.js` — lifted from the blits sheet;
   `src/tokens.css` — the color tokens, shared with the project site.
-- `src/layout.js` — the diagram layout. `src/diagram.js`, `src/diagram.css` — the link diagrams (see *Diagrams*).
+- `src/layout.js` — the diagram layout: ranks, rows and boxes; `src/route.js` — its arrows and labels; `src/curves.js` — the path math. `src/diagram.js`, `src/diagram.css` — the link diagrams (see *Diagrams*).
   `scripts/diagram-shots.mjs` screenshots each example's diagrams into `out/shots/`, replacing the last set.
 - `src/lang/en.js` — English morphology and UI strings (see *Language*).
 - `src/serve.js` — the local server and chat relay.
@@ -530,8 +533,9 @@ page tests in headless Chromium against pages opened from `file://`. The page te
   candidate equal to a role key warns; a default absent from its role's words fails
   unless flagged; a `@v` mark on a non-verb fails; an illustration with a missing file, no alt
   text or an unsupported type fails.
-- Diagrams: no two boxes overlap, a whole sits above its parts, and the same job lays out the
-  same way every time, for every example; `diagrams` adds and removes each kind. In the browser,
+- Diagrams: no two boxes overlap, a whole sits above its parts, the map fits the column, and the
+  same job lays out the same way every time, for every example; links sharing a target and a
+  relation draw one label; `diagrams` adds and removes each kind. In the browser,
   a pick relabels the boxes, a long write-in squeezes to fit, and a box links to its role.
 - Generation: the output is a single file with no external `<script src>`, opens from `file://`,
   and contains one anchor per role word occurrence outside the exclusions.

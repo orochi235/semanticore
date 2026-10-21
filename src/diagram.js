@@ -29,7 +29,7 @@ function draw({ boxes, edges, width, height }, nodes, self) {
     const text = n.label.replace('<text', `<text x="${round(b.x + b.w / 2)}" y="${round(b.y + b.h / 2)}" data-fit="${b.w - 12}"`);
     return `<a class="${cls}" href="#t-${b.id}"><rect x="${round(b.x)}" y="${round(b.y)}" width="${b.w}" height="${b.h}" rx="${rx}"/>${text}</a>`;
   };
-  const edge = (e) => `<path class="sc-edge${e.symmetric ? ' sym' : ''}" d="${e.d}"/><text class="sc-rel" x="${round(e.lx)}" y="${round(e.ly)}">${esc(e.label)}</text>`;
+  const edge = (e) => `<path class="sc-edge${e.symmetric ? ' sym' : ''}${e.feed ? ' feed' : ''}" d="${e.d}"/>${e.label ? `<text class="sc-rel" x="${round(e.lx)}" y="${round(e.ly)}">${esc(e.label)}</text>` : ''}`;
   return `<svg class="sc-diagram" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" aria-hidden="true">${edges.map(edge).join('')}${boxes.map(node).join('')}</svg>`;
 }
 

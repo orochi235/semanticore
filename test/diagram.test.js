@@ -67,3 +67,20 @@ test('a diagrams entry other than map or roles fails validation', () => {
   const job = { ...load('../examples/queue.json'), diagrams: ['map', 'venn'] };
   assert.match(validate(job).errors.join('\n'), /diagrams must be a list/);
 });
+
+for (const path of JOBS) {
+  test(`${path}: the map fits the column`, () => {
+    const svg = mapDiagram(indexJob(load(path)));
+    const width = +svg.match(/viewBox="0 0 (\d+) /)[1];
+    // The page column, measured inside the map's border at desktop width.
+    assert.ok(width <= 747, `${width}px`);
+  });
+}
+
+test('links that share a target and a relation draw one label', () => {
+  const svg = mapDiagram(indexJob(load('../examples/semanticore.json')));
+  const labels = [...svg.matchAll(/<text class="sc-rel"[^>]*>([^<]*)</g)].map((m) => m[1]);
+  // pick's five states join into one trunk; informal and important each keep their own.
+  assert.equal(labels.filter((l) => l === 'state of').length, 3);
+  assert.equal(labels.filter((l) => l === 'kind of').length, 1);
+});

@@ -183,8 +183,9 @@ screenshots them light and dark into `out/shots/`.
 both kinds and let the job's `diagrams` field choose, with the default left at both until Mike says
 which pages want which; lay out at build time (ranked rows, no layout library).
 
-**Open:** semanticore's own map is crowded around *headword*, which has nine links, and wider than
-the column, so its pane scrolls sideways. Tern's and palimpsest's maps fit.
+Semanticore's own map fit the column and untangled around *headword* (2026-10-21): trunks for
+shared relations, spread arrow ends, threading through staggered rows. **Open:** it is 460px
+tall against the pane's 400px cap, so it still scrolls vertically; its middle rows stay busy.
 
 ## Next
 
