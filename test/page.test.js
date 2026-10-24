@@ -535,3 +535,17 @@ test('diagram boxes show the current word, squeeze a long write-in, and link to 
   assert.equal(new URL(page.url()).hash, '#t-job');
   assert.deepEqual(errors, []);
 });
+
+test('a long relation or title wraps instead of widening the page', { skip }, async () => {
+  const job = load('../examples/history.json');
+  job.title = 'Supercalifragilisticexpialidocious vocabulary';
+  job.relations.push({ formula: `edit = ${Array(30).fill('cursor').join(' + ')}`, gloss: 'long enough to overflow any column' });
+  const url = build('wide', job);
+  for (const width of [1280, 390]) {
+    const { page, errors } = await open(url);
+    await page.setViewportSize({ width, height: 900 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    assert.deepEqual(errors, []);
+    await page.close();
+  }
+});
