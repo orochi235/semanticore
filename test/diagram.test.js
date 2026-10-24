@@ -75,6 +75,11 @@ for (const path of JOBS) {
     // The page column, measured inside the map's border at desktop width.
     assert.ok(width <= 747, `${width}px`);
   });
+
+  test(`${path}: the map stays under 400px tall, so it fits a window`, () => {
+    const height = +mapDiagram(indexJob(load(path))).match(/viewBox="0 0 \d+ (\d+)"/)[1];
+    assert.ok(height <= 400, `${height}px`);
+  });
 }
 
 test('links that share a target and a relation draw one label', () => {

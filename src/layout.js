@@ -7,7 +7,7 @@ export { round };
 // Relations that make the source a piece or kind of the target: the target sits a row above.
 const HIER = new Set(['kind of', 'instance of', 'part of', 'attribute of', 'member of', 'state of']);
 export const H = 26;
-const ROW_GAP = 64;
+const ROW_GAP = 40;
 const GAP = 32;
 const WAY = 4;
 const MAX_ROW = 680;
