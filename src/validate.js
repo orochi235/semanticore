@@ -99,7 +99,7 @@ export function validate(job, { base } = {}) {
     for (const w of ws) {
       if (seen.has(w)) err(`${label}: "${w}" appears twice`);
       seen.add(w);
-      if (w === r.key) warnings.push(`${label}: candidate "${w}" repeats its own incumbent`);
+      if (w === r.key || w === String(r.was).toLowerCase()) warnings.push(`${label}: candidate "${w}" repeats its own incumbent`);
       else if (allKeys.has(w)) warnings.push(`${label}: candidate "${w}" is another role's key; picking it reads as that role`);
       if (w !== w.toLowerCase() || !w.trim()) err(`${label}: candidate "${w}" must be lowercase`);
     }

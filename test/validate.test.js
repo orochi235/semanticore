@@ -30,6 +30,14 @@ test('a candidate equal to a role key warns and does not fail', () => {
   assert.match(warnings.join('\n'), new RegExp(`candidate "${a.key}" repeats its own incumbent`));
 });
 
+test('a candidate equal to the incumbent warns when the incumbent differs from the key', () => {
+  const job = fixture();
+  const a = job.roles.find((r) => r.kind === 'noun');
+  a.was = 'Card';
+  a.groups[0].words[0] = { word: 'card', star: false };
+  assert.match(validate(job).warnings.join('\n'), /candidate "card" repeats its own incumbent/);
+});
+
 test('a role with no math group fails', () => {
   const job = fixture();
   const r = pickable(job);

@@ -324,7 +324,7 @@ CSS and script inside, so it can be committed into the consuming repo and opened
 - `skills/semanticore-scan/` — the Claude Code skill that starts a job from a codebase: it scans,
   proposes roles in two passes, takes "what about X?" until the list is right, then writes a job
   that passes `check`. Link the directory into a harness's `skills/` to use it.
-  `words.mjs` beside it counts the type names and the words a codebase leans on, in code and prose.
+  `words.mjs` beside it counts the types a codebase declares and the words it leans on, in code and prose.
 
 ### Page additions beyond the blits sheet
 

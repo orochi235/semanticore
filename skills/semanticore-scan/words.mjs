@@ -11,9 +11,8 @@ const CODE = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.py', '.rb'
 const PROSE = new Set(['.md', '.markdown', '.txt', '.rst', '.adoc']);
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', 'build', 'out', 'target', 'vendor', '.venv', '__pycache__']);
 const MAX_BYTES = 1 << 20;
-const BUILTIN_TYPES = new Set(`Array Boolean Date Error Function JSON Map Math Number Object Promise Proxy Record RegExp
-Set String Symbol WeakMap WeakSet Partial Readonly Required Pick Omit Exclude Extract ReturnType Parameters Awaited None
-True False Self Some Result Option Vec Box Exception`.split(/\s+/));
+// Types count only where the codebase declares them, so imported library types stay out.
+const DECLARED = /^[ \t]*(?:(?:export|default|abstract|declare|public|private|internal|final|sealed|data|open|pub(?:\([a-z]+\))?)\s+)*(?:class|interface|type|struct|enum|trait|protocol|record)\s+([A-Z][A-Za-z0-9]*)(?=\s*[=<{(:]|\s+(?!as\b)[a-z])/gm;
 
 const BLOCK = String.raw`"""[\s\S]*?"""|'''[\s\S]*?'''|/\*[\s\S]*?\*/`;
 const QUOTED = String.raw`"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|` + '`(?:\\\\.|[^`\\\\])*`';
@@ -42,7 +41,8 @@ require module exports value values data args arg err error opts options name na
 www com org html css src lib index main obj item items list key keys len length size count rather own every
 nothing never always without within whether still though since until instead first last next once already another
 before whole anything something everything much many few less least made makes put puts call calls called find found
-show shows don doesn isn won can't it's describe expect assert equal equals beforeeach aftereach mock spec`.split(/\s+/));
+show shows don doesn isn won can't it's describe expect assert equal equals beforeeach aftereach mock spec max min
+typeof readonly cannot under left right three json math join promise object`.split(/\s+/));
 
 // fooBarBaz, FooBAR_baz and foo-bar all split into lowercase parts.
 export function splitIdentifier(id) {
@@ -75,6 +75,7 @@ function listFiles(dir) {
 export function scan(dir) {
   const words = new Map();
   const types = new Map();
+  const declared = new Set();
   const bump = (map, k, field, file) => {
     if (!map.has(k)) map.set(k, { word: k, code: 0, prose: 0, files: new Set() });
     const e = map.get(k);
@@ -93,24 +94,36 @@ export function scan(dir) {
     if (kind === 'code') {
       const parts = splitCode(text, ext);
       prose = parts.prose;
+      for (const [, name] of parts.code.matchAll(DECLARED)) declared.add(name);
       for (const [id] of parts.code.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
-        if (/^[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)*$/.test(id) && id.length >= 3 && !BUILTIN_TYPES.has(id)) bump(types, id, 'code', file);
+        if (/^[A-Z]/.test(id)) bump(types, id, 'code', file);
         for (const p of splitIdentifier(id)) bump(words, p, 'code', file);
       }
     }
     for (const [w] of prose.toLowerCase().matchAll(/[a-z]{3,}/g)) if (!STOP.has(w)) bump(words, w, 'prose', file);
   }
+  // A plural folds into its singular when both appear: zones into zone, entries into entry.
+  for (const [w, e] of words) {
+    const stem = [w.endsWith('ies') && w.slice(0, -3) + 'y', w.endsWith('es') && w.slice(0, -2), !w.endsWith('ss') && w.endsWith('s') && w.slice(0, -1)]
+      .find((c) => c && words.has(c));
+    if (!stem) continue;
+    const into = words.get(stem);
+    into.code += e.code; into.prose += e.prose;
+    for (const f of e.files) into.files.add(f);
+    words.delete(w);
+  }
+  for (const k of types.keys()) if (!declared.has(k)) types.delete(k);
   const rank = (map) => [...map.values()]
     .map((e) => ({ word: e.word, code: e.code, prose: e.prose, files: e.files.size }))
     .sort((a, b) => b.files - a.files || b.code + b.prose - (a.code + a.prose) || a.word.localeCompare(b.word));
-  return { words: rank(words), types: rank(types) };
+  return { words: rank(words), types: rank(types).map(({ word, code, files }) => ({ type: word, uses: code, files })) };
 }
 
-function table(rows, title) {
-  const w = Math.max(4, ...rows.map((r) => r.word.length));
-  const lines = [`${title.padEnd(w)}  files   code  prose`];
-  for (const r of rows) lines.push(`${r.word.padEnd(w)}  ${String(r.files).padStart(5)}  ${String(r.code).padStart(5)}  ${String(r.prose).padStart(5)}`);
-  return lines.join('\n');
+function table(rows, cols) {
+  const [first, ...nums] = cols;
+  const w = Math.max(first.length, ...rows.map((r) => r[first].length));
+  return [[first.padEnd(w), ...nums.map((c) => c.padStart(5))].join('  '),
+    ...rows.map((r) => [r[first].padEnd(w), ...nums.map((c) => String(r[c]).padStart(5))].join('  '))].join('\n');
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -123,5 +136,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { words, types } = scan(dir);
   const cut = { words: words.slice(0, top), types: types.slice(0, top) };
   if (json) console.log(JSON.stringify(cut, null, 2));
-  else console.log(`${table(cut.types, 'type')}\n\n${table(cut.words, 'word')}`);
+  else console.log(`${table(cut.types, ['type', 'files', 'uses'])}\n\n${table(cut.words, ['word', 'files', 'code', 'prose'])}`);
 }

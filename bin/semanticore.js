@@ -75,7 +75,7 @@ switch (cmd) {
     const [title, ...keys] = args;
     if (!title || !keys.length) { console.error(USAGE); process.exit(2); }
     const role = (key, kind) => ({
-      key, title: kind === 'noun' ? key.charAt(0).toUpperCase() + key.slice(1) : key, was: key, kind,
+      key, title: kind === 'noun' ? key.charAt(0).toUpperCase() + key.slice(1) : key, was: kind === 'noun' ? key : `${key}()`, kind,
       description: '', gloss: { lead: '', items: [] },
       groups: [{ field: 'math', words: [] }],
       ...(kind === 'noun' ? {} : { signature: `${key}()` }),

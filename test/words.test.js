@@ -11,7 +11,7 @@ after(() => rmSync(dir, { recursive: true, force: true }));
 test('identifiers split on case, underscores and acronyms, dropping stopwords and short parts', () => {
   assert.deepEqual(splitIdentifier('leaseRenewalTimeout'), ['lease', 'renewal', 'timeout']);
   assert.deepEqual(splitIdentifier('HTTPJobQueue'), ['job', 'queue']);
-  assert.deepEqual(splitIdentifier('max_retry_count'), ['max', 'retry']);
+  assert.deepEqual(splitIdentifier('lease_retry_count'), ['lease', 'retry']);
   assert.deepEqual(splitIdentifier('id'), []);
 });
 
@@ -29,15 +29,15 @@ test('comments go to prose and string literals go nowhere', () => {
 });
 
 test('scan counts code and prose separately, ranks by files, and skips vendored directories', () => {
-  writeFileSync(join(dir, 'a.ts'), 'class JobQueue { lease: Lease; renewLease() {} }');
+  writeFileSync(join(dir, 'a.ts'), 'import {\n  type Lease as L,\n  type Other,\n} from "./b";\nexport class JobQueue { lease: Lease; renewLease() {} }');
   writeFileSync(join(dir, 'b.ts'), 'const lease = new Lease();');
-  writeFileSync(join(dir, 'README.md'), 'A lease is held by one worker.');
+  writeFileSync(join(dir, 'README.md'), 'A lease is held by one worker. Leases expire.');
   mkdirSync(join(dir, 'node_modules'));
   writeFileSync(join(dir, 'node_modules/x.js'), 'lease lease lease worker');
   const { words, types } = scan(dir);
   const lease = words.find((w) => w.word === 'lease');
-  assert.deepEqual(lease, { word: 'lease', code: 5, prose: 1, files: 3 });
+  assert.deepEqual(lease, { word: 'lease', code: 6, prose: 2, files: 3 });
   assert.equal(words[0].word, 'lease');
   assert.deepEqual(words.find((w) => w.word === 'worker'), { word: 'worker', code: 0, prose: 1, files: 1 });
-  assert.deepEqual(types.map((t) => t.word).sort(), ['JobQueue', 'Lease']);
+  assert.deepEqual(types.map((t) => t.type), ['JobQueue']);
 });
