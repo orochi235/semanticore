@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, statSync, readdirSync, copyFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { dirname, join, extname, normalize } from 'node:path';
+import { dirname, join, extname, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from '../src/render.js';
 import { validate } from '../src/validate.js';
@@ -17,7 +17,8 @@ export const PAGES = [
 ];
 const EXAMPLE = { out: 'example/index.html', nav: 'Example' };
 const REPO = 'https://github.com/orochi235/semanticore';
-const DEFAULT_JOB =join(here, '../examples/queue.json');
+const DEFAULT_JOB = join(here, '../examples/queue.json');
+const DEFAULT_IMG = join(here, 'img');
 
 const up = (out) => '../'.repeat(out.split('/').length - 1);
 
@@ -54,7 +55,7 @@ function example(jobPath) {
   return render(job, { base: dirname(jobPath) }).replace(/<body[^>]*>/, (m) => m + BANNER);
 }
 
-export function build(outDir, { job = DEFAULT_JOB } = {}) {
+export function build(outDir, { job = DEFAULT_JOB, img = DEFAULT_IMG } = {}) {
   const exampleHtml = example(job);
   rmSync(outDir, { recursive: true, force: true });
   const files = {
@@ -66,23 +67,32 @@ export function build(outDir, { job = DEFAULT_JOB } = {}) {
     mkdirSync(dirname(join(outDir, rel)), { recursive: true });
     writeFileSync(join(outDir, rel), text);
   }
-  const img = join(here, 'img');
-  const images = existsSync(img) ? readdirSync(img).map((f) => `img/${f}`) : [];
-  if (images.length) mkdirSync(join(outDir, 'img'), { recursive: true });
-  for (const rel of images) copyFileSync(join(here, rel), join(outDir, rel));
-  return [...Object.keys(files), ...images];
+  const images = existsSync(img) ? filesUnder(img) : [];
+  for (const rel of images) {
+    mkdirSync(dirname(join(outDir, 'img', rel)), { recursive: true });
+    copyFileSync(join(img, rel), join(outDir, 'img', rel));
+  }
+  return [...Object.keys(files), ...images.map((rel) => `img/${rel.split(sep).join('/')}`)];
 }
+
+const filesUnder = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile())
+  .map((e) => relative(dir, join(e.parentPath, e.name)))
+  .filter((rel) => !rel.split(sep).some((part) => part.startsWith('.')));
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.js': 'text/javascript' };
 
-function preview(dir, port) {
-  createServer((req, res) => {
-    let p = normalize(join(dir, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
-    if (!p.startsWith(dir)) { res.writeHead(403).end(); return; }
+export function preview(dir, port) {
+  return createServer((req, res) => {
+    let path;
+    try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
+    catch { res.writeHead(400).end('bad request'); return; }
+    let p = normalize(join(dir, path));
+    if (p !== dir && !p.startsWith(dir + sep)) { res.writeHead(403).end(); return; }
     if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
     if (!existsSync(p)) { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }).end(readFileSync(p));
-  }).listen(port, '::', () => console.log(`http://localhost:${port}/`));
+  }).listen(port, '::', function () { console.log(`http://localhost:${this.address().port}/`); });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

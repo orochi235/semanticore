@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, readFileSync, existsSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { build } from '../site/build.js';
+import { build, preview } from '../site/build.js';
 
 const out = mkdtempSync(join(tmpdir(), 'sc-site-'));
 after(() => rmSync(out, { recursive: true, force: true }));
@@ -67,6 +67,35 @@ try { ({ chromium } = await import('playwright-core')); } catch {}
 
 test('homepage image is copied', () => {
   assert.ok(written.includes('img/example.png') && existsSync(join(out, 'img/example.png')));
+});
+
+test('image copy keeps subdirectories and skips dotfiles', () => {
+  const img = mkdtempSync(join(tmpdir(), 'sc-img-'));
+  try {
+    mkdirSync(join(img, 'shots'));
+    writeFileSync(join(img, 'a.png'), '');
+    writeFileSync(join(img, 'shots/b.png'), '');
+    writeFileSync(join(img, '.DS_Store'), '');
+    const dest = join(out, 'imgs');
+    const got = build(dest, { img }).filter((p) => p.startsWith('img/'));
+    assert.deepEqual(got.sort(), ['img/a.png', 'img/shots/b.png']);
+    assert.ok(existsSync(join(dest, 'img/shots/b.png')) && !existsSync(join(dest, 'img/.DS_Store')));
+  } finally { rmSync(img, { recursive: true, force: true }); }
+});
+
+test('preview answers 400 on a malformed URL and 403 outside its directory, and keeps serving', async () => {
+  const root = join(out, 'dist');
+  build(root);
+  mkdirSync(join(out, 'dist-x'), { recursive: true });
+  writeFileSync(join(out, 'dist-x/secret.txt'), 'no');
+  const server = preview(root, 0);
+  await new Promise((r) => server.once('listening', r));
+  const base = `http://localhost:${server.address().port}`;
+  try {
+    assert.equal((await fetch(`${base}/%E0%A4%A`)).status, 400);
+    assert.equal((await fetch(`${base}/..%2fdist-x/secret.txt`)).status, 403);
+    assert.equal((await fetch(`${base}/`)).status, 200);
+  } finally { server.close(); }
 });
 
 test('no page scrolls sideways at 375px', { skip: !chromium && 'playwright-core is not installed' }, async () => {
