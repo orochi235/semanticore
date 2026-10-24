@@ -199,7 +199,7 @@ height cap or scroll box (2026-10-24): it shrinks to the column and runs as tall
    job was drafted by an agent and has not been read by a person.
 3. **Freeze the blits vocabulary** when it is called: rename through the schema draft, regenerate
    the export, copy to `reference/`, record the set in blits's handoff.
-4. **Backlog** in the README: the onboarding skill first, since it is how a new job gets written.
+4. **Onboarding skill** (`skills/semanticore-scan/`, built 2026-10-24, linked into `~/.claude-msb/skills`): run it on a real codebase with Mike and fold what it gets wrong back into the skill.
 5. **Chat is verified only on haiku, from curl and headless Chromium.** One "what about X?" edit
    (stagehand onto tern's worker list, swapping out a weak word) landed valid and rebuilt the page.
    Not yet tried: sonnet, a long session, an edit that fails validation and triggers the repair turn.

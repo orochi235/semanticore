@@ -321,6 +321,10 @@ CSS and script inside, so it can be committed into the consuming repo and opened
   `scripts/diagram-shots.mjs` screenshots each example's diagrams into `out/shots/`, replacing the last set.
 - `src/lang/en.js` — English morphology and UI strings (see *Language*).
 - `src/serve.js` — the local server and chat relay.
+- `skills/semanticore-scan/` — the Claude Code skill that starts a job from a codebase: it scans,
+  proposes roles in two passes, takes "what about X?" until the list is right, then writes a job
+  that passes `check`. Link the directory into a harness's `skills/` to use it.
+  `words.mjs` beside it counts the type names and the words a codebase leans on, in code and prose.
 
 ### Page additions beyond the blits sheet
 
@@ -491,8 +495,6 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 
 From the feature list of 2026-09-16, what is not built yet:
 
-- **An onboarding skill** that scans a codebase and proposes a job: roles from types and
-  load-bearing words, verbs from public methods, a first pass at candidates.
 - **Automatic term classes.** Kinds exist (noun, fixed, verb, operation); nothing yet suggests
   which kind a role is from how the prose and code use it.
 - **Part-of-speech bleed.** One word serves as more than one part of speech, and the ambiguity
