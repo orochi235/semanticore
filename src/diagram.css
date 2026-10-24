@@ -1,5 +1,5 @@
-.sc-map { max-height: 400px; overflow: auto; margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
-.sc-map .sc-diagram { display: block; margin: 0 auto; }
+.sc-map { margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); }
+.sc-map .sc-diagram { display: block; max-width: 100%; height: auto; margin: 0 auto; }
 .gloss .sc-diagram { display: block; max-width: 100%; height: auto; margin: 6px 0 4px; }
 
 .sc-diagram text { fill: currentColor; font-family: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; text-anchor: middle; dominant-baseline: central; }

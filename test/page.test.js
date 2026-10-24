@@ -536,7 +536,7 @@ test('diagram boxes show the current word, squeeze a long write-in, and link to 
   assert.deepEqual(errors, []);
 });
 
-test('a long relation or title wraps instead of widening the page', { skip }, async () => {
+test('a long relation, title or map never widens the page or scrolls', { skip }, async () => {
   const job = load('../examples/history.json');
   job.title = 'Supercalifragilisticexpialidocious vocabulary';
   job.relations.push({ formula: `edit = ${Array(30).fill('cursor').join(' + ')}`, gloss: 'long enough to overflow any column' });
@@ -545,6 +545,8 @@ test('a long relation or title wraps instead of widening the page', { skip }, as
     const { page, errors } = await open(url);
     await page.setViewportSize({ width, height: 900 });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+    const map = await page.evaluate(() => { const m = document.querySelector('.sc-map'); return [m.scrollWidth - m.clientWidth, m.scrollHeight - m.clientHeight]; });
+    assert.deepEqual(map, [0, 0], 'the map shows whole, with no scroll box');
     assert.deepEqual(errors, []);
     await page.close();
   }

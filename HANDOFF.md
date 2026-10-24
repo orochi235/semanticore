@@ -184,8 +184,9 @@ both kinds and let the job's `diagrams` field choose, with the default left at b
 which pages want which; lay out at build time (ranked rows, no layout library).
 
 Semanticore's own map fit the column and untangled around *headword* (2026-10-21): trunks for
-shared relations, spread arrow ends, threading through staggered rows. **Open:** it is 460px
-tall against the pane's 400px cap, so it still scrolls vertically; its middle rows stay busy.
+shared relations, spread arrow ends, threading through staggered rows. The map has no height cap
+or scroll box (2026-10-24): it shrinks to the column and runs as tall as it is. **Open:** its
+middle rows stay busy.
 
 ## Next
 
