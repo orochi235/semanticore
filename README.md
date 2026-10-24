@@ -506,21 +506,6 @@ From the feature list of 2026-09-16, what is not built yet:
   is both informal and settled, as its other starred words. Wanted: mark any candidate or write-in
   as a synonym of the pick on any role, show them beside it in the section and the reader's set,
   and let the page's prose accept either word when it substitutes.
-- **Project site follow-ups**, from its review on 2026-10-07:
-  - `docs/cli.html`'s job-file table leaves out `written` (a write-in default fails validation
-    without it), the `verb`/`operation` kinds, and `lang`, `header`, `irregular`, `links`, `pos`.
-  - `docs/page.html`'s layout list skips the notes sections and the recommendation at the end.
-  - `docs/page.html` says chat is unavailable "on a page opened from disk"; once published, the
-    example is served over HTTP, so say "on any page not served by `semanticore serve`".
-  - The `--config-dir ~/.claude-msb` example in `bin/semanticore.js` USAGE, copied into
-    `docs/cli.html`, is a personal path; use a neutral one in both.
-  - `site/build.js` preview server: `decodeURIComponent` on a malformed URL throws and kills the
-    server (it binds `::`, so the LAN can do it); the path check `startsWith(dir)` also admits
-    sibling directories like `dist-x`; return 400 and compare against `dir + sep`.
-  - `site/build.js` image copy crashes on a subdirectory in `site/img/` and publishes dotfiles.
-  - `site/site.css` sets `display: block` on tables, which can drop table semantics; wrap tables
-    in a scrolling div as the renderer's `.tbl` does.
-  - The preview prints only `localhost`; print the LAN address beside it.
 
 ## Tests
 

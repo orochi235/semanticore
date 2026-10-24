@@ -6,7 +6,7 @@ import { render } from '../src/render.js';
 
 const USAGE = `semanticore build <job.json> [-o <page.html>]   validate a job and write its page
 semanticore check <job.json>                     validate only
-semanticore serve <job.json> [--port 4870] [--model sonnet] [--config-dir ~/.claude-msb]
+semanticore serve <job.json> [--port 4870] [--model sonnet] [--config-dir <dir>]
                                                  serve the page with live rebuild and chat
 semanticore new <title> <role>... [-o job.json]  scaffold a job from role keys (verbs as v-<key>)`;
 

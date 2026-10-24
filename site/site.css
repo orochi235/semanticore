@@ -14,5 +14,6 @@ code { padding: 0.1em 0.3em; border-radius: 3px; }
 pre { padding: 12px 14px; border-radius: 6px; overflow-x: auto; }
 pre code { padding: 0; background: none; }
 img { max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; }
-table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
 th, td { text-align: start; padding: 6px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }

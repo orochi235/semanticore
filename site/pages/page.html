@@ -2,11 +2,11 @@
 <p>A naming page is one HTML file. It opens with a recommended word picked for each role, and every mention of a role on the page shows the current pick. Change a pick and the definitions, formulas and prose all change with it. Point at a linked role anywhere on the page to see its definition without scrolling to it.</p>
 
 <h2>Layout</h2>
-<p>A sidebar lists every section and every role. The main column runs: why the current names are what they are, relations, algebra, the consistent-sets table, <em>Your set</em> (a table of your picks), then each role with its twenty candidates, then the verbs.</p>
+<p>A sidebar lists every section and every role. The main column runs: why the current names are what they are, relations, the map of how the roles link, algebra, the consistent-sets table, <em>Your set</em> (a table of your picks), each role with its candidates, the verbs and operations, any notes sections the job adds, and the job's recommendation at the end.</p>
 
 <h2>Picking</h2>
 <p>A role's word is always in one of these states:</p>
-<table>
+<div class="tbl"><table>
 <thead><tr><th>State</th><th>Meaning</th><th>How it looks</th></tr></thead>
 <tbody>
 <tr><td>incumbent</td><td>the word the role has today</td><td>dashed button in the <em>keep</em> row</td></tr>
@@ -15,7 +15,7 @@
 <tr><td>kept</td><td>you chose the incumbent</td><td>boxed in the text color</td></tr>
 <tr><td>settled</td><td>you locked the pick in</td><td>other words dim and ignore clicks</td></tr>
 </tbody>
-</table>
+</table></div>
 <ul>
 <li>Click a candidate to pick it. Click a word you chose to unpick it.</li>
 <li>Type in the <strong>write-in</strong> box at the end of a role to use a word that isn't listed.</li>
@@ -36,4 +36,4 @@
 </ul>
 
 <h2>Chat</h2>
-<p>Under <code>semanticore serve</code>, an <strong>ask</strong> button opens a chat with Claude Code, which can read the job and edit it. Ask "what about X?" about a role, have it replace the words you crossed off, or have it add a whole new role. The page rebuilds after each edit. Chat isn't available on a page opened from disk, including the <a href="../example/index.html">example</a>.</p>
+<p>Under <code>semanticore serve</code>, an <strong>ask</strong> button opens a chat with Claude Code, which can read the job and edit it. Ask "what about X?" about a role, have it replace the words you crossed off, or have it add a whole new role. The page rebuilds after each edit. Chat isn't available on any page not served by <code>semanticore serve</code>, including the <a href="../example/index.html">example</a>.</p>

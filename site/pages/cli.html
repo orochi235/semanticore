@@ -2,7 +2,7 @@
 <p>semanticore needs Node 22 or later and has no runtime dependencies. From a clone of the repository, run it as <code>node bin/semanticore.js</code>.</p>
 <pre><code>semanticore build &lt;job.json&gt; [-o &lt;page.html&gt;]   validate a job and write its page
 semanticore check &lt;job.json&gt;                     validate only
-semanticore serve &lt;job.json&gt; [--port 4870] [--model sonnet] [--config-dir ~/.claude-msb]
+semanticore serve &lt;job.json&gt; [--port 4870] [--model sonnet] [--config-dir &lt;dir&gt;]
                                                  serve the page with live rebuild and chat
 semanticore new &lt;title&gt; &lt;role&gt;... [-o job.json]  scaffold a job from role keys (verbs as v-&lt;key&gt;)</code></pre>
 
@@ -20,21 +20,28 @@ semanticore new &lt;title&gt; &lt;role&gt;... [-o job.json]  scaffold a job from
 
 <h2>The job file</h2>
 <p>One JSON file describes the whole page. The repository's <code>examples/queue.json</code> is a complete one.</p>
-<table>
+<div class="tbl"><table>
 <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
 <tbody>
 <tr><td><code>title</code></td><td>page title, such as "tern vocabulary"</td></tr>
 <tr><td><code>name</code></td><td>what is being named; the page's headline</td></tr>
 <tr><td><code>status</code>, <code>date</code></td><td>the badge under the headline, and an ISO date</td></tr>
 <tr><td><code>fields</code></td><td>the source fields, in column order</td></tr>
-<tr><td><code>roles</code></td><td>nouns and fixed roles: <code>key</code>, <code>title</code>, <code>was</code> (the incumbent), <code>kind</code>, <code>description</code>, <code>gloss</code>, and <code>groups</code> of candidate words with optional stars</td></tr>
+<tr><td><code>roles</code></td><td>nouns and fixed roles: <code>key</code>, <code>title</code>, <code>was</code> (the incumbent), <code>kind</code> (<code>noun</code> or <code>fixed</code>), <code>description</code>, <code>gloss</code>, and <code>groups</code> of candidate words with optional stars. A noun role may set <code>pos</code> to <code>noun</code> or <code>adjective</code>; it is guessed from the key otherwise</td></tr>
+<tr><td><code>links</code></td><td>optional, on any role or verb: <code>{ rel, to }</code> relations to other roles, such as <code>part of</code> or <code>requires</code>, shown under the definition and drawn as diagrams</td></tr>
 <tr><td><code>illustration</code></td><td>optional, on any role or verb: <code>{ src, alt, caption }</code>, a picture shown under the definition. <code>src</code> is an svg, png, jpg, webp or gif file beside the job. Labels in an SVG change with the picks, like prose</td></tr>
-<tr><td><code>verbs</code></td><td>verb roles, shaped like nouns plus a <code>signature</code> such as <code>queue.push(job)</code></td></tr>
+<tr><td><code>verbs</code></td><td>verb roles, shaped like nouns plus a <code>signature</code> such as <code>queue.push(job)</code>. <code>kind</code> is <code>verb</code> for a method a host calls, or <code>operation</code> for one the design performs itself</td></tr>
 <tr><td><code>sets</code></td><td>per role, the word each field uses</td></tr>
 <tr><td><code>defaults</code></td><td>role key to the word picked on load</td></tr>
+<tr><td><code>written</code></td><td>optional: the <code>defaults</code> keys whose word is a write-in rather than one of the role's candidates. A default that is not a candidate fails validation unless its key is listed here</td></tr>
 <tr><td><code>relations</code></td><td>formulas such as <code>job = id + payload</code>, each with a gloss</td></tr>
 <tr><td><code>algebra</code></td><td>the same relations as HTML, with sets and operations explicit</td></tr>
-<tr><td><code>prose</code></td><td>the page's text sections, each <code>{ title, body }</code> with an HTML body. The standard keys are why, relations, algebraIntro, sets, terms, verbs, operations and recommendation, and each fills in its section; any other key adds a notes section of its own</td></tr>
+<tr><td><code>prose</code></td><td>the page's text sections, each <code>{ title, body }</code> with an HTML body. The standard keys are why, relations, map, algebraIntro, sets, terms, verbs, operations and recommendation, and each fills in its section; any other key adds a notes section of its own</td></tr>
+<tr><td><code>header</code></td><td>optional: <code>{ heading }</code>, the HTML line under the name, such as "naming the undo history"</td></tr>
+<tr><td><code>diagrams</code></td><td>optional: which link diagrams to draw, <code>map</code>, <code>roles</code> or both. Both when absent</td></tr>
+<tr><td><code>important</code></td><td>optional: pick keys ticked as important on load (a verb's is <code>v-</code> plus its key). Inferred from the prose when absent</td></tr>
+<tr><td><code>irregular</code></td><td>optional: verb forms the language module doesn't know, as word to <code>[3rd person singular, past, participle, -ing]</code></td></tr>
+<tr><td><code>lang</code></td><td>optional: the language module for word forms and the page's own text. Only <code>en</code> exists</td></tr>
 </tbody>
-</table>
+</table></div>
 <p>Prose is HTML. Write <code>\word</code> to keep a word as plain English when it would otherwise be read as a role, and <code>word@v</code> or <code>word@n</code> to say which reading a word has when a noun and a verb share it.</p>

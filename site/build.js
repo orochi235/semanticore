@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, statSync, readdirSync, copyFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { networkInterfaces } from 'node:os';
 import { dirname, join, extname, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { render } from '../src/render.js';
@@ -92,7 +93,11 @@ export function preview(dir, port) {
     if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
     if (!existsSync(p)) { res.writeHead(404).end('not found'); return; }
     res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' }).end(readFileSync(p));
-  }).listen(port, '::', function () { console.log(`http://localhost:${this.address().port}/`); });
+  }).listen(port, '::', function () {
+    const { port } = this.address();
+    const lan = Object.values(networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal);
+    console.log(`http://localhost:${port}/${lan ? `  http://${lan.address}:${port}/` : ''}`);
+  });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
