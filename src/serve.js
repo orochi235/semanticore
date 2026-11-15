@@ -1,10 +1,11 @@
 import { createServer } from 'node:http';
-import { readFileSync, writeFileSync, existsSync, watch } from 'node:fs';
+import { readFileSync, existsSync, watch } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { dirname, basename, extname, join, resolve } from 'node:path';
 import { validate, words } from './validate.js';
 import { render, CODE } from './render.js';
 import { illustrationPath } from './illustrate.js';
+import { readJson, writeAtomic } from './store.js';
 
 const MAX_FIX_TURNS = 2;
 
@@ -21,9 +22,9 @@ export function serve(jobPath, { port, model, configDir }) {
   const chatPath = join(dir, `${stem}.chat.json`);
   const emptyUsage = () => ({ runs: 0, input: 0, cacheWrite: 0, cacheRead: 0, output: 0 });
   const chat = { sessionId: null, messages: [], busy: false, usage: emptyUsage() };
-  try { Object.assign(chat, JSON.parse(readFileSync(chatPath, 'utf8')), { busy: false }); } catch {}
+  try { Object.assign(chat, readJson(chatPath), { busy: false }); } catch {}
   chat.usage = { ...emptyUsage(), ...chat.usage };
-  const saveChat = () => writeFileSync(chatPath, JSON.stringify({ sessionId: chat.sessionId, messages: chat.messages, usage: chat.usage }, null, 2) + '\n');
+  const saveChat = () => writeAtomic(chatPath, JSON.stringify({ sessionId: chat.sessionId, messages: chat.messages, usage: chat.usage }, null, 2) + '\n');
   // A turn outlives its request, so the server must take its claude processes down with it, or an
   // orphan keeps editing the job under the next server.
   const children = new Set();
@@ -106,7 +107,7 @@ export function serve(jobPath, { port, model, configDir }) {
   }
 
   function readState() {
-    try { return JSON.parse(readFileSync(statePath, 'utf8')); } catch { return null; }
+    try { return readJson(statePath); } catch { return null; }
   }
 
   function systemPrompt() {
@@ -292,7 +293,7 @@ Be brief: a few sentences, US English, no headings.`;
           else (s[field] ||= {})[term] = value;
         }
       }
-      writeFileSync(statePath, JSON.stringify(s, null, 2) + '\n');
+      writeAtomic(statePath, JSON.stringify(s, null, 2) + '\n');
       broadcast('state', { state: s, from });
       return json(200, { ok: true });
     }
