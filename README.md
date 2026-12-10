@@ -537,8 +537,8 @@ page tests in headless Chromium against pages opened from `file://`. The page te
 
 ## Where things are
 
-- This repo: `~/src/semanticore`, `main`, private remote `git@github.com:orochi235/semanticore.git`,
-  personal identity. Add it to `~/src/PROJECTS.md` when it has code.
+- This repo: `~/src/semanticore`, `main`, public remote `git@github.com:orochi235/semanticore.git`,
+  personal identity, MIT license.
 - The worked example: `reference/2026-09-15-vocabulary.html` here, and its export
   `reference/2026-09-15-vocabulary.json`, copied from
   `~/src/blits/docs/2026-09-15-vocabulary.html`. blits is the live copy and may move on; this one
@@ -547,6 +547,7 @@ page tests in headless Chromium against pages opened from `file://`. The page te
   and rebuilt every time); `npm run site -- --serve` also previews it at http://localhost:4871.
   `site/build.js` wraps the fragments in `site/pages/` in one template and renders
   `examples/queue.json` as the live example; `site/shoot.js` retakes `site/img/example.png`.
-  Built for strangers, local only until it is published.
+  `.github/workflows/site.yml` deploys it to GitHub Pages at https://michaelbaker.tech/semanticore/
+  on every push to `main` that touches the site, the renderer or the examples.
 - The decisions above that are in no file were made in conversation on 2026-09-15 and are
   recorded here so they have a home.

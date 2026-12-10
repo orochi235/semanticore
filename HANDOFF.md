@@ -6,7 +6,7 @@ that the spec does not say, and what to do next. The spec itself is `README.md`;
 
 ## Where things are
 
-- **semanticore** (`~/src/semanticore`, `main`, private remote `orochi235/semanticore`;
+- **semanticore** (`~/src/semanticore`, `main`, public remote `orochi235/semanticore`;
   on the onto fleet): v1 built 2026-09-16 — `build`, `check`, `serve` (with chat), `new`; the README's *Shape
   of the tool* describes it. `examples/` holds three mock jobs (tern, a job queue; palimpsest, an
   editor's undo history; semanticore's own vocabulary). `reference/` holds the blits sheet, its
