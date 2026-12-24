@@ -52,6 +52,22 @@ test('the page keeps rebuilding when the job is replaced rather than written in 
   assert.ok(await pageHas(port, 'REPLACED-TWICE'), 'the watch survived the first replacement');
 });
 
+test('a second server on the same job is refused, and closing the first frees it', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'semanticore-serve-'));
+  const job = join(dir, 'job.json');
+  cpSync(JOB, job);
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+
+  const first = serve(job, { port: 0, model: 'sonnet' });
+  const port = await first.ready;
+  assert.throws(() => serve(job, { port: 0, model: 'sonnet' }), { code: 'ELOCKED', message: new RegExp(`on port ${port}`) });
+  await first.close();
+
+  const next = serve(job, { port: 0, model: 'sonnet' });
+  await next.ready;
+  await next.close();
+});
+
 // The picks file is the only copy of the reader's set a browser without localStorage has, so a
 // page must read it before it posts, or an empty browser saves its recommended set over the lot.
 const READER = {

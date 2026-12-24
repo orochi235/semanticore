@@ -66,7 +66,13 @@ switch (cmd) {
     const path = args[0];
     if (!path) { console.error(USAGE); process.exit(2); }
     const { serve } = await import('../src/serve.js');
-    serve(resolve(path), { port, model, configDir });
+    try {
+      serve(resolve(path), { port, model, configDir });
+    } catch (e) {
+      if (e.code !== 'ELOCKED') throw e;
+      console.error(`${path} is already being served: ${e.message}`);
+      process.exit(1);
+    }
     break;
   }
   case 'new': {

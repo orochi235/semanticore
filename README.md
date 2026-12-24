@@ -383,6 +383,9 @@ Undo reverts only the roles of its own step. A page finding no file seeds it wit
 confirmed stays in the browser, says so in the chat panel, and goes again when the server answers,
 across a reload too. A tab built from other code than the server's reloads itself.
 
+One server owns a job. `serve` holds `<job>.serve.lock` beside it while it runs, and a second `serve` on
+the same job exits naming the first one's process and port. A lock left by a crash is taken over.
+
 When served, an **ask** button opens a chat panel, and each role heading gets an **ask** link that
 prefixes the message with `@<role>`, which adds that role's candidates to the prompt. Each message
 runs `claude -p` in the job's directory:

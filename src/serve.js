@@ -5,7 +5,7 @@ import { dirname, basename, extname, join, resolve } from 'node:path';
 import { validate, words } from './validate.js';
 import { render, CODE } from './render.js';
 import { illustrationPath } from './illustrate.js';
-import { readJson, writeAtomic } from './store.js';
+import { acquireLock, readJson, writeAtomic } from './store.js';
 
 const MAX_FIX_TURNS = 2;
 
@@ -15,6 +15,10 @@ const MAX_FIX_TURNS = 2;
 export function serve(jobPath, { port, model, configDir }) {
   const dir = dirname(jobPath);
   const stem = basename(jobPath, extname(jobPath));
+  // The chat and picks are held in memory and written whole, so a second server on the same job
+  // would replace the first one's with its own copy.
+  const lock = acquireLock(join(dir, `${stem}.serve.lock`));
+  process.on('exit', lock.release);
   const statePath = join(dir, `${stem}.picks.json`);
   let page = '';
   let lastErrors = [];
@@ -331,6 +335,7 @@ Be brief: a few sentences, US English, no headings.`;
   const ready = new Promise((ok) => {
     server.listen(port, '::', () => {
       const bound = server.address().port;
+      lock.note({ port: bound });
       console.log(`semanticore: http://localhost:${bound}/  (${basename(jobPath)}, chat model ${model}${existsSync(statePath) ? `, picks from ${basename(statePath)}` : ''})`);
       ok(bound);
     });
@@ -340,6 +345,8 @@ Be brief: a few sentences, US English, no headings.`;
     clearTimeout(pending);
     for (const w of watchers.values()) w.close();
     for (const c of children) c.kill('SIGTERM');
+    process.off('exit', lock.release);
+    lock.release();
     server.closeAllConnections?.();
     return new Promise((ok) => server.close(ok));
   }

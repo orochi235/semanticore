@@ -3,6 +3,7 @@ out/
 .playwright-mcp/
 *.picks.json
 *.chat.json
+*.serve.lock
 research/relations/out/
 __pycache__/
 site/dist/
