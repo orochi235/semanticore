@@ -2237,7 +2237,6 @@
     {
       "key": "build",
       "title": "build",
-      "was": "semanticore build(job)",
       "kind": "verb",
       "description": "make the page",
       "gloss": {
@@ -2364,7 +2363,6 @@
     {
       "key": "pick",
       "title": "pick",
-      "was": "page.pick(word)",
       "kind": "verb",
       "description": "take a word",
       "gloss": {
@@ -2496,7 +2494,6 @@
     {
       "key": "keep",
       "title": "keep",
-      "was": "page.keep(role)",
       "kind": "verb",
       "description": "hold today’s word",
       "gloss": {
@@ -2623,7 +2620,6 @@
     {
       "key": "settle",
       "title": "settle",
-      "was": "page.settle(role)",
       "kind": "verb",
       "description": "lock a pick in",
       "signature": "page.settle(role)",
@@ -2760,7 +2756,6 @@
     {
       "key": "star",
       "title": "star",
-      "was": "role.star(candidate)",
       "kind": "verb",
       "description": "mark as defensible",
       "gloss": {
@@ -2887,7 +2882,6 @@
     {
       "key": "reset",
       "title": "reset",
-      "was": "page.reset()",
       "kind": "verb",
       "description": "back to the opening words",
       "gloss": {
@@ -3014,7 +3008,6 @@
     {
       "key": "substitute",
       "title": "substitute",
-      "was": "substitute(pick, occurrence)",
       "kind": "operation",
       "description": "rewrite each mention",
       "gloss": {

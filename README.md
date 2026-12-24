@@ -255,7 +255,7 @@ interface Job {
 interface Role {
   key: string;                      // "offset"; verbs share the namespace, so a noun and a verb never share a key
   title: string;                    // "Offset"
-  was: string;                      // the incumbent: a word, a type name, or for a verb its signature
+  was?: string;                     // the incumbent, a word or a type name; verbs leave it out
   kind: 'noun' | 'fixed' | 'verb' | 'operation';
   pos?: 'noun' | 'adjective';        // noun roles only; guessed from the key when absent
   description: string;              // plain-English row label: "emitted value"

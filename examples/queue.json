@@ -1086,7 +1086,6 @@
     {
       "key": "push",
       "title": "push",
-      "was": "queue.push(job)",
       "kind": "verb",
       "gloss": {
         "lead": "Add a job to a queue.",
@@ -1219,7 +1218,6 @@
     {
       "key": "lease",
       "title": "lease",
-      "was": "worker.lease(queue)",
       "kind": "verb",
       "gloss": {
         "lead": "Take the next ready job from a queue and hold it for a fixed time.",
@@ -1352,7 +1350,6 @@
     {
       "key": "claim",
       "title": "claim",
-      "was": "queue.claim(id)",
       "kind": "verb",
       "gloss": {
         "lead": "Get a lease on one named job, skipping the order.",
@@ -1489,7 +1486,6 @@
     {
       "key": "ack",
       "title": "ack",
-      "was": "lease.ack()",
       "kind": "verb",
       "gloss": {
         "lead": "Report that an attempt succeeded.",
@@ -1626,7 +1622,6 @@
     {
       "key": "fail",
       "title": "fail",
-      "was": "lease.fail(error)",
       "kind": "verb",
       "gloss": {
         "lead": "Report that an attempt did not succeed.",
@@ -1759,7 +1754,6 @@
     {
       "key": "delay",
       "title": "delay",
-      "was": "delay(attempt)",
       "kind": "operation",
       "gloss": {
         "lead": "The wait before a failed job is ready again, computed from the backoff and the attempt number.",

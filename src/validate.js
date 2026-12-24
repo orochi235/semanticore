@@ -77,14 +77,15 @@ export function validate(job, { base } = {}) {
 
   for (const r of [...job.roles, ...(job.verbs || [])]) {
     const label = `${r.kind === 'noun' || r.kind === 'fixed' ? 'role' : r.kind} ${r.key}`;
-    for (const f of ['title', 'was', 'description']) if (!r[f]) err(`${label}: missing ${f}`);
+    const isVerb = r.kind === 'verb' || r.kind === 'operation';
+    for (const f of ['title', ...(isVerb ? [] : ['was']), 'description']) if (!r[f]) err(`${label}: missing ${f}`);
     if (!r.gloss || typeof r.gloss.lead !== 'string') err(`${label}: missing gloss.lead`);
     if (r.illustration) {
       const ill = checkIllustration(r.illustration, base, label);
       ill.errors.forEach(err);
       warnings.push(...ill.warnings);
     }
-    const self = r.kind === 'verb' || r.kind === 'operation' ? `v-${r.key}` : r.key;
+    const self = isVerb ? `v-${r.key}` : r.key;
     for (const l of r.links || []) {
       if (!Object.hasOwn(RELATIONS, l.rel)) err(`${label}: "${l.rel}" is not a relation; see relations.md`);
       if (!index.byPickKey.has(l.to)) err(`${label}: link to "${l.to}" names no role (verbs are v-<key>)`);
@@ -99,7 +100,7 @@ export function validate(job, { base } = {}) {
     for (const w of ws) {
       if (seen.has(w)) err(`${label}: "${w}" appears twice`);
       seen.add(w);
-      if (w === r.key || w === String(r.was).toLowerCase()) warnings.push(`${label}: candidate "${w}" repeats its own incumbent`);
+      if (w === r.key || (!isVerb && w === String(r.was).toLowerCase())) warnings.push(`${label}: candidate "${w}" repeats its own incumbent`);
       else if (allKeys.has(w)) warnings.push(`${label}: candidate "${w}" is another role's key; picking it reads as that role`);
       if (w !== w.toLowerCase() || !w.trim()) err(`${label}: candidate "${w}" must be lowercase`);
     }

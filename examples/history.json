@@ -1083,7 +1083,6 @@
   {
    "key": "undo",
    "title": "undo",
-   "was": "history.undo()",
    "kind": "verb",
    "signature": "history.undo()",
    "description": "step back",
@@ -1220,7 +1219,6 @@
   {
    "key": "redo",
    "title": "redo",
-   "was": "history.redo()",
    "kind": "verb",
    "signature": "history.redo()",
    "description": "step forward",
@@ -1352,7 +1350,6 @@
   {
    "key": "record",
    "title": "record",
-   "was": "history.record(edit)",
    "kind": "verb",
    "signature": "history.record(edit)",
    "description": "add an edit",
@@ -1490,7 +1487,6 @@
   {
    "key": "squash",
    "title": "squash",
-   "was": "history.squash(checkpoint)",
    "kind": "verb",
    "signature": "history.squash(checkpoint)",
    "description": "merge old batches",
@@ -1636,7 +1632,6 @@
   {
    "key": "compose",
    "title": "compose",
-   "was": "compose(a, b)",
    "kind": "operation",
    "signature": "compose(a, b)",
    "description": "a then b",
@@ -1778,7 +1773,6 @@
   {
    "key": "invert",
    "title": "invert",
-   "was": "invert(edit)",
    "kind": "operation",
    "signature": "invert(edit)",
    "description": "build the inverse",

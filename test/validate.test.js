@@ -38,6 +38,15 @@ test('a candidate equal to the incumbent warns when the incumbent differs from t
   assert.match(validate(job).warnings.join('\n'), /candidate "card" repeats its own incumbent/);
 });
 
+test('a noun needs its incumbent, and a verb does not', () => {
+  const job = fixture();
+  assert.ok(job.verbs.length && job.verbs.every((v) => !('was' in v)));
+  assert.deepEqual(errorsOf(job), []);
+  const a = job.roles.find((r) => r.kind === 'noun');
+  delete a.was;
+  assert.deepEqual(errorsOf(job), [`role ${a.key}: missing was`]);
+});
+
 test('a role with no math group fails', () => {
   const job = fixture();
   const r = pickable(job);

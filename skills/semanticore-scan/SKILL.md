@@ -68,10 +68,10 @@ user says the list is right.
 
 1. Pick the path: `docs/naming/<name>.json` unless the user names another.
 2. Scaffold: `node "$SC/bin/semanticore.js" new "<name> vocabulary" <key>... v-<verb>... -o <path>`.
-3. Fill each role in place: `title`, `was`, `description` (a short row label), `gloss` (a lead line
+3. Fill each role in place: `title`, `was` (nouns only), `description` (a short row label), `gloss` (a lead line
    and a few items), `links` to other roles, and for verbs a real `signature` in the caller's own
    terms (`queue.push(job)`, or `transom post <file>` for a command), with `kind` set to `verb` or
-   `operation`. A verb's `was` is its signature too; `new` scaffolds both as `<key>()`.
+   `operation`. `new` scaffolds the signature as `<key>()`.
 4. Candidates: twenty per role (the README's rule; `check` does not count them), grouped by the
    fields that already have a word for this job, not synonyms, and no word twice in one role. Every
    role has a `math` group; star two to four per role; keep the obviously wrong entries; leave out

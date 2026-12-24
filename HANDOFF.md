@@ -87,8 +87,3 @@ which pages want which; lay out at build time (ranked rows, no layout library).
 4. **Chat is verified only on haiku, from curl and headless Chromium.** One "what about X?" edit
    (stagehand onto tern's worker list, swapping out a weak word) landed valid and rebuilt the page.
    Not yet tried: sonnet, a long session, an edit that fails validation and triggers the repair turn.
-
-## Loose ends
-
-- `was` on verb roles holds the signature, duplicating `signature`; the generator shows the
-  signature beside a verb and the bare key in the picks table, so `was` on verbs is unused.
