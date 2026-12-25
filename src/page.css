@@ -184,7 +184,6 @@ td.fixedcell { font-weight: 500; color: var(--muted); }
 .sc-chat form { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--rule); }
 .sc-chat textarea { flex: 1; resize: none; height: 3.2em; font: inherit; color: var(--ink); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 3px; padding: 6px 8px; }
 .sc-chat textarea:focus { outline: none; border-color: var(--accent); }
-.sc-chat.busy form button { opacity: 0.5; }
 
 /* settled: a pick locked in */
 .sc-lock { font-family: 'Instrument Sans', sans-serif; font-size: 0.74rem; font-weight: 500; background: none; color: var(--muted); border: 1px solid var(--rule); border-radius: 3px; padding: 2px 7px; cursor: pointer; }

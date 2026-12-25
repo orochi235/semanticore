@@ -1059,13 +1059,24 @@
   input.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); }
   });
+  // The send button stops the turn it started.
   var busy = false;
+  var send = form.querySelector('button');
+  function setBusy(on) {
+    busy = on;
+    send.textContent = on ? S.stop : S.send;
+  }
+  send.addEventListener('click', function (e) {
+    // The second click of a double click lands after the first has started the turn.
+    if (!busy || e.detail > 1) return;
+    e.preventDefault();
+    fetch('api/chat/cancel', { method: 'POST' }).catch(function () {});
+  });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var text = input.value.trim();
     if (!text || busy) return;
-    busy = true;
-    panel.classList.add('busy');
+    setBusy(true);
     input.value = '';
     bubble('you', text);
     var out = bubble('agent', S.thinking);
@@ -1087,7 +1098,7 @@
               if (ev.type === 'text') { acc += ev.text; out.innerHTML = inline(acc); }
               else if (ev.type === 'tool') chatNotice(ev.text, 'tool');
               else if (ev.type === 'usage') renderUsage(ev.usage);
-              else if (ev.type === 'error') chatNotice(ev.text, 'error');
+              else if (ev.type === 'error' || ev.type === 'note') chatNotice(ev.text, ev.type);
               log.scrollTop = log.scrollHeight;
             });
             return pump();
@@ -1098,8 +1109,7 @@
       .catch(function (err) { chatNotice(S.lost + ' (' + err.message + ')', 'error'); })
       .then(function () {
         if (!acc) out.remove();
-        busy = false;
-        panel.classList.remove('busy');
+        setBusy(false);
       });
   });
 })();

@@ -320,7 +320,11 @@ CSS and script inside, so it can be committed into the consuming repo and opened
 - `src/layout.js` — the diagram layout: ranks, rows and boxes; `src/route.js` — its arrows and labels; `src/curves.js` — the path math. `src/diagram.js`, `src/diagram.css` — the link diagrams (see *Diagrams*).
   `scripts/diagram-shots.mjs` screenshots each example's diagrams into `out/shots/`, replacing the last set.
 - `src/lang/en.js` — English morphology and UI strings (see *Language*).
-- `src/serve.js` — the local server and chat relay.
+- `src/serve.js` — the local server.
+- `src/chat.js` — the chat about one job: its transcript, and the one turn that may be running.
+- `src/claude.js` — one `claude -p` run and its events.
+- `src/edits.js` — tells the agent's edits to the job from anyone else's.
+- `src/prompt.js` — what the agent is told.
 - `skills/semanticore-scan/` — the Claude Code skill that starts a job from a codebase: it scans,
   proposes roles in two passes, takes "what about X?" until the list is right, then writes a job
   that passes `check`. Link the directory into a harness's `skills/` to use it.
@@ -408,6 +412,9 @@ runs `claude -p` in the job's directory:
   the agent. Build and run errors persist with the transcript.
 - If the agent's edit leaves the job invalid, the server sends it the errors and asks for a fix, up
   to twice, and rebuilds once the turn ends.
+- A message's turn stops after 10 minutes or 200,000 characters of output, its fixes included, or when
+  you press **Stop**. What it already changed in the job stays.
+- If the job file was changed by anything else during a turn, a note under the answer says so.
 
 The system prompt carries the "what about X?" answer shape and the job rules from this file.
 
