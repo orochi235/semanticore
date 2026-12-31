@@ -463,6 +463,27 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 - **Hand-written substitution points drift.** Everything that substitutes should be produced by
   the same walker from the same word list.
 
+## What the first run taught
+
+From the blits job (2026-09-15 to 19); the patterns recur.
+
+- **Expect a pass for each kind of role.** Roles were found in the ten obvious nouns; then eight unnamed
+  ones read out of the design doc (host, rest, weight, sample, contribution, context, period,
+  group); then the verbs; then the operations the channels declare (join, scale, lerp, fold), which
+  had been written in the algebra all along without a list.
+- **A gloss that had to be read cold was fixed the same way every time**: a lead sentence a person
+  could say aloud, then a short list, with an example that names real pieces. A single paragraph
+  carrying four ideas was the failure every time.
+- **The value set of a role depends on which function you are holding.** Facing the curves the
+  table is their range; facing the channel operations it is their domain. The maintainer flipped between the
+  two readings twice and both were right. `space` takes no side.
+- **A channel is one name and one rule, not one axis.** Position is a triple under one rule.
+  `factor` (of a product) is exact where `axis` and `dimension` are exact only for scalars.
+- **Only one of the four operations is an operation.** join is binary on the set; scale is an
+  action of [0,1] on it; lerp is a family indexed by u, and derivable from the other two wherever
+  the channel adds; fold is join iterated. The everyday word covers all four and the strict
+  account lives in the algebra section, which is the right split.
+
 ## Decided
 
 - Exactly twenty alternatives per role, plus the incumbent in its own row. The rule of forty was
@@ -479,6 +500,14 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
 - The thing being named is a **role**: one concept in the design that needs a name, verbs included.
   "Concept" was the naming job's recommendation and was turned down; the UI, the docs and the job
   file all say role.
+- Diagrams draw only the links the job already declares, nothing inferred, and are laid out at build
+  time (ranked rows, no layout library). Both kinds are on by default until the maintainer says which pages want
+  which (2026-10-20).
+- Automatic linking of roles is worth building only as suggestions the reader accepts or crosses off, never
+  written straight into the job, and without the separate check pass, which changed almost nothing. Not
+  built.
+- The long list of relations survives as synonyms and marginal cases; the relation set grows by adding from
+  the candidates, not by starting over.
 
 ## Decided against
 
@@ -498,10 +527,28 @@ Change: the blits sheet hand-marks English uses and verb senses with `class="kee
   slot and the author writes HTML is open.
 - **Whether picks leave the browser when not served.** `serve` writes them beside the job; a
   "copy set" button for the `file://` case is still cheap and not yet asked for.
-- **Where semanticore's own vocabulary gets named.** Role, candidate, keep, default, chosen,
-  write-in, job, build. It should eat its own cooking once it runs.
+- **Semanticore's own vocabulary.** Run the process on it with `serve examples/semanticore.json`: its roles
+  include incumbent, recommended, chosen, kept, the words that cost an hour on blits. An agent drafted the
+  job and no person has read it.
+- **Should *fulfills / fulfilled by* replace *role of*?** Recommended as one relation, on classification
+  (not dependence: neither end needs the other). Waiting on the maintainer.
+- **A lineage axis for relations** (derived from, fork of, supersedes, overrides), with agency inside
+  dependence. Suggested by the clustering (`research/relations/matrix/analyze.py`), and tentative: it rests
+  on first-pass scores and the clusters are weak. Waiting on the maintainer.
+- **Does Typora render the Mermaid Venn diagrams** inside the HTML table in `relations.md`'s contrast
+  section? The fallback is pre-rendered SVGs.
 
 ## Backlog
+
+- **Relations:** when the maintainer has edited the sheet, rerun `research/relations/matrix/analyze.py` and
+  `publish_groups.py` and report what moved; settle the open questions above; then sync the page's `added`
+  collection and republish the artifact (see `research/relations/README.md`, "Outside the repo").
+- **Try the onboarding skill** (`skills/semanticore-scan/`, built 2026-10-24) on a real codebase with the
+  maintainer, and fold what it gets wrong back into the skill.
+- **Chat is verified only on haiku**, from curl and headless Chromium: one "what about X?" edit (stagehand
+  onto tern's worker list, swapping out a weak word) landed valid and rebuilt the page. Not yet tried:
+  sonnet, a long session, an edit that fails validation and triggers the repair turn.
+- **Semanticore's own map** keeps its middle rows busy, and the tighter rows crowd a few labels.
 
 From the feature list of 2026-09-16, what is not built yet:
 
